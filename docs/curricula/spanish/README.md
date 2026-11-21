@@ -30,6 +30,14 @@ in `src/lessons/spanish/`; see the [authoring guide](../../lesson-authoring.md).
 App-implementation status covers bundled learner-facing content and catalog
 registration, not functional practice, audio, AI, scoring, or persistence.
 
+Update the two status columns independently:
+- **Curriculum-design status:** `Not started`, `In progress`, or `Approved` based
+  on review of the canonical lesson design record.
+- **App-implementation status:** `Not implemented`, `In progress`, or
+  `Implemented`. Mark a lesson implemented only when its approved learner-facing
+  content is in a module under `src/lessons/spanish/` and registered in the app
+  catalog and lesson order. Design approval alone does not change this status.
+
 | Chapter | Lesson file | Curriculum-design status | App-implementation status |
 | --- | --- | --- | --- |
 | 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Approved (steps 1–7 complete) | Not implemented |

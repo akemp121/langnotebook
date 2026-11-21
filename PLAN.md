@@ -6,7 +6,7 @@ Only Chapter 1 is currently approved for curriculum design. Implement it first; 
 
 ## Tasks
 
-- [ ] **1. Align file and progress conventions** *(15–25 min).* Document `src/lessons/spanish/` as the home for Spanish lesson modules in `docs/lesson-authoring.md`. Extend the progress table in `docs/curricula/spanish/README.md` to show curriculum-design status separately from app-implementation status. Done when: the implementation path and status tracking are clear, and Chapter 1 is marked design-approved/app-not-implemented.
+- [x] **1. Align file and progress conventions** *(15–25 min).* Document `src/lessons/spanish/` as the home for Spanish lesson modules in `docs/lesson-authoring.md`. Extend the progress table in `docs/curricula/spanish/README.md` to show curriculum-design status separately from app-implementation status. Done when: the implementation path and status tracking are clear, and Chapter 1 is marked design-approved/app-not-implemented.
 
 - [ ] **2. Register Spanish curriculum metadata** *(15–25 min).* Add a stable Spanish curriculum ID with English instruction-language metadata and Spanish target-language metadata. Register it in both `lessonListCatalog` and `curriculumCatalog` in `src/data/curriculumCatalog.ts` with an empty lesson order initially; preserve the existing preview and synthetic fixture registrations. Done when: the valid empty Spanish curriculum resolves without changing existing list or route behavior.
 

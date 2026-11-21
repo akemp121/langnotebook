@@ -11,9 +11,12 @@ Put learner-facing definitions under `src/lessons/` (with supporting components
 outside `src/app/`). Spanish lesson modules belong in `src/lessons/spanish/`,
 using `NN-<chapter-slug>.tsx`, for example
 `src/lessons/spanish/01-spanish-sounds-and-spelling.tsx`. Their canonical design
-records remain in `docs/curricula/spanish/lessons/NN-<chapter-slug>.md`; implement
-only approved designs and track curriculum-design and app-implementation status
-separately in the [Spanish progress table](curricula/spanish/README.md#lesson-progress).
+records remain in `docs/curricula/spanish/lessons/NN-<chapter-slug>.md`; keep the
+same chapter number and slug in the design record and app module. Create the
+`src/lessons/spanish/` directory when implementing the first approved lesson;
+documenting this path does not mean any Spanish lessons are implemented.
+Implement only approved designs and track curriculum-design and app-implementation
+status separately in the [Spanish progress table](curricula/spanish/README.md#lesson-progress).
 
 Types live in `src/types/curriculum.ts`. For example, create
 `src/lessons/patterns.tsx` with this complete, synthetic example:
