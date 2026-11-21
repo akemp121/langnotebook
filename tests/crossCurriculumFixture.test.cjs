@@ -61,7 +61,7 @@ const { curriculumCatalog, lessonListCatalog } = load('src/data/curriculumCatalo
 
 test('the synthetic second curriculum resolves by stable IDs but never adds a main-list card', () => {
   assert.deepEqual(curriculumCatalog.curricula.map((entry) => entry.id), [
-    'notebook-preview', 'synthetic-tone-lab',
+    'notebook-preview', 'synthetic-tone-lab', 'spanish',
   ]);
   assert.equal(curriculumCatalog.getCurriculum(params.curriculumId), syntheticToneRegistration.curriculum);
   assert.equal(curriculumCatalog.getLesson(params.curriculumId, params.lessonId), syntheticToneLesson);

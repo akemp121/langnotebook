@@ -18,11 +18,29 @@ const previewRegistration = {
   lessons: [alphabetPreviewLesson, grammarPreviewLesson],
 };
 
-/** Learner-facing list stays limited to the original shell previews. */
-export const lessonListCatalog = createCurriculumCatalog([previewRegistration]);
+/** Spanish curriculum metadata; lessons will be registered as they are implemented. */
+export const spanishCurriculum: Curriculum = {
+  id: 'spanish',
+  title: 'Spanish',
+  instructionLanguage: { tag: 'en', script: 'Latn' },
+  targetLanguage: { tag: 'es', script: 'Latn' },
+  lessonIds: [],
+};
+
+const spanishRegistration = {
+  curriculum: spanishCurriculum,
+  lessons: [],
+};
+
+/** Learner-facing curricula; empty curricula do not add lesson cards. */
+export const lessonListCatalog = createCurriculumCatalog([
+  previewRegistration,
+  spanishRegistration,
+]);
 
 /** Direct routes also resolve the explicitly labeled, route-only development fixture. */
 export const curriculumCatalog = createCurriculumCatalog([
   previewRegistration,
   syntheticToneRegistration,
+  spanishRegistration,
 ]);

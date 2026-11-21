@@ -24,7 +24,7 @@ function loadTypeScript(file, imports = {}) {
 const builder = loadTypeScript('src/data/createCurriculumCatalog.ts');
 const { createCurriculumCatalog } = builder;
 
-test('the bundled catalog resolves both actual preview definitions in order', () => {
+test('the bundled catalogs resolve empty Spanish metadata and preserve preview behavior', () => {
   // Activity components are not rendered: stub only the native UI leaves.
   const alphabetModule = loadTypeScript('src/lessons/alphabet.tsx', {
     '@/components/AlphabetPreview': { AlphabetPreview: () => null },
@@ -44,6 +44,19 @@ test('the bundled catalog resolves both actual preview definitions in order', ()
     '../lessons/grammar': grammarModule,
     './createCurriculumCatalog': builder,
   });
+  for (const bundledCatalog of [catalog, lessonListCatalog]) {
+    assert.deepEqual(bundledCatalog.getCurriculum('spanish'), {
+      id: 'spanish',
+      title: 'Spanish',
+      instructionLanguage: { tag: 'en', script: 'Latn' },
+      targetLanguage: { tag: 'es', script: 'Latn' },
+      lessonIds: [],
+    });
+    assert.deepEqual(bundledCatalog.getLessons('spanish'), []);
+    assert.equal(bundledCatalog.getLesson('spanish', 'alphabet'), undefined);
+    assert.equal(bundledCatalog.getLesson('spanish', 'unknown'), undefined);
+  }
+  assert.equal(catalog.getCurriculum('spanish'), lessonListCatalog.getCurriculum('spanish'));
   assert.equal(catalog.getLesson('notebook-preview', 'alphabet'), alphabetModule.alphabetPreviewLesson);
   assert.equal(catalog.getLesson('notebook-preview', 'grammar'), grammarModule.grammarPreviewLesson);
   assert.deepEqual(catalog.getLessons('notebook-preview').map((lesson) => lesson.id), ['alphabet', 'grammar']);
