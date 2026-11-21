@@ -81,6 +81,34 @@ test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavi
   })));
 });
 
+test('Spanish practice positions are ordered static text with no controls or activity payloads', () => {
+  const { spanishSoundsAndSpellingLesson: lesson } = loadTypeScript(
+    'src/lessons/spanish/01-spanish-sounds-and-spelling.tsx',
+  );
+  const blocks = lesson.sections.flatMap((section) => section.blocks);
+  assert.deepEqual(blocks.slice(-4).map((block) => block.id), [
+    'accent-mark-stress-cue',
+    'letter-sound-practice-placeholder',
+    'stress-practice-placeholder',
+    'speaking-practice-placeholder',
+  ]);
+  assert.deepEqual(blocks.slice(-3), [
+    {
+      id: 'letter-sound-practice-placeholder', kind: 'text',
+      paragraphs: ['Letter and sound practice — not available yet.'],
+    },
+    {
+      id: 'stress-practice-placeholder', kind: 'text',
+      paragraphs: ['Word stress practice — not available yet.'],
+    },
+    {
+      id: 'speaking-practice-placeholder', kind: 'text',
+      paragraphs: ['Speaking practice — not available yet.'],
+    },
+  ]);
+  assert.ok(blocks.every((block) => block.kind === 'text'));
+});
+
 const alphabet = { id: 'alphabet', title: 'Alphabet', sections: [] };
 const grammar = { id: 'grammar', title: 'Grammar', sections: [] };
 const curriculum = {

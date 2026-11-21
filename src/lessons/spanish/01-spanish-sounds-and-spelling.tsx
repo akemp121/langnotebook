@@ -48,6 +48,23 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
             'In está, the last part is strongest: es-TÁ. The small mark over á helps show that. This is a useful first guide; Spanish has other spelling patterns that we can learn later.',
           ],
         },
+        // Approved activity positions follow all explanations. Keep these static;
+        // pronunciation models and functional practice are deferred.
+        {
+          id: 'letter-sound-practice-placeholder',
+          kind: 'text',
+          paragraphs: ['Letter and sound practice — not available yet.'],
+        },
+        {
+          id: 'stress-practice-placeholder',
+          kind: 'text',
+          paragraphs: ['Word stress practice — not available yet.'],
+        },
+        {
+          id: 'speaking-practice-placeholder',
+          kind: 'text',
+          paragraphs: ['Speaking practice — not available yet.'],
+        },
       ],
     },
   ],
