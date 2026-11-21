@@ -8,9 +8,27 @@
 - **Connection to the next lesson:** Prepare the learner to read the Spanish words used while learning how sentences are built in Chapter 2.
 - **Scope boundary:** Focus on useful spelling-to-sound patterns and stress for reading simple words. Do not attempt exhaustive phonetics, perfect accent imitation, or every regional pronunciation difference in this first lesson.
 
-## Source packet
+## Learner-facing explanations
 
-### FSI Basic — explanation and pronunciation evidence
+### Spanish letters give you helpful clues
+
+Many Spanish letters look like English letters, but don’t assume they always sound the same. Listening to a clear Spanish example helps. In *hola*, the **h** is silent. In *casa*, **c** has a k-like sound. **Ñ** is its own letter and sound, as in *niño*.
+
+Spanish has five vowel letters: **a, e, i, o, u**. Try to keep each vowel clear throughout the word, even when it is not the strongest part.
+
+### Listen for the strongest part of a word
+
+One part of a word often stands out a little more. In *casa*, say **CA**-sa; in *niño*, say **NI**-ño. As a first guide, words ending in a vowel, **n**, or **s** usually emphasize the part before the last one. Words ending in another consonant usually emphasize the last part.
+
+### A small mark can show where the stronger part goes
+
+In *está*, the last part is strongest: es-**TÁ**. The small mark over **á** helps show that. This is a useful first guide; Spanish has other spelling patterns that we can learn later.
+
+## Author/source notes (not shown to learners)
+
+### Source packet
+
+#### FSI Basic — explanation and pronunciation evidence
 
 Use the original student-text PDFs as the authority; printed page labels below are the book's pagination.
 
@@ -21,7 +39,7 @@ Use the original student-text PDFs as the authority; printed page labels below a
 
 The FSI student texts describe an instructor/imitation-based course and refer to recordings, but the provided files are text only. Do not imply that the source material provides usable audio.
 
-### RAE — alphabet, letter sounds, and written accentuation
+#### RAE — alphabet, letter sounds, and written accentuation
 
 Use the Real Academia Española, *Diccionario del estudiante*, “Ortografía” appendix ([PDF](https://www.rae.es/diccionario-estudiante/docs/ortografia.pdf)); provenance is recorded in `materials/spanish/SOURCES.md`.
 
@@ -29,7 +47,7 @@ Use the Real Academia Española, *Diccionario del estudiante*, “Ortografía”
 - **§3.1, “Reglas generales de acentuación gráfica,” printed p. 1526:** general written-accent rules for agudas, llanas, and esdrújulas.
 - **§§3.2.1–3.2.3, printed pp. 1526–1527:** diphthongs, triphthongs, and hiatus. These details are available if needed; avoid teaching the full vowel-sequence system in this short lesson.
 
-### Frequency-list candidates (not yet selected for teaching)
+#### Frequency-list candidates (not yet selected for teaching)
 
 Ranks below are row positions in `materials/spanish/frequency.csv` (sorted by count). Counts and POS come from that file. These are candidates for sound/spelling exemplars; selection belongs to the later lesson-design steps.
 
@@ -46,7 +64,7 @@ Ranks below are row positions in `materials/spanish/frequency.csv` (sorted by co
 
 These frequency counts guide selection, not pronunciation difficulty or a mandate to teach every listed form. The dataset includes POS distinctions and variant/duplicate entries; retain the relevant record rather than merging blindly.
 
-### Tatoeba sentence candidates (not yet approved examples)
+#### Tatoeba sentence candidates (not yet approved examples)
 
 The TSV has no header; each four-field row is English sentence ID/text followed by Spanish sentence ID/text. Candidate pairs found in the supplied file:
 
@@ -59,13 +77,13 @@ The TSV has no header; each four-field row is English sentence ID/text followed 
 
 These are candidates only. Check naturalness, translation, variety, level, and attribution before using them; do not teach sentence grammar in this lesson merely because a pair is available. `materials/spanish/SOURCES.md` records Tatoeba's primary CC-BY 2.0 FR terms; check the individual sentence/license details and retain attribution. Two malformed rows in the supplied TSV should remain excluded from selection.
 
-### Remaining source cautions
+#### Remaining source cautions
 
 - The alphabet/orthography gap is now covered by the RAE reference above. Use its stated sections for exact spelling and written-accent claims; do not extend a simplified beginner rule beyond its scope.
 - Check each selected FSI passage and extracted text against the original PDF page image where OCR/layout is uncertain.
 - The FSI student texts contain no usable audio. A pronunciation model for the speaking activity must be sourced or generated later; it must not be attributed to FSI audio.
 
-## Notebook sequence
+### Notebook sequence
 
 Planned duration: **15 minutes**. The words below are examples from the source packet, not a final selection. Keep the lesson focused on decoding and reading a short set aloud; do not attempt an exhaustive alphabet or phonetics survey.
 
@@ -82,7 +100,7 @@ The planned times total 15 minutes. All activities follow explanations and corre
 
 **Gate A:** The user’s request to proceed to this step is taken as approval of the target, source packet, and sequence.
 
-## Explanations and examples
+### Source-grounded explanation notes
 
 ### Read Spanish using Spanish sound patterns
 
@@ -114,7 +132,17 @@ A written accent mark helps show stress where Spanish spelling rules require one
 
 These examples are lesson-draft material, not a final selection or claim that learners should master every rule in 15 minutes. Check the original FSI page images for OCR/layout-sensitive details before final approval.
 
-## Activities
+### Vocabulary contribution
+
+New pronunciation/spelling targets for this lesson (frequency data and source details are in `../vocabulary-ledger.csv`):
+
+- *hola* (rank 111), *casa* (rank 91), and *niño* (rank 150): common words used to apply the *h*, *c*, and *ñ* cues.
+- *estar*, represented by the form *está* (lemma rank 10; the frequency file reports 2,627,414 uses of this form): used only to apply stress and the written-accent cue. Meaning and conjugation are deferred.
+- *día* (rank 72) and the phrase *Buenos días*: incidental observation only. Do not teach the hiatus rule in this lesson.
+
+There are no earlier lessons to reuse vocabulary from. Reuse of these items in later lessons is not yet assigned; update the ledger when those lessons are designed. This selection prioritizes useful frequent items without forcing a word into the lesson when it distracts from pronunciation.
+
+### Activity specifications
 
 ### Block 4 — Apply letter/sound cues (2 minutes)
 

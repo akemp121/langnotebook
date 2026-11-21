@@ -17,7 +17,7 @@ Original sources and provenance are kept in [`materials/spanish/`](../../../mate
 
 ## Working files
 
-- `chapter-map.md` — agreed high-level sequence; lesson-level source mapping is still to come.
+- `chapter-map.md` — agreed high-level sequence; lesson-specific source maps live in each lesson file.
 - `lessons/NN-<chapter-slug>.md` — one canonical design record per lesson, filled in and reviewed step by step.
 - `vocabulary-ledger.csv` — cumulative high-frequency vocabulary, parts of speech, first introduction, reuse, and sources.
 - This README tracks lesson status and links each lesson file as work proceeds.
@@ -26,7 +26,7 @@ Original sources and provenance are kept in [`materials/spanish/`](../../../mate
 
 | Chapter | Lesson file | Status |
 | --- | --- | --- |
-| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Steps 1–5 complete; Step 6 vocabulary ledger next |
+| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Steps 1–6 complete; Step 7 review next |
 | 2–30 | — | Not started |
 
-The vocabulary ledger has its header and no entries yet. Chapter 1 has its target, source packet, timed sequence, source-grounded explanation draft, and activity specifications. Its revised sequence teaches and models correct pronunciation before practice; every activity applies taught material and provides feedback. The RAE orthography reference is recorded in `materials/spanish/SOURCES.md`. No vocabulary entries or source-driven activity examples have yet been finalized.
+The ledger now tracks the Chapter 1 target words/phrase with frequency evidence, source references, and usage notes; planned reuse in later lessons remains to be assigned. Chapter 1 separates plain-language learner copy from author/source notes. Only the learner-facing section is eligible to appear in the app; source citations, technical rationale, activity answer keys, and agent context remain internal. Its sequence teaches and models correct pronunciation before practice; every activity applies taught material and provides feedback. The RAE orthography reference is recorded in `materials/spanish/SOURCES.md`. Activities are curriculum specifications, not implemented app behavior.
