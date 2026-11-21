@@ -1,101 +1,93 @@
-# Language Curriculum Workflow
+# Spanish Curriculum Build Plan
 
-## Proposed file structure
+Build and approve **one lesson at a time**, in chapter order. Each lesson is designed as a roughly 15-minute notebook experience. This document is the working checklist; detailed lesson drafts and citations belong in `docs/curricula/spanish/lessons/<lesson-id>.md`. No app code is part of this phase.
 
-```text
-materials/spanish/                 # Original PDFs/data, SOURCES.md, OCR aids
-  ocr/                              # Searchable copies and extracted text
+## Completed foundation
 
-docs/curricula/spanish/             # Planning, review, and source citations
-  README.md                         # Scope, status, and open decisions
-  chapter-map.md                    # Agreed high-level chapter sequence
-  outcomes-and-evidence.md          # To add: outcomes, evidence map, gaps
-  chapters/<chapter-id>.md          # To add: detailed chapter plans
-  lessons/<lesson-id>.md            # To add: lesson drafts and citations
+- [x] **Set the content workflow location.** Planning/review documents live in `docs/curricula/spanish/`; source files remain under `materials/spanish/`; approved app content will later use bundled lesson modules and the existing catalog.
+- [x] **Collect the initial sources.** FSI Spanish Basic Volumes 1–4, Wiktionary-derived `frequency.csv`, and English–Spanish Tatoeba pairs are present. `materials/spanish/SOURCES.md` records provenance.
+- [x] **Check that FSI text is extractable.** All four PDFs already contain extractable text. Volume 1 OCR was tested; OCR is imperfect, so the original PDF remains authoritative. Do not redo OCR unless a specific passage cannot be extracted/read.
+- [x] **Agree on the provisional chapter map.** The 30-chapter, approximately 15-minute core is in `docs/curricula/spanish/chapter-map.md`. It prioritizes sentence construction, person-by-person verb forms, early question words, and repeated teaching of high-value function words.
+- [x] **Record the remaining curriculum-level decision.** Working direction is broadly Latin American Spanish, with *vosotros* noted as a Spain variant. Confirm this before it affects a lesson’s forms or examples.
 
-src/lessons/spanish/                # Approved lesson content for the app
-  <lesson-id>.tsx
-src/data/curriculumCatalog.ts       # Register and order implemented lessons
-```
+## Repeat for each lesson, in order
 
-Keep source materials out of the app bundle; cite selected records by source/page/sentence ID rather than copying whole datasets. Markdown is the planning/review source; approved runtime lessons use the existing bundled TSX/catalog system. No database is needed for this static curriculum. The Spanish `README.md` and `chapter-map.md` now hold the agreed high-level structure; detailed lesson content remains future work.
+Do not draft the next lesson until the current lesson passes the review and is approved.
 
-This is a repeatable, language-agnostic workflow for designing a curriculum from source materials through approved chapters and individual lesson plans. The current Spanish chapter proposal is recorded separately in [`docs/curricula/spanish/chapter-map.md`](docs/curricula/spanish/chapter-map.md). Curriculum design is separate from app implementation.
+### 1. Set the lesson target
 
-## Workflow
+Use the approved chapter map to record the lesson ID/title, place in sequence, prerequisite knowledge, and **one main learner outcome**. Identify what the learner should understand or be able to say/do by the end. Keep the target achievable in about 15 minutes; split an overloaded topic rather than cramming it in.
 
-### 1. Agree on the learning context
+**Record:** outcome, prerequisites, approximate time, and how this lesson connects to earlier/later lessons.
 
-Record the learner’s native/instruction language, target language and variety, starting level, intended outcomes, lesson length, and any learner preferences or constraints. For each language, note relevant script, pronunciation, and language-specific features without assuming another language follows the same sequence.
+### 2. Gather lesson-specific source evidence
 
-**Output:** a short curriculum brief and a list of decisions to confirm.
+Create a short source packet before writing explanations or examples:
 
-### 2. Inventory sources and provenance
+- **FSI:** identify the relevant volume, unit, and page(s). Use it to ground the grammar explanation, sequencing, and patterns. Verify extracted text against the PDF image when OCR is uncertain.
+- **Frequency list:** select useful high-frequency words/forms that fit the outcome. Record the exact row/word, part of speech, count/rank, and why it belongs here. Prefer reusing appropriate words from earlier lessons; do not force an awkward word just to hit a rank.
+- **Tatoeba:** find candidate English–Spanish pairs for examples or practice. Record sentence IDs and both texts; check that the translation is accurate, natural, level-appropriate, and suitable for the chosen variety. Quarantine malformed rows and reject unsuitable examples. Preserve required attribution.
+- **Gaps/conflicts:** note claims the sources do not support, disagree on, or leave unclear. Flag a need for another reference instead of inventing certainty.
 
-List each resource, its URL/edition/date, license and attribution requirements, format, language variety, and intended use. Classify sources by role—for example, course structure, grammar reference, frequency evidence, or sentence examples. Record limitations and missing coverage; do not treat any one resource as universally authoritative.
+**Record:** source locations/IDs, chosen and rejected examples, vocabulary selections, rights/attribution notes, and unresolved questions. Use source references rather than copying whole datasets into the lesson draft.
 
-**Output:** a source inventory and initial quality/rights notes.
+### 3. Approve the high-level lesson sequence
 
-### 3. Make materials usable and traceable
+Before writing full prose, sketch the lesson from start to finish as ordered notebook blocks. For every block, state its purpose and approximate time. Show where explanations stop and activities begin; alternate explanation and practice where useful. Include a brief recap or retrieval moment if it fits.
 
-Preserve originals. Extract text and tables into searchable working copies; use OCR only where text extraction is inadequate. Normalize structured data without discarding original IDs, fields, accents, or provenance. Retain page numbers, lesson/unit labels, sentence IDs, and word-list ranks so every selected example or claim can be checked against its source. Record extraction errors and exclude or quarantine malformed records.
+A sequence may use patterns such as:
 
-**Output:** organized working material plus a source-location scheme.
+`context/prior knowledge → explanation → worked example → supported practice → explanation/contrast → production practice → recap`
 
-### 4. Assess and map the evidence
+Choose the sequence that teaches this outcome; this is a guide, not a rigid template. Keep the full lesson within the time budget.
 
-Review the materials for coverage, reliability, level, dialect, and quality. Map supported topics, example sentences, and vocabulary to source locations. Compare overlapping sources, note disagreements, and identify gaps. Treat frequency as prioritization evidence—not as a syllabus by itself—and screen example sentences for naturalness, level, translation quality, and rights/attribution needs.
+**Review gate A:** approve the outcome, source packet, and block/activity placement before polishing the lesson text.
 
-**Output:** an evidence map, limitations, and unresolved questions.
+### 4. Write and source-check explanations and examples
 
-### 5. Define outcomes and prerequisites
+Write concise English explanations for the intended learner. Build from known sentence structure to the new pattern; show useful verb forms side by side across persons when relevant. Explain why examples have their forms, not just what phrase to memorize. Introduce high-frequency function words where they naturally help build or connect sentences, then reuse them later. Label regional or context-sensitive meanings (for example, *ya* or *ahorita*) rather than implying a single universal translation.
 
-Translate the agreed learning context and evidence into observable learner outcomes. Identify prerequisite relationships and language-specific needs (such as writing system, pronunciation, agreement, tones, or morphology where relevant). Decide what belongs in the beginner scope and what should be deferred, with reasons tied to outcomes and evidence.
+For every grammar claim and target-language example, add a source reference or mark it as an original example. Check Spanish spelling, accents, agreement, translation, variety, and any OCR-derived text against the source. Avoid copying source explanations verbatim.
 
-**Output:** an outcomes list and a prerequisite/coverage map.
+### 5. Choose activities that test the outcome
 
-### 6. Draft the high-level chapter map
+Select any activity format that directly practices the lesson target, not a fixed exercise quota. Options include sound/listening discrimination, classification, matching, word ordering, gap-fill, form selection, sentence construction, transformation, translation, dialogue, recall, and open-ended speaking. Use supported practice before less-scaffolded production when appropriate. Specify correct answers and acceptable alternatives; explain why an answer works.
 
-Group outcomes into a progressive set of chapters. Check that the sequence moves from prerequisites to useful communication, balances general learning principles with target-language needs, and revisits important material rather than teaching it once. Give each proposed chapter a purpose, outcomes, prerequisites, and evidence references. Do not finalize the map until the learner has reviewed it.
+**Speaking default:** include at least one speaking/role-play activity when the lesson has a meaningful oral outcome. If speaking is not appropriate, state why. For an AI-speaking activity, document:
 
-**Output:** a proposed chapter map for user review—not app content.
+- learner scenario, prompt, and expected communicative goal;
+- sample acceptable responses and likely valid variants;
+- what feedback should cover (meaning and lesson grammar/vocabulary; do not promise reliable accent scoring);
+- how transcription uncertainty or a learner correction is handled.
 
-### 7. Review and revise chapter organization
+Curriculum design specifies the activity; AI, audio, and interaction implementation happen later.
 
-Present the map with its rationale, assumptions, and trade-offs. Collect the learner’s preferences, including priorities that differ from a conventional course order. Revise the organization and confirm scope, sequence, and any accepted deviations before drafting lesson details.
+### 6. Check vocabulary reuse and lesson fit
 
-**Approval gate:** no detailed lesson authoring until the chapter map is approved.
+Check that selected frequency words support the outcome and that useful words recur across lessons instead of appearing once and disappearing. Maintain a simple vocabulary ledger in `docs/curricula/spanish/outcomes-and-evidence.md` (or its interim source tracker): word/lemma, part of speech, frequency evidence, first lesson, later reuse, and regional notes. Check the lesson’s reading/practice load, estimated duration, prerequisite order, and content density.
 
-### 8. Break approved chapters into lesson briefs
+### 7. Review and revise the complete lesson draft
 
-For each chapter, define lessons in sequence. Each brief states its learner outcome, prerequisites, key explanation points, target vocabulary/forms, sourced examples, expected duration, and what the learner should be able to do afterward. Target the agreed lesson length (currently 10–15 minutes for this app) and divide content into digestible steps.
+Review the lesson as a learner would. Verify the explanation against the source packet; check examples and answer keys independently; check activity instructions, response variants, source attribution, and pacing. Look for unexplained forms, vocabulary introduced before it is needed, and examples that do not actually demonstrate the rule. Record unresolved issues explicitly.
 
-**Output:** ordered lesson briefs, without UI implementation.
+**Review gate B:** the lesson is ready only when sources and examples are traceable, the outcome is taught and practiced, timing is plausible, and factual/linguistic uncertainties are resolved or labeled. Get user approval before moving on.
 
-### 9. Design explanations and activity concepts
+### 8. Save the approved lesson and update tracking
 
-Write explanations for the intended learner in the instruction language, with target-language examples and plain-language notes. For each concept, choose practice that directly measures its outcome and progresses from supported recognition to useful production/retrieval. Specify prompts, expected responses, answer rationale, feedback, and any accessibility or modality needs. Reuse accurate, appropriately licensed source examples where suitable; create clearly labeled original examples when sources do not provide good practice material.
+Save the complete approved design in `docs/curricula/spanish/lessons/<lesson-id>.md`, including the outcome, source packet, ordered block sequence, explanation draft, activity specifications/answers, vocabulary ledger updates, timing, and open issues. Mark the chapter/lesson status in `README.md` or a small progress table. Then begin the next lesson using steps 1–8.
 
-**Output:** lesson drafts with explanation text, activity specifications, and answer/feedback notes.
+## Per-lesson completion checklist
 
-### 10. Verify content and source alignment
+- [ ] One clear, appropriately scoped outcome and prerequisites.
+- [ ] FSI explanation/pattern references and verified examples recorded.
+- [ ] High-frequency vocabulary selected intentionally and tracked for reuse.
+- [ ] Tatoeba candidates checked and cited by sentence ID, or reason for not using them recorded.
+- [ ] Ordered notebook blocks and activity locations approved before prose is finalized.
+- [ ] Activity type(s), expected answers, valid variants, and feedback specified.
+- [ ] Speaking activity included when appropriate; otherwise rationale recorded.
+- [ ] Timing, explanation, source accuracy, dialect, and attribution reviewed.
+- [ ] User approves the lesson before work proceeds to the next one.
 
-Check each factual claim, rule, translation, example, and answer against cited sources and, where sources are incomplete or conflicting, record the uncertainty or seek a suitable reference. Verify spelling, diacritics, grammar, dialect labeling, and consistency. Keep claims proportional to the evidence; do not present uncertain machine-extracted text as verified source content.
+## Later implementation
 
-**Output:** reviewed drafts with citations and flagged items resolved or explicitly marked.
-
-### 11. Audit the complete curriculum
-
-Review chapter coverage and lesson progression end to end. Check prerequisite order, workload and pacing, repetition and cumulative review, frequency-informed vocabulary coverage, variety of practice, and gaps or unnecessary duplication. Confirm that language-specific needs are addressed and that the course serves the agreed outcomes rather than forcing a generic template.
-
-**Output:** a revised curriculum specification and a record of remaining gaps.
-
-### 12. Deliver for approval before implementation
-
-Provide the approved chapter map, lesson briefs/drafts, activity specifications, source citations, provenance/rights notes, and open decisions as organized documents. Obtain review before moving to app content implementation. Implementation, functional activities, audio/AI, and learner-data features are separate work.
-
-**Completion gate:** the curriculum is ready for implementation only when its scope and chapter map are approved, lesson content is source-checked, and unresolved issues are visible.
-
-## Reuse for another language
-
-Keep the stages, evidence map, review gates, lesson-brief fields, and audit criteria. Replace the source inventory and language-specific analysis for each target language; record the learner’s instruction language and the target variety/script explicitly. Adapt outcomes, prerequisites, examples, and practice to that language’s structure and writing system rather than copying Spanish chapter content or assuming a universal order. Preserve source-specific IDs, licensing, and citations in every curriculum.
+After the curriculum lessons are designed and approved, implement the selected content in the existing bundled TSX lesson/catalog system. Functional activities, AI/audio services, persistence, and learner personalization are separate implementation work; lesson plans must not imply these previews already function.
