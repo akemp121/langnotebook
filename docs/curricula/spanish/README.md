@@ -24,9 +24,15 @@ Original sources and provenance are kept in [`materials/spanish/`](../../../mate
 
 ## Lesson progress
 
-| Chapter | Lesson file | Status |
-| --- | --- | --- |
-| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Steps 1–7 complete; approved for curriculum design |
-| 2–30 | — | Not started |
+Track curriculum-design approval independently from app implementation. An approved
+design does not mean its lesson is available in the app. App lesson modules belong
+in `src/lessons/spanish/`; see the [authoring guide](../../lesson-authoring.md).
+App-implementation status covers bundled learner-facing content and catalog
+registration, not functional practice, audio, AI, scoring, or persistence.
+
+| Chapter | Lesson file | Curriculum-design status | App-implementation status |
+| --- | --- | --- | --- |
+| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Approved (steps 1–7 complete) | Not implemented |
+| 2–30 | — | Not started | Not implemented |
 
 The ledger tracks Chapter 1 target words with frequency evidence, source references, and usage notes; planned reuse in later lessons remains to be assigned. Chapter 1 has passed its curriculum-design review and is marked approved in its lesson file. A reviewed pronunciation model for all practice words remains a prerequisite for app implementation. Activities are curriculum specifications, not implemented app behavior.

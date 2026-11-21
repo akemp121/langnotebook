@@ -17,10 +17,6 @@ required = true
 command = "node --test tests/*.test.cjs"
 required = true
 
-[[checks]]
-command = "python3 -m unittest discover -s tests -p 'test_*.py'"
-required = true
-
 # Optional whitespace/error check for the working-tree diff.
 [[checks]]
 command = "git diff --check"

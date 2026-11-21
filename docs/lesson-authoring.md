@@ -7,8 +7,15 @@ not working practice, audio, AI, scoring, or progress tracking.
 
 ## 1. Write a lesson
 
-Put learner-facing definitions in `src/lessons/*.tsx` (with supporting components
-outside `src/app/`). Types live in `src/types/curriculum.ts`. For example, create
+Put learner-facing definitions under `src/lessons/` (with supporting components
+outside `src/app/`). Spanish lesson modules belong in `src/lessons/spanish/`,
+using `NN-<chapter-slug>.tsx`, for example
+`src/lessons/spanish/01-spanish-sounds-and-spelling.tsx`. Their canonical design
+records remain in `docs/curricula/spanish/lessons/NN-<chapter-slug>.md`; implement
+only approved designs and track curriculum-design and app-implementation status
+separately in the [Spanish progress table](curricula/spanish/README.md#lesson-progress).
+
+Types live in `src/types/curriculum.ts`. For example, create
 `src/lessons/patterns.tsx` with this complete, synthetic example:
 
 ```tsx
