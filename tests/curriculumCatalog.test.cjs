@@ -21,6 +21,12 @@ function loadTypeScript(file, imports = {}) {
   return module.exports;
 }
 
+const LetterSoundPractice = () => null;
+const decodingBlock = () => ({
+  id: 'letter-sound-practice', kind: 'activity',
+  children: require('react/jsx-runtime').jsx(LetterSoundPractice, {}),
+});
+
 const builder = loadTypeScript('src/data/createCurriculumCatalog.ts');
 const { createCurriculumCatalog } = builder;
 
@@ -38,7 +44,9 @@ function loadBundledCatalogs() {
     '@/components/ClassificationPracticePreview': { ClassificationPracticePreview: () => null },
     './StaticToneGraphic': { StaticToneGraphic: () => null },
   });
-  const spanishModule = loadTypeScript('src/lessons/spanish/01-spanish-sounds-and-spelling.tsx');
+  const spanishModule = loadTypeScript('src/lessons/spanish/01-spanish-sounds-and-spelling.tsx', {
+    './LetterSoundPractice': { LetterSoundPractice },
+  });
   const { curriculumCatalog: catalog, lessonListCatalog } = loadTypeScript('src/data/curriculumCatalog.ts', {
     '../fixtures/toneCurriculum': fixtureModule,
     '../lessons/alphabet': alphabetModule,
@@ -154,11 +162,7 @@ test('registered Spanish Chapter 1 preserves approved learner text and section/b
             'In está, the last part is strongest: es-TÁ. The small mark over á helps show that. This is a useful first guide; Spanish has other spelling patterns that we can learn later.',
           ],
         },
-        {
-          id: 'letter-sound-practice-placeholder', kind: 'text',
-          paragraphs: ['Letter and sound practice — not available yet.',
-            'Practice is not available yet. Reviewed pronunciation models are needed first.'],
-        },
+        decodingBlock(),
         {
           id: 'stress-practice-placeholder', kind: 'text',
           paragraphs: ['Word stress practice — not available yet.',
@@ -183,21 +187,17 @@ test('registered Spanish Chapter 1 excludes author/source notes and internal gui
     /author|source|FSI|RAE|Tatoeba|frequency|citation|answer key|Gate A|OCR|TTS|https?:\/\/|materials\/|\.pdf|§/i);
 });
 
-test('Spanish practice positions are ordered static text with no controls or activity payloads', () => {
+test('Spanish decoding occupies the first approved practice position without bypassing the audio gate', () => {
   const lesson = catalog.getLesson('spanish', 'spanish-sounds-and-spelling');
   const blocks = lesson.sections.flatMap((section) => section.blocks);
   assert.deepEqual(blocks.slice(-4).map((block) => block.id), [
     'accent-mark-stress-cue',
-    'letter-sound-practice-placeholder',
+    'letter-sound-practice',
     'stress-practice-placeholder',
     'speaking-practice-placeholder',
   ]);
   assert.deepEqual(blocks.slice(-3), [
-    {
-      id: 'letter-sound-practice-placeholder', kind: 'text',
-      paragraphs: ['Letter and sound practice — not available yet.',
-        'Practice is not available yet. Reviewed pronunciation models are needed first.'],
-    },
+    decodingBlock(),
     {
       id: 'stress-practice-placeholder', kind: 'text',
       paragraphs: ['Word stress practice — not available yet.',
@@ -209,7 +209,8 @@ test('Spanish practice positions are ordered static text with no controls or act
         'Practice is not available yet. Reviewed pronunciation models are needed first.'],
     },
   ]);
-  assert.ok(blocks.every((block) => block.kind === 'text'));
+  assert.equal(blocks.filter((block) => block.kind === 'activity').length, 1);
+  assert.deepEqual(blocks.at(-3).children.props, {});
 });
 
 const alphabet = { id: 'alphabet', title: 'Alphabet', sections: [] };

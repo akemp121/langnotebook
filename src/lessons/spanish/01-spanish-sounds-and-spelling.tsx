@@ -1,5 +1,7 @@
 import type { Lesson } from '@/types/curriculum';
 
+import { LetterSoundPractice } from './LetterSoundPractice';
+
 export const spanishSoundsAndSpellingLesson: Lesson = {
   id: 'spanish-sounds-and-spelling',
   title: 'Spanish sounds and spelling',
@@ -59,12 +61,9 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
         // passed listening review and platform playback checks. See
         // docs/curricula/spanish/lessons/01-pronunciation-models.md.
         {
-          id: 'letter-sound-practice-placeholder',
-          kind: 'text',
-          paragraphs: [
-            'Letter and sound practice — not available yet.',
-            'Practice is not available yet. Reviewed pronunciation models are needed first.',
-          ],
+          id: 'letter-sound-practice',
+          kind: 'activity',
+          children: <LetterSoundPractice />,
         },
         {
           id: 'stress-practice-placeholder',
