@@ -73,7 +73,7 @@ After selecting lesson vocabulary, add or update rows in `docs/curricula/spanish
 
 **Done when:** the ledger shows what is introduced and where high-value vocabulary recurs, without requiring every lesson to force a fixed number of words.
 
-### [ ] 7. Review, revise, and record approval
+### [x] 7. Review, revise, and record approval
 
 Complete `### Review and approval` under author/source notes in the lesson file. Check source alignment, grammar and translations, activity answers/variants, variety and attribution, prerequisites, vocabulary load, sequence, and realistic timing. Confirm that correct pronunciation/patterns are explained and modeled before any activity applies them, every activity provides both application and feedback, and no citations, source names, editorial notes, or unexplained jargon have leaked into learner-facing copy. Note corrections and unresolved questions; resolve them or label them before approval. Review as a learner would, confirming there are no unexplained forms or phrases that the lesson expects the learner to infer.
 

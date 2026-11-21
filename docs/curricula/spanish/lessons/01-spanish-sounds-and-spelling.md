@@ -90,13 +90,13 @@ Planned duration: **15 minutes**. The words below are examples from the source p
 | Order | Block type | Purpose and content focus | Time |
 | ---: | --- | --- | ---: |
 | 1 | Explanation | Introduce Spanish vowel clarity and a small set of verified letter/sound anchors, such as *h* in *hola*, *ñ* in *niño*, and *c* before *a* in *casa*. Avoid a full alphabet lecture. | 4 min |
-| 2 | Correct model / worked examples | Present and explain the correct pronunciation of the selected examples, with syllable cues and a reviewed audio/TTS model when available. Learners see/hear the target before practice. | 3 min |
+| 2 | Correct model / worked examples | Present and explain the correct pronunciation of *hola*, *casa*, and *niño*, with syllable cues and a reviewed audio/TTS model. Learners see/hear all practice targets before any activity. | 3 min |
 | 3 | Explanation / correct model | Explain the basic default stress pattern and written accent cue; model *casa*, *niño*, and *está*. Defer special cases such as hiatus and diacritical accents. | 3 min |
 | 4 | Application activity — guided decoding | Learners apply the taught letter/sound cues to the selected words and receive corrective feedback. | 2 min |
 | 5 | Application activity — stress | Learners mark the stressed syllable/accent cue and read the words; give answer explanations and a retry. | 1.5 min |
 | 6 | Application activity — AI speaking | Learners repeat the already-modeled words aloud; provide recognition/transcription feedback and a retry, not accent scoring. | 1.5 min |
 
-The planned times total 15 minutes. All activities follow explanations and correct pronunciation models. Keep examples selected from the source packet and avoid using *día* or *qué* to teach accentuation unless their special rules are explicitly in scope. The supplied FSI student texts do not include audio, so a reviewed pronunciation model must be supplied separately before speaking practice.
+The planned times total 15 minutes. All activities follow explanations and correct pronunciation models. Keep examples selected from the source packet and avoid using *día* or *qué* to teach accentuation unless their special rules are explicitly in scope. A reviewed pronunciation model for all practice words—not only the AI speaking activity—is a prerequisite for practice; the supplied FSI student texts do not include audio, so it must be supplied separately.
 
 **Gate A:** The user’s request to proceed to this step is taken as approval of the target, source packet, and sequence.
 
@@ -122,15 +122,11 @@ A word has a prominent syllable. Moving that stress can change meaning; FSI demo
 
 A written accent mark helps show stress where Spanish spelling rules require one. Compare *casa* (CA-sa; no written accent, penultimate stress) and *está* (es-TÁ; final stress marked with *á*). The latter appears in FSI Unit 1 (§1.1, pp. 1.1–1.3); both the stress rule and spelling are covered by the RAE’s §3.1. This lesson will teach only the basic pattern; hiatus (*día*) and diacritical accents (*qué*, *tú*) are special cases to defer or label as examples, not derive from the basic rule (RAE, “Ortografía,” §§3.2.1–3.2.3, pp. 1526–1527, and §3.1).
 
-### Examples currently in scope
+### Learner examples and source-only candidates
 
-- *hola* — letter/sound example, with FSI pronunciation support and the RAE rule for *h*.
-- *casa* — short frequent example for *c* before *a* and default penultimate stress.
-- *niño* — example containing *ñ* and a word with penultimate stress.
-- *está* — FSI phrase vocabulary and a clear written-accent/stress example.
-- *Buenos días* — an FSI/Tatoeba phrase; its *í* involves a vowel-hiatus rule, so use it only as an observed phrase unless that special case is deliberately added and explained from the RAE reference.
+The learner-facing copy and activities use *hola*, *casa*, *niño*, and *está*. *Buenos días* and *qué* remain source-packet candidates only; they are not in the learner copy because their written accents involve special cases outside this lesson's target.
 
-These examples are lesson-draft material, not a final selection or claim that learners should master every rule in 15 minutes. Check the original FSI page images for OCR/layout-sensitive details before final approval.
+Check the original FSI page images for OCR/layout-sensitive details before final approval.
 
 ### Vocabulary contribution
 
@@ -138,15 +134,13 @@ New pronunciation/spelling targets for this lesson (frequency data and source de
 
 - *hola* (rank 111), *casa* (rank 91), and *niño* (rank 150): common words used to apply the *h*, *c*, and *ñ* cues.
 - *estar*, represented by the form *está* (lemma rank 10; the frequency file reports 2,627,414 uses of this form): used only to apply stress and the written-accent cue. Meaning and conjugation are deferred.
-- *día* (rank 72) and the phrase *Buenos días*: incidental observation only. Do not teach the hiatus rule in this lesson.
-
 There are no earlier lessons to reuse vocabulary from. Reuse of these items in later lessons is not yet assigned; update the ledger when those lessons are designed. This selection prioritizes useful frequent items without forcing a word into the lesson when it distracts from pronunciation.
 
 ### Activity specifications
 
 ### Block 4 — Apply letter/sound cues (2 minutes)
 
-- **Pre-teaching:** blocks 1–2 explain and model the relevant cues and pronunciations before this task begins.
+- **Pre-teaching:** blocks 1–3 explain the cues and provide a reviewed pronunciation model for every word before this task begins.
 - **Type/location:** apply letter/sound correspondences to the modeled words; select the cue and read the word.
 - **Prompt/data:** *hola* — *h* has no sound in standard Spanish; *casa* — *c* before *a* has the /k/ value; *niño* — *ñ* is a distinct letter/sound. Show syllable groups *ho-la*, *ca-sa*, *ni-ño*.
 - **Expected answers:** all three cue-to-word pairings and syllable groupings as shown. Do not ask learners to apply unintroduced *c* or *g* rules to other vowels.
@@ -162,9 +156,18 @@ There are no earlier lessons to reuse vocabulary from. Reuse of these items in l
 
 ### Block 6 — Apply pronunciation in AI speaking (1.5 minutes)
 
-- **Pre-teaching:** show/hear the reviewed target pronunciation in block 2 before the learner speaks.
+- **Pre-teaching:** show/hear reviewed target pronunciations in blocks 2–3 before the learner speaks.
 - **Type/location:** short AI-supported oral application with immediate recognition feedback.
 - **Prompt/data:** “Say *hola*, *casa*, *niño*, and *está* after the model. Choose one to repeat.”
 - **Expected response:** the target word(s) spoken in Spanish. Accept ordinary regional pronunciation variants that do not change the target word.
 - **Feedback/limits:** AI may show its transcript, identify a likely mismatch with the target, invite the learner to edit the transcript, and offer a retry. It may report whether the word was recognized, but must not score accent quality or claim reliable phoneme-level assessment. If recognition is uncertain, label it uncertain rather than mark it wrong.
-- **Dependency:** a suitable Spanish pronunciation model (for example, reviewed TTS/audio) must be supplied later; FSI student-text PDFs contain no audio.
+- **Dependency:** a suitable Spanish pronunciation model (for example, reviewed TTS/audio) must be supplied before any practice; FSI student-text PDFs contain no audio.
+
+### Review and approval
+
+- **Content/source check:** learner-facing explanations contain no source names or citations. Pronunciation, spelling, and stress claims are supported by the FSI/RAE references in the author notes; frequency ranks/counts are recorded in the vocabulary ledger.
+- **Sequence and timing:** the explanations and correct models precede every activity; planned blocks total 15 minutes.
+- **Activity check:** decoding, stress practice, and speaking each apply taught material and provide feedback/retry. The speaking design limits feedback to recognition/transcription and does not claim accent scoring.
+- **Learner-level check:** jargon and source discussion remain in author notes; the learner copy uses plain descriptions and examples. Prerequisites and vocabulary load are appropriate for a first lesson.
+- **Open implementation dependency:** reviewed pronunciation audio/TTS for all practice words must be available before activities are implemented. This does not block curriculum-design approval.
+- **Status: Approved for curriculum design.** App implementation and functional activities are not approved or performed by this document.
