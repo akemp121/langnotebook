@@ -1,0 +1,30 @@
+[pi]
+model = "gpt-6.1-sol"
+
+[reviewer]
+model = "gpt-6-luna"
+
+# Required project checks: package scripts and documented test runners.
+[[checks]]
+command = "npm run lint"
+required = true
+
+[[checks]]
+command = "npm run typecheck"
+required = true
+
+[[checks]]
+command = "node --test tests/*.test.cjs"
+required = true
+
+[[checks]]
+command = "python3 -m unittest discover -s tests -p 'test_*.py'"
+required = true
+
+# Optional whitespace/error check for the working-tree diff.
+[[checks]]
+command = "git diff --check"
+required = false
+
+[retries]
+max_repair_rounds = 3
