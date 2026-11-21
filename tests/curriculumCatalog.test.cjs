@@ -24,7 +24,7 @@ function loadTypeScript(file, imports = {}) {
 const builder = loadTypeScript('src/data/createCurriculumCatalog.ts');
 const { createCurriculumCatalog } = builder;
 
-test('the bundled catalogs resolve empty Spanish metadata and preserve preview behavior', () => {
+test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavior', () => {
   // Activity components are not rendered: stub only the native UI leaves.
   const alphabetModule = loadTypeScript('src/lessons/alphabet.tsx', {
     '@/components/AlphabetPreview': { AlphabetPreview: () => null },
@@ -38,10 +38,12 @@ test('the bundled catalogs resolve empty Spanish metadata and preserve preview b
     '@/components/ClassificationPracticePreview': { ClassificationPracticePreview: () => null },
     './StaticToneGraphic': { StaticToneGraphic: () => null },
   });
+  const spanishModule = loadTypeScript('src/lessons/spanish/01-spanish-sounds-and-spelling.tsx');
   const { curriculumCatalog: catalog, lessonListCatalog } = loadTypeScript('src/data/curriculumCatalog.ts', {
     '../fixtures/toneCurriculum': fixtureModule,
     '../lessons/alphabet': alphabetModule,
     '../lessons/grammar': grammarModule,
+    '../lessons/spanish/01-spanish-sounds-and-spelling': spanishModule,
     './createCurriculumCatalog': builder,
   });
   for (const bundledCatalog of [catalog, lessonListCatalog]) {
@@ -50,9 +52,11 @@ test('the bundled catalogs resolve empty Spanish metadata and preserve preview b
       title: 'Spanish',
       instructionLanguage: { tag: 'en', script: 'Latn' },
       targetLanguage: { tag: 'es', script: 'Latn' },
-      lessonIds: [],
+      lessonIds: ['spanish-sounds-and-spelling'],
     });
-    assert.deepEqual(bundledCatalog.getLessons('spanish'), []);
+    assert.deepEqual(bundledCatalog.getLessons('spanish'), [spanishModule.spanishSoundsAndSpellingLesson]);
+    assert.equal(bundledCatalog.getLesson('spanish', 'spanish-sounds-and-spelling'),
+      spanishModule.spanishSoundsAndSpellingLesson);
     assert.equal(bundledCatalog.getLesson('spanish', 'alphabet'), undefined);
     assert.equal(bundledCatalog.getLesson('spanish', 'unknown'), undefined);
   }
@@ -66,12 +70,12 @@ test('the bundled catalogs resolve empty Spanish metadata and preserve preview b
   const { lessonPreviews } = loadTypeScript('src/data/lessonPreviews.ts', {
     './curriculumCatalog': { lessonListCatalog },
   });
-  assert.equal(lessonPreviews.length, 2);
-  assert.deepEqual(lessonPreviews.map(({ id, href, ...copy }) => copy), [
+  assert.equal(lessonPreviews.length, 3);
+  assert.deepEqual(lessonPreviews.slice(0, 2).map(({ id, href, ...copy }) => copy), [
     alphabetModule.alphabetPreviewLesson.listDisplay,
     grammarModule.grammarPreviewLesson.listDisplay,
   ]);
-  assert.deepEqual(lessonPreviews.map((entry) => entry.href), ['alphabet', 'grammar'].map((lessonId) => ({
+  assert.deepEqual(lessonPreviews.slice(0, 2).map((entry) => entry.href), ['alphabet', 'grammar'].map((lessonId) => ({
     pathname: '/lessons/[curriculumId]/[lessonId]',
     params: { curriculumId: 'notebook-preview', lessonId },
   })));

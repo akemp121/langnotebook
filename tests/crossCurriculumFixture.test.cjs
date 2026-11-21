@@ -74,6 +74,7 @@ test('the synthetic second curriculum resolves by stable IDs but never adds a ma
   assert.deepEqual(lessonPreviews.map((entry) => entry.href.params), [
     { curriculumId: 'notebook-preview', lessonId: 'alphabet' },
     { curriculumId: 'notebook-preview', lessonId: 'grammar' },
+    { curriculumId: 'spanish', lessonId: 'spanish-sounds-and-spelling' },
   ]);
 });
 

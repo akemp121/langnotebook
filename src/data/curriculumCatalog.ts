@@ -1,6 +1,7 @@
 import { syntheticToneRegistration } from '../fixtures/toneCurriculum';
 import { alphabetPreviewLesson } from '../lessons/alphabet';
 import { grammarPreviewLesson } from '../lessons/grammar';
+import { spanishSoundsAndSpellingLesson } from '../lessons/spanish/01-spanish-sounds-and-spelling';
 import type { Curriculum } from '../types/curriculum';
 import { createCurriculumCatalog } from './createCurriculumCatalog';
 
@@ -24,12 +25,12 @@ export const spanishCurriculum: Curriculum = {
   title: 'Spanish',
   instructionLanguage: { tag: 'en', script: 'Latn' },
   targetLanguage: { tag: 'es', script: 'Latn' },
-  lessonIds: [],
+  lessonIds: ['spanish-sounds-and-spelling'],
 };
 
 const spanishRegistration = {
   curriculum: spanishCurriculum,
-  lessons: [],
+  lessons: [spanishSoundsAndSpellingLesson],
 };
 
 /** Learner-facing curricula; empty curricula do not add lesson cards. */
