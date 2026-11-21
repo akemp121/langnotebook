@@ -15,8 +15,18 @@ Original sources and provenance are kept in [`materials/spanish/`](../../../mate
 - Spanish variety and pronoun policy. Current working direction: broadly Latin American usage, with *vosotros* labeled as a Spain variant; confirm before authoring examples.
 - Specific content, ordering adjustments, and time allocation after source mapping.
 
-## Planned documents
+## Working files
 
-- `chapter-map.md` — agreed high-level sequence; no detailed lesson content yet.
-- `outcomes-and-evidence.md` — learning outcomes and source coverage, to be added during research.
-- `chapters/` and `lessons/` — detailed chapter/lesson drafts, added as they are developed and reviewed.
+- `chapter-map.md` — agreed high-level sequence; lesson-level source mapping is still to come.
+- `lessons/NN-<chapter-slug>.md` — one canonical design record per lesson, filled in and reviewed step by step.
+- `vocabulary-ledger.csv` — cumulative high-frequency vocabulary, parts of speech, first introduction, reuse, and sources.
+- This README tracks lesson status and links each lesson file as work proceeds.
+
+## Lesson progress
+
+| Chapter | Lesson file | Status |
+| --- | --- | --- |
+| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Step 1 complete; source packet next |
+| 2–30 | — | Not started |
+
+The vocabulary ledger has its header and no entries yet. Chapter 1 currently contains only its target/prerequisites; sources, sequence, explanations, and activities are not drafted.

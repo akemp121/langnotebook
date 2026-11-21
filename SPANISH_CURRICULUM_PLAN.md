@@ -1,93 +1,84 @@
 # Spanish Curriculum Build Plan
 
-Build and approve **one lesson at a time**, in chapter order. Each lesson is designed as a roughly 15-minute notebook experience. This document is the working checklist; detailed lesson drafts and citations belong in `docs/curricula/spanish/lessons/<lesson-id>.md`. No app code is part of this phase.
+Work on **one lesson at a time**, in chapter order. Each lesson targets about 15 minutes. This plan specifies both the work and the file updated at each step. Detailed lesson design is stored in one Markdown file per lesson; no app code is written during curriculum design.
 
 ## Completed foundation
 
-- [x] **Set the content workflow location.** Planning/review documents live in `docs/curricula/spanish/`; source files remain under `materials/spanish/`; approved app content will later use bundled lesson modules and the existing catalog.
-- [x] **Collect the initial sources.** FSI Spanish Basic Volumes 1–4, Wiktionary-derived `frequency.csv`, and English–Spanish Tatoeba pairs are present. `materials/spanish/SOURCES.md` records provenance.
-- [x] **Check that FSI text is extractable.** All four PDFs already contain extractable text. Volume 1 OCR was tested; OCR is imperfect, so the original PDF remains authoritative. Do not redo OCR unless a specific passage cannot be extracted/read.
-- [x] **Agree on the provisional chapter map.** The 30-chapter, approximately 15-minute core is in `docs/curricula/spanish/chapter-map.md`. It prioritizes sentence construction, person-by-person verb forms, early question words, and repeated teaching of high-value function words.
-- [x] **Record the remaining curriculum-level decision.** Working direction is broadly Latin American Spanish, with *vosotros* noted as a Spain variant. Confirm this before it affects a lesson’s forms or examples.
+- [x] **Set the curriculum file locations.** Planning files live in `docs/curricula/spanish/`; original resources remain in `materials/spanish/`; approved app lessons will later use the bundled TSX/catalog system.
+- [x] **Collect and document the sources.** FSI Spanish Basic Volumes 1–4, Wiktionary-derived `frequency.csv`, and Tatoeba English–Spanish pairs are in `materials/spanish/`; provenance is in `materials/spanish/SOURCES.md`.
+- [x] **Check FSI text access.** All four PDFs have extractable text. Volume 1 OCR was tested and is imperfect; the original PDF remains authoritative. Do not rerun OCR unless a passage is not legible/extractable.
+- [x] **Agree on the high-level chapter sequence.** The 30-chapter proposal and ~15-minute target are in `docs/curricula/spanish/chapter-map.md`.
+- [x] **Record the current variety assumption.** Working direction: broadly Latin American Spanish, with *vosotros* labeled as a Spain variant. Confirm before a lesson depends on this choice.
 
-## Repeat for each lesson, in order
+## Files used for every lesson
 
-Do not draft the next lesson until the current lesson passes the review and is approved.
+- `docs/curricula/spanish/README.md` — chapter/lesson status table and decisions still open.
+- `docs/curricula/spanish/chapter-map.md` — approved chapter sequence; only change it if the user approves a sequence revision.
+- `docs/curricula/spanish/lessons/NN-<chapter-slug>.md` — the complete design record for one lesson, filled in step by step below. `NN` is the chapter number, and the slug comes from the chapter map.
+- `docs/curricula/spanish/vocabulary-ledger.csv` — cumulative vocabulary tracking: `lemma_or_form`, `part_of_speech`, `frequency_count`, `frequency_rank`, `first_lesson`, `reused_in_lessons`, `variety_or_usage_note`, and `source`.
+- `materials/spanish/` — read-only source materials and provenance. Do not edit originals or copy whole datasets into lesson files.
 
-### 1. Set the lesson target
+Create the lesson file and vocabulary ledger when starting the first lesson; update the same files as each later lesson is designed. Use exact source references (FSI volume/unit/page; Tatoeba sentence IDs; frequency-list word/row) in the lesson file.
 
-Use the approved chapter map to record the lesson ID/title, place in sequence, prerequisite knowledge, and **one main learner outcome**. Identify what the learner should understand or be able to say/do by the end. Keep the target achievable in about 15 minutes; split an overloaded topic rather than cramming it in.
+## Repeat these steps for each lesson, in chapter order
 
-**Record:** outcome, prerequisites, approximate time, and how this lesson connects to earlier/later lessons.
+Do not start the next lesson until the current lesson is reviewed and approved.
 
-### 2. Gather lesson-specific source evidence
+### [ ] 1. Set the lesson target and create its file
 
-Create a short source packet before writing explanations or examples:
+Read the matching entry in `chapter-map.md`. Create `docs/curricula/spanish/lessons/NN-<chapter-slug>.md` with a `## Target and prerequisites` section. Record chapter number/title, one observable learner outcome, prerequisites, estimated duration (about 15 minutes), and how it builds on the previous lesson. If the mapped topic cannot fit the time or has no clear outcome, propose a split/reorder and get approval before continuing.
 
-- **FSI:** identify the relevant volume, unit, and page(s). Use it to ground the grammar explanation, sequencing, and patterns. Verify extracted text against the PDF image when OCR is uncertain.
-- **Frequency list:** select useful high-frequency words/forms that fit the outcome. Record the exact row/word, part of speech, count/rank, and why it belongs here. Prefer reusing appropriate words from earlier lessons; do not force an awkward word just to hit a rank.
-- **Tatoeba:** find candidate English–Spanish pairs for examples or practice. Record sentence IDs and both texts; check that the translation is accurate, natural, level-appropriate, and suitable for the chosen variety. Quarantine malformed rows and reject unsuitable examples. Preserve required attribution.
-- **Gaps/conflicts:** note claims the sources do not support, disagree on, or leave unclear. Flag a need for another reference instead of inventing certainty.
+**Done when:** the outcome is specific enough to determine both what to explain and what the learner will practice.
 
-**Record:** source locations/IDs, chosen and rejected examples, vocabulary selections, rights/attribution notes, and unresolved questions. Use source references rather than copying whole datasets into the lesson draft.
+### [ ] 2. Assemble and record the lesson source packet
 
-### 3. Approve the high-level lesson sequence
+Fill `## Source packet` in that lesson file before writing the lesson:
 
-Before writing full prose, sketch the lesson from start to finish as ordered notebook blocks. For every block, state its purpose and approximate time. Show where explanations stop and activities begin; alternate explanation and practice where useful. Include a brief recap or retrieval moment if it fits.
+- **FSI:** record volume, unit, page(s), and the relevant concept/pattern. Check the PDF page image whenever extracted/OCR text is uncertain.
+- **Frequency list:** record candidate high-frequency words, part of speech, count/rank, and their role in the outcome. Prefer useful high-frequency items and vocabulary already taught; do not force unsuitable words into examples.
+- **Tatoeba:** record candidate pair IDs and English/Spanish text. Check translation, naturalness, level, and variety; reject unsuitable pairs and quarantine malformed rows. Note attribution requirements.
+- **Gaps or conflicts:** record anything the sources do not establish, disagree on, or require another reference to settle.
 
-A sequence may use patterns such as:
+**Done when:** every intended sourced claim/example has a traceable location, selected vocabulary is justified, and gaps are visible before drafting.
 
-`context/prior knowledge → explanation → worked example → supported practice → explanation/contrast → production practice → recap`
+### [ ] 3. Lay out the lesson sequence and timing
 
-Choose the sequence that teaches this outcome; this is a guide, not a rigid template. Keep the full lesson within the time budget.
+Fill `## Notebook sequence` in the lesson file as an ordered list of blocks. For each block, specify its purpose, content focus, and estimated minutes; mark each as explanation, worked example, activity, or recap. Show where activities occur and what each one checks. Use a progression such as context → explanation → supported practice → application/recall when it fits, not as a forced template.
 
-**Review gate A:** approve the outcome, source packet, and block/activity placement before polishing the lesson text.
+**Done when:** the order teaches the outcome rather than presenting disconnected phrases, and the total planned time is about 15 minutes.
 
-### 4. Write and source-check explanations and examples
+**Review gate A:** show the target, source packet, and notebook sequence for review before writing polished explanations or activity details.
 
-Write concise English explanations for the intended learner. Build from known sentence structure to the new pattern; show useful verb forms side by side across persons when relevant. Explain why examples have their forms, not just what phrase to memorize. Introduce high-frequency function words where they naturally help build or connect sentences, then reuse them later. Label regional or context-sensitive meanings (for example, *ya* or *ahorita*) rather than implying a single universal translation.
+### [ ] 4. Draft explanations and examples
 
-For every grammar claim and target-language example, add a source reference or mark it as an original example. Check Spanish spelling, accents, agreement, translation, variety, and any OCR-derived text against the source. Avoid copying source explanations verbatim.
+Fill `## Explanations and examples` in the lesson file. Explain how the sentence/pattern is built, in English, before asking the learner to produce it. Show relevant verb forms side by side by person; explain subject pronoun use where needed. Introduce and reuse high-frequency function words naturally. Cite each sourced claim/example inline using the source details from step 2; label original examples as original.
 
-### 5. Choose activities that test the outcome
+Check Spanish spelling, accents, agreement, translation, and variety against the cited source. Mark regional/context-sensitive words (such as *ya* or *ahorita*) rather than assigning a single universal equivalent. Do not copy FSI explanations verbatim or treat uncertain OCR as verified.
 
-Select any activity format that directly practices the lesson target, not a fixed exercise quota. Options include sound/listening discrimination, classification, matching, word ordering, gap-fill, form selection, sentence construction, transformation, translation, dialogue, recall, and open-ended speaking. Use supported practice before less-scaffolded production when appropriate. Specify correct answers and acceptable alternatives; explain why an answer works.
+**Done when:** each explanation leads directly to a block in the sequence, examples demonstrate the stated point, and claims are sourced or clearly identified as unresolved.
 
-**Speaking default:** include at least one speaking/role-play activity when the lesson has a meaningful oral outcome. If speaking is not appropriate, state why. For an AI-speaking activity, document:
+### [ ] 5. Specify each activity and its answers/feedback
 
-- learner scenario, prompt, and expected communicative goal;
-- sample acceptable responses and likely valid variants;
-- what feedback should cover (meaning and lesson grammar/vocabulary; do not promise reliable accent scoring);
-- how transcription uncertainty or a learner correction is handled.
+Fill `## Activities` in the same lesson file. Choose formats based on the outcome; possible types include listening/sound discrimination, classification, matching, word ordering, gap-fill, form selection, sentence construction, transformation, translation, dialogue, recall, or open response. For every activity, record its location in the sequence, learner instructions, prompt/data, expected answer(s), acceptable variants, answer rationale, and feedback purpose. Move from supported recognition toward less-scaffolded production when appropriate.
 
-Curriculum design specifies the activity; AI, audio, and interaction implementation happen later.
+**Speaking default:** include at least one speaking/role-play activity when oral production can serve the outcome; otherwise record why it is not applicable. In `## Speaking activity` (or a subsection under Activities), specify the scenario, prompt, communicative goal, acceptable responses/variants, feedback scope, and handling of transcription uncertainty or learner corrections. Feedback may address meaning and the lesson target; do not promise reliable accent scoring. This is a curriculum specification only—AI/audio implementation comes later.
 
-### 6. Check vocabulary reuse and lesson fit
+**Done when:** activities practice the stated outcome, and a reviewer can tell what counts as a successful response and why.
 
-Check that selected frequency words support the outcome and that useful words recur across lessons instead of appearing once and disappearing. Maintain a simple vocabulary ledger in `docs/curricula/spanish/outcomes-and-evidence.md` (or its interim source tracker): word/lemma, part of speech, frequency evidence, first lesson, later reuse, and regional notes. Check the lesson’s reading/practice load, estimated duration, prerequisite order, and content density.
+### [ ] 6. Update the cumulative vocabulary ledger
 
-### 7. Review and revise the complete lesson draft
+After selecting lesson vocabulary, add or update rows in `docs/curricula/spanish/vocabulary-ledger.csv`. Record lemma/form, POS, source frequency count/rank, first lesson, later lesson reuse, usage/variety notes, and source reference. In the lesson file’s `## Vocabulary contribution` section, list the new/reused items and explain how they support this lesson. Track inflections separately only when useful for learning; preserve lemma and POS distinctions.
 
-Review the lesson as a learner would. Verify the explanation against the source packet; check examples and answer keys independently; check activity instructions, response variants, source attribution, and pacing. Look for unexplained forms, vocabulary introduced before it is needed, and examples that do not actually demonstrate the rule. Record unresolved issues explicitly.
+**Done when:** the ledger shows what is introduced and where high-value vocabulary recurs, without requiring every lesson to force a fixed number of words.
 
-**Review gate B:** the lesson is ready only when sources and examples are traceable, the outcome is taught and practiced, timing is plausible, and factual/linguistic uncertainties are resolved or labeled. Get user approval before moving on.
+### [ ] 7. Review, revise, and record approval
 
-### 8. Save the approved lesson and update tracking
+Complete `## Review and approval` in the lesson file. Check source alignment, grammar and translations, activity answers/variants, variety and attribution, prerequisites, vocabulary load, sequence, and realistic timing. Note corrections and unresolved questions; resolve them or label them before approval. Review as a learner would, confirming there are no unexplained forms or phrases that the lesson expects the learner to infer.
 
-Save the complete approved design in `docs/curricula/spanish/lessons/<lesson-id>.md`, including the outcome, source packet, ordered block sequence, explanation draft, activity specifications/answers, vocabulary ledger updates, timing, and open issues. Mark the chapter/lesson status in `README.md` or a small progress table. Then begin the next lesson using steps 1–8.
+After user approval, mark the lesson **Approved** in its file and update that chapter’s status in the table in `docs/curricula/spanish/README.md` (include the lesson-file link). Only then proceed to the next chapter.
 
-## Per-lesson completion checklist
+**Done when:** the user approves a traceable, paced lesson whose explanations and activities support its outcome.
 
-- [ ] One clear, appropriately scoped outcome and prerequisites.
-- [ ] FSI explanation/pattern references and verified examples recorded.
-- [ ] High-frequency vocabulary selected intentionally and tracked for reuse.
-- [ ] Tatoeba candidates checked and cited by sentence ID, or reason for not using them recorded.
-- [ ] Ordered notebook blocks and activity locations approved before prose is finalized.
-- [ ] Activity type(s), expected answers, valid variants, and feedback specified.
-- [ ] Speaking activity included when appropriate; otherwise rationale recorded.
-- [ ] Timing, explanation, source accuracy, dialect, and attribution reviewed.
-- [ ] User approves the lesson before work proceeds to the next one.
+## Later app implementation
 
-## Later implementation
-
-After the curriculum lessons are designed and approved, implement the selected content in the existing bundled TSX lesson/catalog system. Functional activities, AI/audio services, persistence, and learner personalization are separate implementation work; lesson plans must not imply these previews already function.
+Only after the lesson designs are approved should selected content be implemented in the existing bundled TSX lesson/catalog system. Functional activities, AI/audio services, persistence, and personalization are separate work; design documents must not imply those features already function.
