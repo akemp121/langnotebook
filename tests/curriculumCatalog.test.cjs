@@ -156,15 +156,18 @@ test('registered Spanish Chapter 1 preserves approved learner text and section/b
         },
         {
           id: 'letter-sound-practice-placeholder', kind: 'text',
-          paragraphs: ['Letter and sound practice — not available yet.'],
+          paragraphs: ['Letter and sound practice — not available yet.',
+            'Practice is not available yet. Reviewed pronunciation models are needed first.'],
         },
         {
           id: 'stress-practice-placeholder', kind: 'text',
-          paragraphs: ['Word stress practice — not available yet.'],
+          paragraphs: ['Word stress practice — not available yet.',
+            'Practice is not available yet. Reviewed pronunciation models are needed first.'],
         },
         {
           id: 'speaking-practice-placeholder', kind: 'text',
-          paragraphs: ['Speaking practice — not available yet.'],
+          paragraphs: ['Speaking practice — not available yet.',
+            'Practice is not available yet. Reviewed pronunciation models are needed first.'],
         },
       ],
     },
@@ -192,15 +195,18 @@ test('Spanish practice positions are ordered static text with no controls or act
   assert.deepEqual(blocks.slice(-3), [
     {
       id: 'letter-sound-practice-placeholder', kind: 'text',
-      paragraphs: ['Letter and sound practice — not available yet.'],
+      paragraphs: ['Letter and sound practice — not available yet.',
+        'Practice is not available yet. Reviewed pronunciation models are needed first.'],
     },
     {
       id: 'stress-practice-placeholder', kind: 'text',
-      paragraphs: ['Word stress practice — not available yet.'],
+      paragraphs: ['Word stress practice — not available yet.',
+        'Practice is not available yet. Reviewed pronunciation models are needed first.'],
     },
     {
       id: 'speaking-practice-placeholder', kind: 'text',
-      paragraphs: ['Speaking practice — not available yet.'],
+      paragraphs: ['Speaking practice — not available yet.',
+        'Practice is not available yet. Reviewed pronunciation models are needed first.'],
     },
   ]);
   assert.ok(blocks.every((block) => block.kind === 'text'));
