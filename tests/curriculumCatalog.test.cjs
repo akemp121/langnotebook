@@ -24,7 +24,7 @@ function loadTypeScript(file, imports = {}) {
 const builder = loadTypeScript('src/data/createCurriculumCatalog.ts');
 const { createCurriculumCatalog } = builder;
 
-test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavior', () => {
+function loadBundledCatalogs() {
   // Activity components are not rendered: stub only the native UI leaves.
   const alphabetModule = loadTypeScript('src/lessons/alphabet.tsx', {
     '@/components/AlphabetPreview': { AlphabetPreview: () => null },
@@ -46,6 +46,16 @@ test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavi
     '../lessons/spanish/01-spanish-sounds-and-spelling': spanishModule,
     './createCurriculumCatalog': builder,
   });
+  return { catalog, lessonListCatalog, spanishModule, alphabetModule, grammarModule };
+}
+
+const { catalog, lessonListCatalog, spanishModule, alphabetModule, grammarModule } = loadBundledCatalogs();
+
+test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavior', () => {
+  assert.deepEqual(catalog.curricula.map(({ id }) => id), [
+    'notebook-preview', 'synthetic-tone-lab', 'spanish',
+  ]);
+  assert.deepEqual(lessonListCatalog.curricula.map(({ id }) => id), ['notebook-preview', 'spanish']);
   for (const bundledCatalog of [catalog, lessonListCatalog]) {
     assert.deepEqual(bundledCatalog.getCurriculum('spanish'), {
       id: 'spanish',
@@ -99,10 +109,79 @@ test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavi
   })));
 });
 
+test('registered Spanish Chapter 1 preserves approved learner text and section/block order', () => {
+  const lesson = catalog.getLesson('spanish', 'spanish-sounds-and-spelling');
+  // Deliberately independent of the implementation: changes to approved copy,
+  // missing/duplicate blocks, and reordered explanations must fail this check.
+  assert.deepEqual(lesson.sections, [
+    {
+      id: 'spanish-letter-clues',
+      title: 'Spanish letters give you helpful clues',
+      blocks: [
+        {
+          id: 'familiar-letters-and-sounds', kind: 'text',
+          paragraphs: [
+            'Many Spanish letters look like English letters, but don’t assume they always sound the same. Listening to a clear Spanish example helps. In hola, the h is silent. In casa, c has a k-like sound. Ñ is its own letter and sound, as in niño.',
+          ],
+        },
+        {
+          id: 'five-clear-vowels', kind: 'text',
+          paragraphs: [
+            'Spanish has five vowel letters: a, e, i, o, u. Try to keep each vowel clear throughout the word, even when it is not the strongest part.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'word-stress',
+      title: 'Listen for the strongest part of a word',
+      blocks: [
+        {
+          id: 'basic-stress-patterns', kind: 'text',
+          paragraphs: [
+            'One part of a word often stands out a little more. In casa, say CA-sa; in niño, say NI-ño. As a first guide, words ending in a vowel, n, or s usually emphasize the part before the last one. Words ending in another consonant usually emphasize the last part.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'written-accent-marks',
+      title: 'A small mark can show where the stronger part goes',
+      blocks: [
+        {
+          id: 'accent-mark-stress-cue', kind: 'text',
+          paragraphs: [
+            'In está, the last part is strongest: es-TÁ. The small mark over á helps show that. This is a useful first guide; Spanish has other spelling patterns that we can learn later.',
+          ],
+        },
+        {
+          id: 'letter-sound-practice-placeholder', kind: 'text',
+          paragraphs: ['Letter and sound practice — not available yet.'],
+        },
+        {
+          id: 'stress-practice-placeholder', kind: 'text',
+          paragraphs: ['Word stress practice — not available yet.'],
+        },
+        {
+          id: 'speaking-practice-placeholder', kind: 'text',
+          paragraphs: ['Speaking practice — not available yet.'],
+        },
+      ],
+    },
+  ]);
+});
+
+test('registered Spanish Chapter 1 excludes author/source notes and internal guidance', () => {
+  const lesson = catalog.getLesson('spanish', 'spanish-sounds-and-spelling');
+  // Check the runtime Lesson, not its source file (which may contain comments).
+  // An extra introduction, eyebrow, or notes field must not bypass the copy check.
+  assert.deepEqual(Object.keys(lesson).sort(), ['id', 'listDisplay', 'sections', 'title']);
+  assert.doesNotMatch(JSON.stringify(lesson),
+    /author|source|FSI|RAE|Tatoeba|frequency|citation|answer key|Gate A|OCR|TTS|https?:\/\/|materials\/|\.pdf|§/i);
+});
+
 test('Spanish practice positions are ordered static text with no controls or activity payloads', () => {
-  const { spanishSoundsAndSpellingLesson: lesson } = loadTypeScript(
-    'src/lessons/spanish/01-spanish-sounds-and-spelling.tsx',
-  );
+  const lesson = catalog.getLesson('spanish', 'spanish-sounds-and-spelling');
   const blocks = lesson.sections.flatMap((section) => section.blocks);
   assert.deepEqual(blocks.slice(-4).map((block) => block.id), [
     'accent-mark-stress-cue',
