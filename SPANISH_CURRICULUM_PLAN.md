@@ -24,13 +24,13 @@ Create the lesson file and vocabulary ledger when starting the first lesson; upd
 
 Do not start the next lesson until the current lesson is reviewed and approved.
 
-### [ ] 1. Set the lesson target and create its file
+### [x] 1. Set the lesson target and create its file
 
 Read the matching entry in `chapter-map.md`. Create `docs/curricula/spanish/lessons/NN-<chapter-slug>.md` with a `## Target and prerequisites` section. Record chapter number/title, one observable learner outcome, prerequisites, estimated duration (about 15 minutes), and how it builds on the previous lesson. If the mapped topic cannot fit the time or has no clear outcome, propose a split/reorder and get approval before continuing.
 
 **Done when:** the outcome is specific enough to determine both what to explain and what the learner will practice.
 
-### [ ] 2. Assemble and record the lesson source packet
+### [x] 2. Assemble and record the lesson source packet
 
 Fill `## Source packet` in that lesson file before writing the lesson:
 
@@ -41,7 +41,7 @@ Fill `## Source packet` in that lesson file before writing the lesson:
 
 **Done when:** every intended sourced claim/example has a traceable location, selected vocabulary is justified, and gaps are visible before drafting.
 
-### [ ] 3. Lay out the lesson sequence and timing
+### [x] 3. Lay out the lesson sequence and timing
 
 Fill `## Notebook sequence` in the lesson file as an ordered list of blocks. For each block, specify its purpose, content focus, and estimated minutes; mark each as explanation, worked example, activity, or recap. Show where activities occur and what each one checks. Use a progression such as context → explanation → supported practice → application/recall when it fits, not as a forced template.
 

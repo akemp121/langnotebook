@@ -56,3 +56,21 @@ These are candidates only. Check naturalness, translation, variety, level, and a
 - The cited FSI sections support pronunciation practice and stress, but do not provide a simple, complete alphabet/orthography reference for a beginner lesson. Before drafting that explanation, either narrow the target to the FSI-supported sound/stress focus or add a suitable authoritative reference for Spanish letter names and spelling-to-sound rules.
 - `materials/spanish/SOURCES.md` links to Tatoeba but does not yet record its specific license/attribution terms. Verify those before incorporating sentence pairs into reusable curriculum content.
 - Check each selected FSI passage and extracted text against the original PDF page image where OCR/layout is uncertain.
+
+## Notebook sequence
+
+Planned duration: **15 minutes**. The words below are examples from the source packet, not a final selection. Keep the lesson focused on decoding and reading a short set aloud; do not attempt an exhaustive alphabet or phonetics survey.
+
+| Order | Block type | Purpose and content focus | Time |
+| ---: | --- | --- | ---: |
+| 1 | Activity — warm-up | Invite the learner to try reading a few familiar-looking words (candidate set may include *hola, casa,* and *día*); surface English-based guesses without scoring them. | 1 min |
+| 2 | Explanation | Introduce the core sound-to-spelling anchors needed for the lesson: Spanish vowel consistency plus a small, verified set of useful letter/sound examples. Final choices depend on an authoritative spelling reference. | 4 min |
+| 3 | Activity — guided decoding | Have the learner map written letters to syllable-sized sound chunks, then read a few short words with support. | 3 min |
+| 4 | Explanation / worked example | Explain how to identify the stressed syllable and use a written accent mark as a cue; demonstrate on a small set of words. The exact rules and examples require source verification. | 3 min |
+| 5 | Activity — stress check | Have the learner identify or mark the stressed syllable/accent cue, then read the word aloud. | 2 min |
+| 6 | Activity — speaking | Short oral-production check: read a few selected words or a very short phrase aloud. Later activity design will specify the prompt and feedback; do not promise accent scoring. | 1.5 min |
+| 7 | Recap / retrieval | Ask the learner to recall the key decoding/stress cues and apply one to a fresh short word. | 0.5 min |
+
+The planned times total 15 minutes. The sequence uses candidates such as *qué* or *Buenos días* only if they fit the verified rules and do not introduce distracting sentence grammar. The speaking block needs an appropriate pronunciation model; the supplied FSI student texts do not include audio, so this must be addressed when the activity is specified.
+
+**Gate A status:** sequence recorded for user review. Do not draft polished explanations or detailed activity specifications until the outcome, source packet, and sequence are approved. The alphabet/orthography source gap identified above remains open.
