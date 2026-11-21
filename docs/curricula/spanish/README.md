@@ -26,7 +26,7 @@ Original sources and provenance are kept in [`materials/spanish/`](../../../mate
 
 | Chapter | Lesson file | Status |
 | --- | --- | --- |
-| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Step 1 complete; source packet next |
+| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Steps 1–2 complete; sequence next |
 | 2–30 | — | Not started |
 
-The vocabulary ledger has its header and no entries yet. Chapter 1 currently contains only its target/prerequisites; sources, sequence, explanations, and activities are not drafted.
+The vocabulary ledger has its header and no entries yet. Chapter 1 has its target and source packet; sequence, explanations, and activities are not drafted.
