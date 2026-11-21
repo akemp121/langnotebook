@@ -3,6 +3,13 @@ import type { Lesson } from '@/types/curriculum';
 export const spanishSoundsAndSpellingLesson: Lesson = {
   id: 'spanish-sounds-and-spelling',
   title: 'Spanish sounds and spelling',
+  listDisplay: {
+    title: 'Spanish sounds and spelling',
+    eyebrow: 'Spanish · Chapter 1',
+    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Practice is not available yet.',
+    layoutNote: 'Letters and vowels → word stress → written accents → practice placeholders',
+    estimatedLength: 'About 15 minutes',
+  },
   sections: [
     {
       id: 'spanish-letter-clues',

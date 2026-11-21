@@ -141,6 +141,7 @@ for (const [curriculumId, lessonId] of [
 for (const params of [
   { curriculumId: 'notebook-preview', lessonId: 'alphabet' },
   { curriculumId: 'notebook-preview', lessonId: 'grammar' },
+  { curriculumId: 'spanish', lessonId: 'spanish-sounds-and-spelling' },
   { curriculumId: 'another-curriculum', lessonId: 'new-lesson' },
   { curriculumId: 'unknown', lessonId: 'unknown' },
   {},

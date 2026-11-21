@@ -70,7 +70,25 @@ test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavi
   const { lessonPreviews } = loadTypeScript('src/data/lessonPreviews.ts', {
     './curriculumCatalog': { lessonListCatalog },
   });
-  assert.equal(lessonPreviews.length, 3);
+  assert.deepEqual(lessonPreviews.map((entry) => entry.id), [
+    JSON.stringify(['notebook-preview', 'alphabet']),
+    JSON.stringify(['notebook-preview', 'grammar']),
+    JSON.stringify(['spanish', 'spanish-sounds-and-spelling']),
+  ]);
+  assert.deepEqual(lessonPreviews[2], {
+    id: JSON.stringify(['spanish', 'spanish-sounds-and-spelling']),
+    title: 'Spanish sounds and spelling',
+    eyebrow: 'Spanish · Chapter 1',
+    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Practice is not available yet.',
+    layoutNote: 'Letters and vowels → word stress → written accents → practice placeholders',
+    estimatedLength: 'About 15 minutes',
+    href: {
+      pathname: '/lessons/[curriculumId]/[lessonId]',
+      params: { curriculumId: 'spanish', lessonId: 'spanish-sounds-and-spelling' },
+    },
+  });
+  const { curriculumId, lessonId } = lessonPreviews[2].href.params;
+  assert.equal(catalog.getLesson(curriculumId, lessonId), spanishModule.spanishSoundsAndSpellingLesson);
   assert.deepEqual(lessonPreviews.slice(0, 2).map(({ id, href, ...copy }) => copy), [
     alphabetModule.alphabetPreviewLesson.listDisplay,
     grammarModule.grammarPreviewLesson.listDisplay,

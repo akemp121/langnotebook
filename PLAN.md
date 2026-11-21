@@ -14,7 +14,7 @@ Only Chapter 1 is currently approved for curriculum design. Implement it first; 
 
 - [x] **4. Represent practice positions without implementing practice** *(15–25 min).* At approved activity positions, use a consistent static, noninteractive placeholder (or omit the activity body if the lesson reads better). Do not enable existing controls or imply AI, audio, scoring, or feedback already works. Done when: future practice positions are clear while every control is absent or disabled and no working behavior is claimed.
 
-- [ ] **5. Add the Spanish lesson to the learner list** *(15–25 min).* Add accurate Chapter 1 list display metadata and confirm the home entry uses the existing parameterized route. Keep the notebook preview entries and their compatibility URLs intact. Done when: the Spanish lesson appears in catalog order with accurate title, summary, and approximate duration, and opens the shared lesson screen.
+- [x] **5. Add the Spanish lesson to the learner list** *(15–25 min).* Add accurate Chapter 1 list display metadata and confirm the home entry uses the existing parameterized route. Keep the notebook preview entries and their compatibility URLs intact. Done when: the Spanish lesson appears in catalog order with accurate title, summary, and approximate duration, and opens the shared lesson screen.
 
 - [ ] **6. Add initial catalog and content tests** *(20–30 min).* Extend existing Node tests to verify Spanish curriculum/lesson lookup, explicit ordering, list link, and learner-visible text/section order. Check that author/source notes are not part of the registered `Lesson` content. Done when: tests catch missing/duplicate registration or incorrect order and pass for Chapter 1; no new test framework is added.
 

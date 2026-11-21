@@ -12,10 +12,10 @@ export default function LessonSelectionRoute() {
     <ScreenShell>
       <View style={styles.header}>
         <AppText variant="caption">LangNotebook</AppText>
-        <AppText variant="heading">Choose a notebook preview</AppText>
+        <AppText variant="heading">Choose a lesson</AppText>
         <AppText variant="bodyLarge" style={styles.description}>
-          Start with one of the static shell layouts below. These entries only preview navigation and structure; they
-          do not introduce a curriculum, progress tracking, or real activities yet.
+          Start Spanish Chapter 1 or explore a notebook preview below. Spanish practice is not available yet;
+          notebook previews demonstrate navigation and layout only.
         </AppText>
       </View>
 
@@ -58,7 +58,7 @@ function LessonPreviewCard({ preview }: LessonPreviewCardProps) {
   return (
     <Link href={preview.href} asChild>
       <PreviewCardPressable
-        accessibilityHint={`Opens the ${preview.title.toLowerCase()} shell`}
+        accessibilityHint={`Opens ${preview.title}`}
         accessibilityLabel={preview.title}
         accessibilityRole="link"
       >
@@ -82,7 +82,7 @@ function LessonPreviewCard({ preview }: LessonPreviewCardProps) {
         </View>
 
         <View style={styles.actionRow}>
-          <AppText style={styles.actionText}>Open shell</AppText>
+          <AppText style={styles.actionText}>Open lesson</AppText>
           <AppText style={styles.actionArrow}>→</AppText>
         </View>
       </PreviewCardPressable>
