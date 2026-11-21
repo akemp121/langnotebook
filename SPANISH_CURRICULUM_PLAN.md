@@ -43,13 +43,13 @@ Fill `## Source packet` in that lesson file before writing the lesson:
 
 ### [x] 3. Lay out the lesson sequence and timing
 
-Fill `## Notebook sequence` in the lesson file as an ordered list of blocks. For each block, specify its purpose, content focus, and estimated minutes; mark each as explanation, worked example, activity, or recap. Show where activities occur and what each one checks. Use a progression such as context → explanation → supported practice → application/recall when it fits, not as a forced template.
+Fill `## Notebook sequence` in the lesson file as an ordered list of blocks. For each block, specify its purpose, content focus, and estimated minutes; mark each as explanation, correct worked/model example, or application activity. **Teach and model the correct pronunciation/pattern before asking the learner to apply it.** Put explanations and correct examples before the related activities; do not use cold-start pronunciation attempts, unscored warm-ups, or diagnostic quizzes as activities. For each activity, point back to the explanation/model that prepares the learner for it. Use a progression that fits the outcome, not a forced template.
 
-**Done when:** the order teaches the outcome rather than presenting disconnected phrases, and the total planned time is about 15 minutes.
+**Done when:** every activity follows teaching and a correct model of the material it tests, the order teaches the outcome rather than presenting disconnected phrases, and the total planned time is about 15 minutes.
 
 **Review gate A:** show the target, source packet, and notebook sequence for review before writing polished explanations or activity details.
 
-### [ ] 4. Draft explanations and examples
+### [x] 4. Draft explanations and examples
 
 Fill `## Explanations and examples` in the lesson file. Explain how the sentence/pattern is built, in English, before asking the learner to produce it. Show relevant verb forms side by side by person; explain subject pronoun use where needed. Introduce and reuse high-frequency function words naturally. Cite each sourced claim/example inline using the source details from step 2; label original examples as original.
 
@@ -57,13 +57,13 @@ Check Spanish spelling, accents, agreement, translation, and variety against the
 
 **Done when:** each explanation leads directly to a block in the sequence, examples demonstrate the stated point, and claims are sourced or clearly identified as unresolved.
 
-### [ ] 5. Specify each activity and its answers/feedback
+### [x] 5. Specify each activity and its answers/feedback
 
-Fill `## Activities` in the same lesson file. Choose formats based on the outcome; possible types include listening/sound discrimination, classification, matching, word ordering, gap-fill, form selection, sentence construction, transformation, translation, dialogue, recall, or open response. For every activity, record its location in the sequence, learner instructions, prompt/data, expected answer(s), acceptable variants, answer rationale, and feedback purpose. Move from supported recognition toward less-scaffolded production when appropriate.
+Fill `## Activities` in the same lesson file. Choose formats based on the outcome; possible types include listening/sound discrimination, classification, matching, word ordering, gap-fill, form selection, sentence construction, transformation, translation, dialogue, recall, or open response. Every activity must require the learner to **apply something just taught** and provide **useful feedback** (for example, a correct answer with rationale, a targeted correction, or a retry). If either application or feedback is missing, redesign or remove the activity. For every activity, record its location, the preceding explanation/model, learner instructions, prompt/data, expected answer(s), acceptable variants, answer rationale, and feedback behavior. Do not ask learners to guess or pronounce material before they have been shown the correct way.
 
-**Speaking default:** include at least one speaking/role-play activity when oral production can serve the outcome; otherwise record why it is not applicable. In `## Speaking activity` (or a subsection under Activities), specify the scenario, prompt, communicative goal, acceptable responses/variants, feedback scope, and handling of transcription uncertainty or learner corrections. Feedback may address meaning and the lesson target; do not promise reliable accent scoring. This is a curriculum specification only—AI/audio implementation comes later.
+**Speaking default:** include at least one speaking/role-play activity after a correct pronunciation/model has been presented when oral production can serve the outcome; otherwise record why it is not applicable. In `## Activities`, specify the scenario, prompt, communicative goal, acceptable responses/variants, feedback scope, and handling of transcription uncertainty or learner corrections. Feedback may address meaning and the lesson target; do not promise reliable accent scoring. This is a curriculum specification only—AI/audio implementation comes later.
 
-**Done when:** activities practice the stated outcome, and a reviewer can tell what counts as a successful response and why.
+**Done when:** every activity has both an application target and a useful feedback response, follows the relevant teaching/model block, and a reviewer can tell what counts as success and why.
 
 ### [ ] 6. Update the cumulative vocabulary ledger
 
@@ -73,7 +73,7 @@ After selecting lesson vocabulary, add or update rows in `docs/curricula/spanish
 
 ### [ ] 7. Review, revise, and record approval
 
-Complete `## Review and approval` in the lesson file. Check source alignment, grammar and translations, activity answers/variants, variety and attribution, prerequisites, vocabulary load, sequence, and realistic timing. Note corrections and unresolved questions; resolve them or label them before approval. Review as a learner would, confirming there are no unexplained forms or phrases that the lesson expects the learner to infer.
+Complete `## Review and approval` in the lesson file. Check source alignment, grammar and translations, activity answers/variants, variety and attribution, prerequisites, vocabulary load, sequence, and realistic timing. Confirm that correct pronunciation/patterns are explained and modeled before any activity applies them, and that every activity provides both application and feedback. Note corrections and unresolved questions; resolve them or label them before approval. Review as a learner would, confirming there are no unexplained forms or phrases that the lesson expects the learner to infer.
 
 After user approval, mark the lesson **Approved** in its file and update that chapter’s status in the table in `docs/curricula/spanish/README.md` (include the lesson-file link). Only then proceed to the next chapter.
 

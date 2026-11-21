@@ -26,7 +26,7 @@ Original sources and provenance are kept in [`materials/spanish/`](../../../mate
 
 | Chapter | Lesson file | Status |
 | --- | --- | --- |
-| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Steps 1–3 complete; Gate A review pending |
+| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Steps 1–5 complete; Step 6 vocabulary ledger next |
 | 2–30 | — | Not started |
 
-The vocabulary ledger has its header and no entries yet. Chapter 1 has its target, source packet, and timed sequence; polished explanations and detailed activity specifications await Gate A approval.
+The vocabulary ledger has its header and no entries yet. Chapter 1 has its target, source packet, timed sequence, source-grounded explanation draft, and activity specifications. Its revised sequence teaches and models correct pronunciation before practice; every activity applies taught material and provides feedback. The RAE orthography reference is recorded in `materials/spanish/SOURCES.md`. No vocabulary entries or source-driven activity examples have yet been finalized.

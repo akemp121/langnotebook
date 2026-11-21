@@ -24,4 +24,8 @@ Which is under the permissive MIT license.
 I downloaded this directly from the Tatoeba Project website:
 [Tatoeba Project](https://tatoeba.org/en/downloads)
 
-Tatoeba primarily licenses its text sentences under Creative Commons Attribution 2.0 France (CC-BY 2.0 FR)
+Tatoeba primarily licenses its text sentences under Creative Commons Attribution 2.0 France (CC-BY 2.0 FR). Check the individual sentence/license information and preserve attribution when using examples.
+
+## Spanish orthography reference
+
+Real Academia Española, *Diccionario del estudiante*, “Ortografía” appendix: [PDF](https://www.rae.es/diccionario-estudiante/docs/ortografia.pdf). Used as a reference for the alphabet and letter/sound descriptions (§1, pp. 1515–1519), general written accentuation (§3.1, p. 1526), and vowel sequences/diphthongs/hiatus (§§3.2.1–3.2.3, pp. 1526–1527).

@@ -21,6 +21,14 @@ Use the original student-text PDFs as the authority; printed page labels below a
 
 The FSI student texts describe an instructor/imitation-based course and refer to recordings, but the provided files are text only. Do not imply that the source material provides usable audio.
 
+### RAE — alphabet, letter sounds, and written accentuation
+
+Use the Real Academia Española, *Diccionario del estudiante*, “Ortografía” appendix ([PDF](https://www.rae.es/diccionario-estudiante/docs/ortografia.pdf)); provenance is recorded in `materials/spanish/SOURCES.md`.
+
+- **§1, “Abecedario y uso de las letras,” printed pp. 1515–1519:** alphabet and letter-to-sound information, including *ñ*, *h*, and context-dependent letter values. The letter chart begins on p. 1515; §1.3 “Letra h” is pp. 1518–1519.
+- **§3.1, “Reglas generales de acentuación gráfica,” printed p. 1526:** general written-accent rules for agudas, llanas, and esdrújulas.
+- **§§3.2.1–3.2.3, printed pp. 1526–1527:** diphthongs, triphthongs, and hiatus. These details are available if needed; avoid teaching the full vowel-sequence system in this short lesson.
+
 ### Frequency-list candidates (not yet selected for teaching)
 
 Ranks below are row positions in `materials/spanish/frequency.csv` (sorted by count). Counts and POS come from that file. These are candidates for sound/spelling exemplars; selection belongs to the later lesson-design steps.
@@ -49,13 +57,13 @@ The TSV has no header; each four-field row is English sentence ID/text followed 
 | “Good morning.” (`2258234`) | *Buenos días.* (`2258235`) | Phrase with an accented vowel; also appears in FSI Unit 1. |
 | “I don't know.” (`349064`) | *No sé.* (`376608`) | Short phrase with an accented form; meaning/grammar may be beyond this lesson, so use only as a pronunciation example if appropriate. |
 
-These are candidates only. Check naturalness, translation, variety, level, and attribution before using them; do not teach sentence grammar in this lesson merely because a pair is available. Two malformed rows in the supplied TSV should remain excluded from selection.
+These are candidates only. Check naturalness, translation, variety, level, and attribution before using them; do not teach sentence grammar in this lesson merely because a pair is available. `materials/spanish/SOURCES.md` records Tatoeba's primary CC-BY 2.0 FR terms; check the individual sentence/license details and retain attribution. Two malformed rows in the supplied TSV should remain excluded from selection.
 
-### Gaps to resolve during lesson design
+### Remaining source cautions
 
-- The cited FSI sections support pronunciation practice and stress, but do not provide a simple, complete alphabet/orthography reference for a beginner lesson. Before drafting that explanation, either narrow the target to the FSI-supported sound/stress focus or add a suitable authoritative reference for Spanish letter names and spelling-to-sound rules.
-- `materials/spanish/SOURCES.md` links to Tatoeba but does not yet record its specific license/attribution terms. Verify those before incorporating sentence pairs into reusable curriculum content.
+- The alphabet/orthography gap is now covered by the RAE reference above. Use its stated sections for exact spelling and written-accent claims; do not extend a simplified beginner rule beyond its scope.
 - Check each selected FSI passage and extracted text against the original PDF page image where OCR/layout is uncertain.
+- The FSI student texts contain no usable audio. A pronunciation model for the speaking activity must be sourced or generated later; it must not be attributed to FSI audio.
 
 ## Notebook sequence
 
@@ -63,14 +71,72 @@ Planned duration: **15 minutes**. The words below are examples from the source p
 
 | Order | Block type | Purpose and content focus | Time |
 | ---: | --- | --- | ---: |
-| 1 | Activity — warm-up | Invite the learner to try reading a few familiar-looking words (candidate set may include *hola, casa,* and *día*); surface English-based guesses without scoring them. | 1 min |
-| 2 | Explanation | Introduce the core sound-to-spelling anchors needed for the lesson: Spanish vowel consistency plus a small, verified set of useful letter/sound examples. Final choices depend on an authoritative spelling reference. | 4 min |
-| 3 | Activity — guided decoding | Have the learner map written letters to syllable-sized sound chunks, then read a few short words with support. | 3 min |
-| 4 | Explanation / worked example | Explain how to identify the stressed syllable and use a written accent mark as a cue; demonstrate on a small set of words. The exact rules and examples require source verification. | 3 min |
-| 5 | Activity — stress check | Have the learner identify or mark the stressed syllable/accent cue, then read the word aloud. | 2 min |
-| 6 | Activity — speaking | Short oral-production check: read a few selected words or a very short phrase aloud. Later activity design will specify the prompt and feedback; do not promise accent scoring. | 1.5 min |
-| 7 | Recap / retrieval | Ask the learner to recall the key decoding/stress cues and apply one to a fresh short word. | 0.5 min |
+| 1 | Explanation | Introduce Spanish vowel clarity and a small set of verified letter/sound anchors, such as *h* in *hola*, *ñ* in *niño*, and *c* before *a* in *casa*. Avoid a full alphabet lecture. | 4 min |
+| 2 | Correct model / worked examples | Present and explain the correct pronunciation of the selected examples, with syllable cues and a reviewed audio/TTS model when available. Learners see/hear the target before practice. | 3 min |
+| 3 | Explanation / correct model | Explain the basic default stress pattern and written accent cue; model *casa*, *niño*, and *está*. Defer special cases such as hiatus and diacritical accents. | 3 min |
+| 4 | Application activity — guided decoding | Learners apply the taught letter/sound cues to the selected words and receive corrective feedback. | 2 min |
+| 5 | Application activity — stress | Learners mark the stressed syllable/accent cue and read the words; give answer explanations and a retry. | 1.5 min |
+| 6 | Application activity — AI speaking | Learners repeat the already-modeled words aloud; provide recognition/transcription feedback and a retry, not accent scoring. | 1.5 min |
 
-The planned times total 15 minutes. The sequence uses candidates such as *qué* or *Buenos días* only if they fit the verified rules and do not introduce distracting sentence grammar. The speaking block needs an appropriate pronunciation model; the supplied FSI student texts do not include audio, so this must be addressed when the activity is specified.
+The planned times total 15 minutes. All activities follow explanations and correct pronunciation models. Keep examples selected from the source packet and avoid using *día* or *qué* to teach accentuation unless their special rules are explicitly in scope. The supplied FSI student texts do not include audio, so a reviewed pronunciation model must be supplied separately before speaking practice.
 
-**Gate A status:** sequence recorded for user review. Do not draft polished explanations or detailed activity specifications until the outcome, source packet, and sequence are approved. The alphabet/orthography source gap identified above remains open.
+**Gate A:** The user’s request to proceed to this step is taken as approval of the target, source packet, and sequence.
+
+## Explanations and examples
+
+### Read Spanish using Spanish sound patterns
+
+Spanish uses a 27-letter alphabet; *ch* and *ll* are written digraphs, not separate alphabet letters. The letter-to-sound relationship is not perfectly one-to-one, so do not assume that a familiar-looking letter always has its English sound. The RAE’s “Abecedario y uso de las letras” describes this and gives the alphabet/letter values (RAE, *Diccionario del estudiante*, “Ortografía,” §1, pp. 1515–1519). FSI also cautions English-speaking learners that familiar symbols do not guarantee identical sounds (FSI, Vol. 1, Introduction, pp. 0.3–0.4).
+
+Use a few clear examples rather than memorizing the whole alphabet here:
+
+- In standard Spanish, written *h* normally represents no sound; the RAE notes exceptions for some foreign words/names (RAE, “Ortografía,” §1.3, pp. 1518–1519). FSI pairs the spelling *hola* with a pronunciation respelling that omits *h* (FSI, Vol. 1, Unit 1, §1.1, pp. 1.1–1.3).
+- *Ñ* is a distinct letter, not an *n* with decoration, and represents a distinct sound; see the RAE alphabet chart (RAE, “Ortografía,” §1, p. 1515). It appears in the common word *niño* (frequency list, rank 150).
+- In *casa*, *c* before *a* has the /k/ value shown in the RAE letter chart (RAE, “Ortografía,” §1, p. 1515; *casa* is rank 91 in the frequency list).
+
+### Keep vowel contrasts clear, including in weak syllables
+
+The FSI identifies weak-stressed vowels as a common difficulty for English-speaking learners and drills contrasts in that position (FSI, Vol. 1, Unit 1, §1.21, beginning p. 1.6). Keep the vowel quality clear throughout a word instead of letting an unstressed vowel fade toward an English-like reduced sound. The provided FSI text emphasizes listening and imitation; its phonetic “Aid to Listening” is not Spanish spelling (FSI, Vol. 1, Introduction, pp. 0.3–0.4).
+
+### Notice syllable stress and written accents
+
+A word has a prominent syllable. Moving that stress can change meaning; FSI demonstrates stress contrasts and warns that misplaced stress can cause misunderstanding (FSI, Vol. 1, Unit 1, §1.22, pp. 1.16–1.19). For a first reading rule, most polysyllabic words without a written accent mark have penultimate stress when they end in a vowel, *n*, or *s*, and final stress when they end in another consonant. The RAE gives the full general rules and exceptions (RAE, “Ortografía,” §3.1, p. 1526).
+
+A written accent mark helps show stress where Spanish spelling rules require one. Compare *casa* (CA-sa; no written accent, penultimate stress) and *está* (es-TÁ; final stress marked with *á*). The latter appears in FSI Unit 1 (§1.1, pp. 1.1–1.3); both the stress rule and spelling are covered by the RAE’s §3.1. This lesson will teach only the basic pattern; hiatus (*día*) and diacritical accents (*qué*, *tú*) are special cases to defer or label as examples, not derive from the basic rule (RAE, “Ortografía,” §§3.2.1–3.2.3, pp. 1526–1527, and §3.1).
+
+### Examples currently in scope
+
+- *hola* — letter/sound example, with FSI pronunciation support and the RAE rule for *h*.
+- *casa* — short frequent example for *c* before *a* and default penultimate stress.
+- *niño* — example containing *ñ* and a word with penultimate stress.
+- *está* — FSI phrase vocabulary and a clear written-accent/stress example.
+- *Buenos días* — an FSI/Tatoeba phrase; its *í* involves a vowel-hiatus rule, so use it only as an observed phrase unless that special case is deliberately added and explained from the RAE reference.
+
+These examples are lesson-draft material, not a final selection or claim that learners should master every rule in 15 minutes. Check the original FSI page images for OCR/layout-sensitive details before final approval.
+
+## Activities
+
+### Block 4 — Apply letter/sound cues (2 minutes)
+
+- **Pre-teaching:** blocks 1–2 explain and model the relevant cues and pronunciations before this task begins.
+- **Type/location:** apply letter/sound correspondences to the modeled words; select the cue and read the word.
+- **Prompt/data:** *hola* — *h* has no sound in standard Spanish; *casa* — *c* before *a* has the /k/ value; *niño* — *ñ* is a distinct letter/sound. Show syllable groups *ho-la*, *ca-sa*, *ni-ño*.
+- **Expected answers:** all three cue-to-word pairings and syllable groupings as shown. Do not ask learners to apply unintroduced *c* or *g* rules to other vowels.
+- **Feedback:** give the correct cue and a pronunciation model on an error, then let the learner retry the affected item.
+
+### Block 5 — Apply the stress rule (1.5 minutes)
+
+- **Pre-teaching:** block 3 explains and models the basic stress rule and written accent cue before this task begins.
+- **Type/location:** mark the stressed syllable and whether the spelling has a written accent; then read the word.
+- **Prompt/data:** *casa*, *niño*, *está*.
+- **Answer key:** *casa* → **CA**-sa, no written accent; *niño* → **NI**-ño, no written accent; *está* → es-**TÁ**, written accent on *á*.
+- **Feedback:** explain the first two as default penultimate stress and *está* as final stress marked under the general rule; allow a retry. Do not generalize this task to special cases such as *día* or *qué*.
+
+### Block 6 — Apply pronunciation in AI speaking (1.5 minutes)
+
+- **Pre-teaching:** show/hear the reviewed target pronunciation in block 2 before the learner speaks.
+- **Type/location:** short AI-supported oral application with immediate recognition feedback.
+- **Prompt/data:** “Say *hola*, *casa*, *niño*, and *está* after the model. Choose one to repeat.”
+- **Expected response:** the target word(s) spoken in Spanish. Accept ordinary regional pronunciation variants that do not change the target word.
+- **Feedback/limits:** AI may show its transcript, identify a likely mismatch with the target, invite the learner to edit the transcript, and offer a retry. It may report whether the word was recognized, but must not score accent quality or claim reliable phoneme-level assessment. If recognition is uncertain, label it uncertain rather than mark it wrong.
+- **Dependency:** a suitable Spanish pronunciation model (for example, reviewed TTS/audio) must be supplied later; FSI student-text PDFs contain no audio.
