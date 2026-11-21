@@ -43,3 +43,6 @@ __pycache__/
 # generated native folders
 /ios
 /android
+
+# Harness
+.harness-run-state.json
