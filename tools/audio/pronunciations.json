@@ -67,7 +67,23 @@
         "assetPath": "assets/audio/es/es-ch01-hola-isolated-v1.wav",
         "sha256": "5451879af253ccd33d72cd9161b21465c44a84f4d132a63353048e87921bfc72",
         "finalEncodedReview": "approved_exact_source_file",
-        "platformPlayback": "not_verified"
+        "platformPlayback": {
+          "web": {
+            "status": "verified_by_project_owner",
+            "date": "2026-11-28",
+            "browser": "not specified by reviewer"
+          },
+          "ios": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          },
+          "android": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          }
+        }
       },
       "provenance": {
         "record": "docs/audio/README.md",
@@ -153,7 +169,23 @@
         "assetPath": "assets/audio/es/es-ch01-casa-isolated-v1.wav",
         "sha256": "86d3658b8f90fb541847ff9d4031581daf4fde088030f0403fbdee0d42f085a5",
         "finalEncodedReview": "approved_exact_source_file",
-        "platformPlayback": "not_verified"
+        "platformPlayback": {
+          "web": {
+            "status": "verified_by_project_owner",
+            "date": "2026-11-28",
+            "browser": "not specified by reviewer"
+          },
+          "ios": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          },
+          "android": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          }
+        }
       },
       "provenance": {
         "record": "docs/audio/README.md",
@@ -239,7 +271,23 @@
         "assetPath": "assets/audio/es/es-ch01-nino-isolated-v1.wav",
         "sha256": "a6017a69408699f56eb15fb029198e45c9691eb1fffb44d4ae950f2c53eb269e",
         "finalEncodedReview": "approved_exact_source_file",
-        "platformPlayback": "not_verified"
+        "platformPlayback": {
+          "web": {
+            "status": "verified_by_project_owner",
+            "date": "2026-11-28",
+            "browser": "not specified by reviewer"
+          },
+          "ios": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          },
+          "android": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          }
+        }
       },
       "provenance": {
         "record": "docs/audio/README.md",
@@ -323,7 +371,23 @@
         "assetPath": "assets/audio/es/es-ch01-esta-isolated-v1.wav",
         "sha256": "52bd1de9bef53e81379e9f8c637779070485b7d090a0b56419ddb692cf659dec",
         "finalEncodedReview": "approved_exact_source_file",
-        "platformPlayback": "not_verified"
+        "platformPlayback": {
+          "web": {
+            "status": "verified_by_project_owner",
+            "date": "2026-11-28",
+            "browser": "not specified by reviewer"
+          },
+          "ios": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          },
+          "android": {
+            "status": "unverified_waived_by_project_owner",
+            "date": "2026-11-28",
+            "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+          }
+        }
       },
       "provenance": {
         "record": "docs/audio/README.md",

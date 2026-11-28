@@ -1,7 +1,23 @@
 {
   "schemaVersion": 1,
   "description": "Runtime catalog of immutable, owner-approved pronunciation audio. WAV files preserve the exact reviewed source bytes; no re-encoding was performed.",
-  "platformPlayback": "not_verified",
+  "platformPlayback": {
+    "web": {
+      "status": "verified_by_project_owner",
+      "date": "2026-11-28",
+      "browser": "not specified by reviewer"
+    },
+    "ios": {
+      "status": "unverified_waived_by_project_owner",
+      "date": "2026-11-28",
+      "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+    },
+    "android": {
+      "status": "unverified_waived_by_project_owner",
+      "date": "2026-11-28",
+      "note": "Project owner waived iOS/Android playback verification for this release; this is not device test evidence."
+    }
+  },
   "clips": [
     {
       "id": "es-ch01-hola-isolated-v1",
@@ -311,5 +327,19 @@
         "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
       }
     }
-  ]
+  ],
+  "releasePolicy": {
+    "requiredPlatformVerification": [
+      "web"
+    ],
+    "ownerWaiver": {
+      "reviewer": "project owner",
+      "date": "2026-11-28",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "decision": "Native device playback verification is not required for this release. This waiver does not claim native playback was tested."
+    }
+  }
 }

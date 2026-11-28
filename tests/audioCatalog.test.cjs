@@ -82,14 +82,21 @@ test('each entry carries pinned provenance, documented settings, and exact appro
 
 test('bundled WAVs exactly preserve approved bytes and manifest provenance', () => {
   const manifest = JSON.parse(read('assets/audio/manifest.json'));
+  const runtimeCatalog = read('src/audio/pronunciationCatalog.ts');
   assert.equal(manifest.schemaVersion, 1);
-  assert.equal(manifest.platformPlayback, 'not_verified');
+  assert.deepEqual(manifest.platformPlayback, {
+    web: { status: 'verified_by_project_owner', date: '2026-11-28', browser: 'not specified by reviewer' },
+    ios: { status: 'unverified_waived_by_project_owner', date: '2026-11-28', note: 'Project owner waived iOS/Android playback verification for this release; this is not device test evidence.' },
+    android: { status: 'unverified_waived_by_project_owner', date: '2026-11-28', note: 'Project owner waived iOS/Android playback verification for this release; this is not device test evidence.' },
+  });
   assert.equal(manifest.clips.length, catalog.clips.length);
   for (const clip of catalog.clips) {
     assert.equal(clip.status, 'approved_bundled_wav');
     assert.equal(clip.delivery.status, 'bundled_approved');
     assert.equal(clip.delivery.finalEncodedReview, 'approved_exact_source_file');
-    assert.equal(clip.delivery.platformPlayback, 'not_verified');
+    assert.equal(clip.delivery.platformPlayback.web.status, 'verified_by_project_owner');
+    assert.equal(clip.delivery.platformPlayback.ios.status, 'unverified_waived_by_project_owner');
+    assert.equal(clip.delivery.platformPlayback.android.status, 'unverified_waived_by_project_owner');
     const entry = manifest.clips.find(({ id }) => id === clip.id);
     assert.ok(entry);
     assert.equal(entry.text, clip.text);
@@ -98,6 +105,7 @@ test('bundled WAVs exactly preserve approved bytes and manifest provenance', () 
     assert.equal(entry.sha256, clip.provenance.sha256);
     assert.equal(entry.review.reviewer, 'project owner');
     assert.equal(entry.review.verdict, 'approved');
+    assert.ok(runtimeCatalog.includes(`require('../../${entry.assetPath}')`), `static Metro import missing for ${entry.id}`);
     const bytes = fs.readFileSync(path.join(root, entry.assetPath));
     const crypto = require('node:crypto');
     assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), entry.sha256);
