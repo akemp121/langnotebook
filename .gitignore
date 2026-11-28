@@ -40,6 +40,15 @@ yarn-error.*
 __pycache__/
 *.pyc
 
+# Offline audio tooling only; environments/weights/secrets never belong in the app
+.venv/
+tools/audio/staging/
+tools/audio/.cache/
+*.pth
+*.safetensors
+.env
+.env.*
+
 # generated native folders
 /ios
 /android

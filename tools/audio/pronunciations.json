@@ -4,7 +4,7 @@
   "identityPolicy": "IDs are permanent opaque references, not text lookup keys. Reuse an ID only for the same pronunciation intent. The same spelling may have separate IDs for a different context, locale, or variety; do not deduplicate by text or derive filenames by stripping diacritics.",
   "textPolicy": "Exact plain-text synthesis inputs, stored as UTF-8 in Unicode NFC. No respelling, syllable separators, punctuation, or SSML is added.",
   "statusPolicy": "approved_external_wav means only the checksummed external WAV has owner listening approval. It does not mean a bundled app asset exists. Regeneration, conversion, or editing requires new final-file review; practice gates remain unchanged.",
-  "settingsPolicy": "Settings record the documented evaluation configuration. Null seed and synthesis overrides mean not recorded in the evaluation, not zero or a claim of deterministic regeneration. Full generator/dependency pinning is deferred to the reproducible-generation task.",
+  "settingsPolicy": "Settings record the documented evaluation configuration. Null seed and synthesis overrides mean not recorded in the evaluation, not zero or a claim of deterministic regeneration. The pinned tools/audio workflow uses explicit defaults and per-ID seeds for new candidates (see tools/audio/README.md); it does not recreate the evaluation's unrecorded random state or transfer approval.",
   "clips": [
     {
       "id": "es-ch01-hola-isolated-v1",

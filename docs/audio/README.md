@@ -24,6 +24,17 @@ cd /home/akemp121/projects/melo-tts
 
 `generate_review.py` supports selecting a subset with `--words hola niño` and uses MeloTTS's documented Spanish setup: `TTS(language="ES", device="cpu")`, speaker key `ES`, speed `1.0`.
 
+## In-repo candidate generation
+
+The pinned, tool-only workflow now lives under [`tools/audio/`](../../tools/audio/README.md).
+From the repository root, run `python3 tools/audio/run.py` for all curated entries,
+or add `--ids es-ch01-hola-isolated-v1` for selected candidates. It uses uv and
+Python 3.9.25 in an external environment and writes only to ignored staging;
+it never replaces these approved review files or shipped assets. The seeded
+workflow produces new candidates requiring fresh listening review, not the
+unrecorded random state of the evaluation. See the tool README for pins,
+isolation, outputs, and verification limitations.
+
 ## Reproduction provenance
 
 - MeloTTS repository: `myshell-ai/MeloTTS`, code revision `209145371cff8fc3bd60d7be902ea69cbdb7965a`; package version from `setup.py`: `0.1.2`.
