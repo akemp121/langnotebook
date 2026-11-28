@@ -1,24 +1,31 @@
-# Spanish Chapter 1 decoding practice
+# Spanish Chapter 1 decoding and stress practices
 
-Status: **PLAN task 3 complete.** The letter/sound activity is integrated at the approved first practice position after the explanations and all four pronunciation models. The shared lesson route and renderer are unchanged. Stress and speaking remain unavailable placeholders; no other lesson gained active practice.
+Status: **PLAN tasks 3 and 4 complete.** Both activities are integrated in their approved order after the explanations and all four pronunciation models. The shared lesson route and renderer are unchanged. Speaking remains an unavailable placeholder; no other lesson gained active practice.
 
-## Behavior and coverage
+## Letter/sound decoding
 
-`src/lessons/spanish/LetterSoundPractice.tsx` provides the `hola` / `ho-la`, `casa` / `ca-sa`, and `niño` / `ni-ño` prompts, the three taught cues, explicit checking, corrective feedback, retry, progress, completion, and local restart. It uses no microphone, persistence, or nested scroll view. All four approved clips must pass the readiness gate; the activity replays the relevant bundled model and blocks checking after a playback error until replay succeeds.
+`src/lessons/spanish/LetterSoundPractice.tsx` covers `hola` / `ho-la`, `casa` / `ca-sa`, and `niño` / `ni-ño` with only the approved `h`, `c` before `a`, and `ñ` cues. It has explicit checking, corrective feedback, retry, progress, completion, and local restart. It uses no microphone, persistence, or nested scroll view.
 
-- `tests/letterSoundPractice.test.cjs` covers both incorrect cues for every word, correct answers, answer locking/retry, progress/completion/restart, gating, and playback failure/retry using an injected model boundary.
-- `tests/audioBackedLetterSoundPractice.test.cjs` covers the provider's all-four-clip readiness requirement, the exact bundled player mapping for each decoding word, replay-from-start, listener cleanup after completion, and unavailable gating using mocked Expo Audio players.
-- `tests/pronunciationExamples.test.cjs` and `tests/curriculumCatalog.test.cjs` assert that letter/sound models follow their explanation, stress models follow the stress/written-accent explanations, all four targets are modeled before practice, and activity order plus preview behavior are preserved.
+- `tests/letterSoundPractice.test.cjs` covers both incorrect cues for every word, correct answers, answer locking/retry, progress/completion/restart, gating, and playback failure/retry through an injected model boundary.
+- `tests/audioBackedLetterSoundPractice.test.cjs` covers all-four-clip readiness, bundled-player mapping, replay-from-start, listener cleanup, and unavailable gating with mocked Expo Audio players.
 
-These tests exercise activity logic and wiring, not a native renderer or real audio player. A prior owner verification confirms web audio playback (browser/version not recorded). iOS/Android playback is unverified and was explicitly waived by the project owner for this release; see `AUDIO_PLAN.md` and `assets/audio/manifest.json`.
+## Word stress
 
-## Verification run
+`src/lessons/spanish/StressPractice.tsx` asks for both the strongest syllable and written-accent status for `casa`, `niño`, and `está`. It follows the approved answer explanations; it identifies the tilde in `ñ` as part of the letter, not a written stress accent, and does not introduce `día`, `qué`, or generalized exceptions. Wrong submissions name which answer group needs correction; retry clears both selections without losing earlier progress.
+
+- `tests/stressPractice.test.cjs` covers all four stress/accent answer pairs per word (three incorrect combinations and one correct), corrective feedback followed by a successful retry, explicit advancement/completion/restart, missing/unreviewed audio gating, and failed playback/retry.
+- `tests/audioBackedStressPractice.test.cjs` covers the all-four-clip prerequisite, mapping of each practice word to the correct bundled clip, replay-from-start, listener cleanup, and unavailable gating using mocked Expo Audio players.
+- `tests/curriculumCatalog.test.cjs` checks both active practice positions, preserves the speaking placeholder and English preview behavior, and checks updated learner-facing list copy.
+
+## Audio and verification limits
+
+The provider requires all four owner-approved clips. Web playback was verified previously by the project owner (browser/version not recorded). iOS/Android playback is **unverified** and was explicitly waived for this release; this waiver is not device evidence. Tests exercise activity logic and mocked playback, not real audio, a native renderer, or device accessibility.
 
 - `npm run lint` — passed.
 - `npm run typecheck` — passed.
-- `node --test tests/*.test.cjs` — 93 passed.
-- `python3 tests/test_audio_generation.py` — 8 passed.
-- `python3 -m unittest discover -s tests -p 'test_*.py'` — still fails during discovery for six unrelated harness test imports because `run_harness` is absent from this checkout (`ModuleNotFoundError`). This task does not alter that dependency.
+- `node --test tests/*.test.cjs` — 110 passed.
+- `python3 tests/test_audio_generation.py` — 8 passed (audio-tool tests only).
+- `python3 -m unittest discover -s tests -p 'test_*.py'` — fails during discovery for six unrelated harness test imports because `run_harness` is absent from this checkout (`ModuleNotFoundError`).
 - `git diff --check` — passed.
 
-No native simulator/device, live screen reader, keyboard, large-text, or visual lesson walkthrough was performed in this verification. Existing controls have 48-point minimum heights and textual selected/disabled/feedback states, but those implementation details are not a claim of assistive-technology validation. These remaining interaction/device checks belong to PLAN task 7.
+No native simulator/device, live screen reader, keyboard, large-text, or visual lesson walkthrough was performed. Controls use 48-point minimum heights and textual selected/disabled/feedback states, but this does not establish assistive-technology usability. Broader interaction/device checks remain in PLAN task 7.

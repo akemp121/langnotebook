@@ -170,4 +170,4 @@ There are no earlier lessons to reuse vocabulary from. Reuse of these items in l
 - **Activity check:** decoding, stress practice, and speaking each apply taught material and provide feedback/retry. The speaking design limits feedback to recognition/transcription and does not claim accent scoring.
 - **Learner-level check:** jargon and source discussion remain in author notes; the learner copy uses plain descriptions and examples. Prerequisites and vocabulary load are appropriate for a first lesson.
 - **Implementation dependency (resolved):** reviewed pronunciation audio/TTS for all practice words was required before activities; owner-approved clips are now bundled. Native iOS/Android playback remains unverified under a release waiver; see `AUDIO_PLAN.md`.
-- **Status: Approved for curriculum design.** App implementation is tracked separately in `../README.md`; letter/sound practice is implemented, while stress and speaking practice remain planned work.
+- **Status: Approved for curriculum design.** App implementation is tracked separately in `../README.md`; letter/sound and stress practice are implemented, while speaking practice remains planned work.

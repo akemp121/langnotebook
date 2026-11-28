@@ -1,6 +1,7 @@
 import type { Lesson } from '@/types/curriculum';
 
 import { AudioBackedLetterSoundPractice } from './AudioBackedLetterSoundPractice';
+import { AudioBackedStressPractice } from './AudioBackedStressPractice';
 import { InitialPronunciationExamples, StressPronunciationExamples } from './PronunciationExamples';
 
 export const spanishSoundsAndSpellingLesson: Lesson = {
@@ -9,8 +10,8 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
   listDisplay: {
     title: 'Spanish sounds and spelling',
     eyebrow: 'Spanish · Chapter 1',
-    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter and sound practice is available; word stress and speaking practice are coming later.',
-    layoutNote: 'Letters and vowels → word stress → written accents → letter/sound practice → stress and speaking practice',
+    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter/sound and word stress practice are available; speaking practice is coming later.',
+    layoutNote: 'Letters and vowels → word stress → written accents → letter/sound practice → word stress practice → speaking practice',
     estimatedLength: 'About 15 minutes',
   },
   sections: [
@@ -81,11 +82,8 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
         },
         {
           id: 'stress-practice-placeholder',
-          kind: 'text',
-          paragraphs: [
-            'Word stress practice — not available yet.',
-            'Practice is not available yet. Reviewed pronunciation models are needed first.',
-          ],
+          kind: 'activity',
+          children: <AudioBackedStressPractice />,
         },
         {
           id: 'speaking-practice-placeholder',

@@ -41,7 +41,7 @@ Update the curriculum, app-registration, and functional-practice status columns 
 
 | Chapter | Lesson file | Curriculum-design status | App-implementation status | Functional practice status |
 | --- | --- | --- | --- | --- |
-| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Approved (steps 1–7 complete) | Implemented (lesson content/catalog) | Letter/sound decoding implemented; stress and speaking not implemented |
+| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Approved (steps 1–7 complete) | Implemented (lesson content/catalog) | Letter/sound decoding and stress implemented; speaking not implemented |
 | 2–30 | — | Not started | Not implemented | Not implemented |
 
 The ledger tracks Chapter 1 target words with frequency evidence, source references, and usage notes; planned reuse in later lessons remains to be assigned. Chapter 1 has passed its curriculum-design review. All four pronunciation models are owner-approved and bundled; web playback is verified, while iOS/Android playback remains unverified under the project owner's documented waiver. See the [current pronunciation-model status](lessons/01-pronunciation-models.md). Letter/sound practice is implemented; stress and speaking remain planned work.

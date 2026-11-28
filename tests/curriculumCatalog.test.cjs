@@ -22,6 +22,7 @@ function loadTypeScript(file, imports = {}) {
 }
 
 const LetterSoundPractice = () => null;
+const StressPractice = () => null;
 const InitialPronunciationExamples = () => null;
 const StressPronunciationExamples = () => null;
 const decodingBlock = () => ({
@@ -49,6 +50,7 @@ function loadBundledCatalogs() {
   const spanishModule = loadTypeScript('src/lessons/spanish/01-spanish-sounds-and-spelling.tsx', {
     './LetterSoundPractice': { LetterSoundPractice },
     './AudioBackedLetterSoundPractice': { AudioBackedLetterSoundPractice: LetterSoundPractice },
+    './AudioBackedStressPractice': { AudioBackedStressPractice: StressPractice },
     './PronunciationExamples': { InitialPronunciationExamples, StressPronunciationExamples },
   });
   const { curriculumCatalog: catalog, lessonListCatalog } = loadTypeScript('src/data/curriculumCatalog.ts', {
@@ -101,8 +103,8 @@ test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavi
     id: JSON.stringify(['spanish', 'spanish-sounds-and-spelling']),
     title: 'Spanish sounds and spelling',
     eyebrow: 'Spanish · Chapter 1',
-    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter and sound practice is available; word stress and speaking practice are coming later.',
-    layoutNote: 'Letters and vowels → word stress → written accents → letter/sound practice → stress and speaking practice',
+    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter/sound and word stress practice are available; speaking practice is coming later.',
+    layoutNote: 'Letters and vowels → word stress → written accents → letter/sound practice → word stress practice → speaking practice',
     estimatedLength: 'About 15 minutes',
     href: {
       pathname: '/lessons/[curriculumId]/[lessonId]',
@@ -176,9 +178,8 @@ test('registered Spanish Chapter 1 preserves approved learner text and section/b
         },
         decodingBlock(),
         {
-          id: 'stress-practice-placeholder', kind: 'text',
-          paragraphs: ['Word stress practice — not available yet.',
-            'Practice is not available yet. Reviewed pronunciation models are needed first.'],
+          id: 'stress-practice-placeholder', kind: 'activity',
+          children: require('react/jsx-runtime').jsx(StressPractice, {}),
         },
         {
           id: 'speaking-practice-placeholder', kind: 'text',
@@ -199,7 +200,7 @@ test('registered Spanish Chapter 1 excludes author/source notes and internal gui
     /author|source|FSI|RAE|Tatoeba|frequency|citation|answer key|Gate A|OCR|TTS|https?:\/\/|materials\/|\.pdf|§/i);
 });
 
-test('Spanish decoding occupies the first approved practice position; later activities remain gated placeholders', () => {
+test('Spanish decoding and stress practices occupy their approved positions; speaking remains unavailable', () => {
   const lesson = catalog.getLesson('spanish', 'spanish-sounds-and-spelling');
   const blocks = lesson.sections.flatMap((section) => section.blocks);
   assert.deepEqual(blocks.slice(-6).map((block) => block.id), [
@@ -213,9 +214,8 @@ test('Spanish decoding occupies the first approved practice position; later acti
   assert.deepEqual(blocks.slice(-3), [
     decodingBlock(),
     {
-      id: 'stress-practice-placeholder', kind: 'text',
-      paragraphs: ['Word stress practice — not available yet.',
-        'Practice is not available yet. Reviewed pronunciation models are needed first.'],
+      id: 'stress-practice-placeholder', kind: 'activity',
+      children: require('react/jsx-runtime').jsx(StressPractice, {}),
     },
     {
       id: 'speaking-practice-placeholder', kind: 'text',
@@ -223,7 +223,7 @@ test('Spanish decoding occupies the first approved practice position; later acti
         'Practice is not available yet. Reviewed pronunciation models are needed first.'],
     },
   ]);
-  assert.equal(blocks.filter((block) => block.kind === 'activity').length, 3);
+  assert.equal(blocks.filter((block) => block.kind === 'activity').length, 4);
   assert.deepEqual(blocks.at(-3).children.props, {});
 });
 

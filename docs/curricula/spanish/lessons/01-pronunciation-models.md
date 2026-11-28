@@ -17,7 +17,7 @@ These are generated Spanish audio, **not FSI recordings**. The owner-approved ex
 
 `src/audio/pronunciationCatalog.ts` statically maps the reviewed files to `expo-audio`. The lesson presents replayable learner-initiated models before the practice position. `AudioBackedLetterSoundPractice` fails closed unless every required clip is approved and bundled. The project's release policy requires verified web playback; the project owner waived iOS/Android playback verification. Accordingly, web playback was verified by the owner on 2026-11-28 (browser/version not supplied), while native playback is **unverified**, not claimed as tested. That waiver is recorded in the asset manifest and `AUDIO_PLAN.md`.
 
-Letter/sound decoding is now active behind that readiness gate. Word-stress and speaking activities remain unimplemented and are still unavailable placeholders. Any later activity must keep the all-four-model prerequisite, use these reviewed assets, and preserve the distinction between playback and speech recognition. Recognition is not part of this audio decision.
+Letter/sound decoding and word-stress practice are active behind that readiness gate. Speaking remains unimplemented. Any later activity must keep the all-four-model prerequisite, use these reviewed assets, and preserve the distinction between playback and speech recognition. Recognition is not part of this audio decision.
 
 ## Provenance and rights
 
