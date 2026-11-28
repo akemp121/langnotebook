@@ -14,8 +14,8 @@ export default function LessonSelectionRoute() {
         <AppText variant="caption">LangNotebook</AppText>
         <AppText variant="heading">Choose a lesson</AppText>
         <AppText variant="bodyLarge" style={styles.description}>
-          Start Spanish Chapter 1 or explore a notebook preview below. Spanish practice is not available yet;
-          notebook previews demonstrate navigation and layout only.
+          Start Spanish Chapter 1 and try its letter-and-sound practice, or explore a notebook preview below.
+          Word-stress and speaking practice are still in progress; notebook previews demonstrate navigation and layout only.
         </AppText>
       </View>
 

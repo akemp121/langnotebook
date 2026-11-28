@@ -23,6 +23,7 @@ function loadTypeScript(file, imports = {}) {
 
 const LetterSoundPractice = () => null;
 const InitialPronunciationExamples = () => null;
+const StressPronunciationExamples = () => null;
 const decodingBlock = () => ({
   id: 'letter-sound-practice', kind: 'activity',
   children: require('react/jsx-runtime').jsx(LetterSoundPractice, {}),
@@ -48,7 +49,7 @@ function loadBundledCatalogs() {
   const spanishModule = loadTypeScript('src/lessons/spanish/01-spanish-sounds-and-spelling.tsx', {
     './LetterSoundPractice': { LetterSoundPractice },
     './AudioBackedLetterSoundPractice': { AudioBackedLetterSoundPractice: LetterSoundPractice },
-    './PronunciationExamples': { InitialPronunciationExamples },
+    './PronunciationExamples': { InitialPronunciationExamples, StressPronunciationExamples },
   });
   const { curriculumCatalog: catalog, lessonListCatalog } = loadTypeScript('src/data/curriculumCatalog.ts', {
     '../fixtures/toneCurriculum': fixtureModule,
@@ -100,8 +101,8 @@ test('the bundled catalogs resolve Spanish Chapter 1 and preserve preview behavi
     id: JSON.stringify(['spanish', 'spanish-sounds-and-spelling']),
     title: 'Spanish sounds and spelling',
     eyebrow: 'Spanish · Chapter 1',
-    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Practice is not available yet.',
-    layoutNote: 'Letters and vowels → word stress → written accents → practice placeholders',
+    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter and sound practice is available; word stress and speaking practice are coming later.',
+    layoutNote: 'Letters and vowels → word stress → written accents → letter/sound practice → stress and speaking practice',
     estimatedLength: 'About 15 minutes',
     href: {
       pathname: '/lessons/[curriculumId]/[lessonId]',
@@ -169,6 +170,10 @@ test('registered Spanish Chapter 1 preserves approved learner text and section/b
             'In está, the last part is strongest: es-TÁ. The small mark over á helps show that. This is a useful first guide; Spanish has other spelling patterns that we can learn later.',
           ],
         },
+        {
+          id: 'stress-pronunciation-example-controls', kind: 'activity', withCard: false,
+          children: require('react/jsx-runtime').jsx(StressPronunciationExamples, {}),
+        },
         decodingBlock(),
         {
           id: 'stress-practice-placeholder', kind: 'text',
@@ -194,11 +199,13 @@ test('registered Spanish Chapter 1 excludes author/source notes and internal gui
     /author|source|FSI|RAE|Tatoeba|frequency|citation|answer key|Gate A|OCR|TTS|https?:\/\/|materials\/|\.pdf|§/i);
 });
 
-test('Spanish decoding occupies the first approved practice position without bypassing the audio gate', () => {
+test('Spanish decoding occupies the first approved practice position; later activities remain gated placeholders', () => {
   const lesson = catalog.getLesson('spanish', 'spanish-sounds-and-spelling');
   const blocks = lesson.sections.flatMap((section) => section.blocks);
-  assert.deepEqual(blocks.slice(-4).map((block) => block.id), [
+  assert.deepEqual(blocks.slice(-6).map((block) => block.id), [
+    'basic-stress-patterns',
     'accent-mark-stress-cue',
+    'stress-pronunciation-example-controls',
     'letter-sound-practice',
     'stress-practice-placeholder',
     'speaking-practice-placeholder',
@@ -216,7 +223,7 @@ test('Spanish decoding occupies the first approved practice position without byp
         'Practice is not available yet. Reviewed pronunciation models are needed first.'],
     },
   ]);
-  assert.equal(blocks.filter((block) => block.kind === 'activity').length, 2);
+  assert.equal(blocks.filter((block) => block.kind === 'activity').length, 3);
   assert.deepEqual(blocks.at(-3).children.props, {});
 });
 

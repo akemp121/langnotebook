@@ -1,7 +1,7 @@
 import type { Lesson } from '@/types/curriculum';
 
 import { AudioBackedLetterSoundPractice } from './AudioBackedLetterSoundPractice';
-import { InitialPronunciationExamples } from './PronunciationExamples';
+import { InitialPronunciationExamples, StressPronunciationExamples } from './PronunciationExamples';
 
 export const spanishSoundsAndSpellingLesson: Lesson = {
   id: 'spanish-sounds-and-spelling',
@@ -9,8 +9,8 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
   listDisplay: {
     title: 'Spanish sounds and spelling',
     eyebrow: 'Spanish · Chapter 1',
-    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Practice is not available yet.',
-    layoutNote: 'Letters and vowels → word stress → written accents → practice placeholders',
+    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter and sound practice is available; word stress and speaking practice are coming later.',
+    layoutNote: 'Letters and vowels → word stress → written accents → letter/sound practice → stress and speaking practice',
     estimatedLength: 'About 15 minutes',
   },
   sections: [
@@ -64,9 +64,16 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
             'In está, the last part is strongest: es-TÁ. The small mark over á helps show that. This is a useful first guide; Spanish has other spelling patterns that we can learn later.',
           ],
         },
-        // Fail closed for every practice until all four final audio assets have
-        // passed listening review and platform playback checks. See
-        // docs/curricula/spanish/lessons/01-pronunciation-models.md.
+        {
+          id: 'stress-pronunciation-example-controls',
+          kind: 'activity',
+          withCard: false,
+          children: <StressPronunciationExamples />,
+        },
+        // The owner-approved clips are bundled and web playback was verified.
+        // Native playback verification was waived for this release; the audio
+        // readiness gate records that policy in AUDIO_PLAN.md. Stress and
+        // speaking practice remain unimplemented below.
         {
           id: 'letter-sound-practice',
           kind: 'activity',

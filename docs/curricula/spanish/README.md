@@ -28,9 +28,10 @@ Track curriculum-design approval independently from app implementation. An appro
 design does not mean its lesson is available in the app. App lesson modules belong
 in `src/lessons/spanish/`; see the [authoring guide](../../lesson-authoring.md).
 App-implementation status covers bundled learner-facing content and catalog
-registration, not functional practice, audio, AI, scoring, or persistence.
+registration. Functional practice/audio status is tracked separately so an
+app-shell entry is not mistaken for a complete lesson.
 
-Update the two status columns independently:
+Update the curriculum, app-registration, and functional-practice status columns independently:
 - **Curriculum-design status:** `Not started`, `In progress`, or `Approved` based
   on review of the canonical lesson design record.
 - **App-implementation status:** `Not implemented`, `In progress`, or
@@ -38,9 +39,9 @@ Update the two status columns independently:
   content is in a module under `src/lessons/spanish/` and registered in the app
   catalog and lesson order. Design approval alone does not change this status.
 
-| Chapter | Lesson file | Curriculum-design status | App-implementation status |
-| --- | --- | --- | --- |
-| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Approved (steps 1–7 complete) | Not implemented |
-| 2–30 | — | Not started | Not implemented |
+| Chapter | Lesson file | Curriculum-design status | App-implementation status | Functional practice status |
+| --- | --- | --- | --- | --- |
+| 1. Spanish sounds and spelling | [01-spanish-sounds-and-spelling.md](lessons/01-spanish-sounds-and-spelling.md) | Approved (steps 1–7 complete) | Implemented (lesson content/catalog) | Letter/sound decoding implemented; stress and speaking not implemented |
+| 2–30 | — | Not started | Not implemented | Not implemented |
 
-The ledger tracks Chapter 1 target words with frequency evidence, source references, and usage notes; planned reuse in later lessons remains to be assigned. Chapter 1 has passed its curriculum-design review and is marked approved in its lesson file. A reviewed pronunciation model for all practice words remains a prerequisite for app implementation. See the [pronunciation source review and blocked playback decision](lessons/01-pronunciation-models.md): a candidate TTS source is documented, but final clips have not been generated/listened to and all three practices explicitly remain gated. Activities are curriculum specifications, not implemented app behavior.
+The ledger tracks Chapter 1 target words with frequency evidence, source references, and usage notes; planned reuse in later lessons remains to be assigned. Chapter 1 has passed its curriculum-design review. All four pronunciation models are owner-approved and bundled; web playback is verified, while iOS/Android playback remains unverified under the project owner's documented waiver. See the [current pronunciation-model status](lessons/01-pronunciation-models.md). Letter/sound practice is implemented; stress and speaking remain planned work.

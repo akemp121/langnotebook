@@ -81,7 +81,7 @@ These are candidates only. Check naturalness, translation, variety, level, and a
 
 - The alphabet/orthography gap is now covered by the RAE reference above. Use its stated sections for exact spelling and written-accent claims; do not extend a simplified beginner rule beyond its scope.
 - Check each selected FSI passage and extracted text against the original PDF page image where OCR/layout is uncertain.
-- The FSI student texts contain no usable audio. A pronunciation model for the speaking activity must be sourced or generated later; it must not be attributed to FSI audio.
+- The FSI student texts contain no usable audio. Reviewed MeloTTS models for all four practice words were generated and approved separately; their provenance and distribution decision are documented in `docs/audio/README.md` and `assets/audio/manifest.json`. Never attribute them to FSI.
 
 ### Notebook sequence
 
@@ -96,7 +96,7 @@ Planned duration: **15 minutes**. The words below are examples from the source p
 | 5 | Application activity — stress | Learners mark the stressed syllable/accent cue and read the words; give answer explanations and a retry. | 1.5 min |
 | 6 | Application activity — AI speaking | Learners repeat the already-modeled words aloud; provide recognition/transcription feedback and a retry, not accent scoring. | 1.5 min |
 
-The planned times total 15 minutes. All activities follow explanations and correct pronunciation models. Keep examples selected from the source packet and avoid using *día* or *qué* to teach accentuation unless their special rules are explicitly in scope. A reviewed pronunciation model for all practice words—not only the AI speaking activity—is a prerequisite for practice; the supplied FSI student texts do not include audio, so it must be supplied separately.
+The planned times total 15 minutes. All activities follow explanations and correct pronunciation models. Keep examples selected from the source packet and avoid using *día* or *qué* to teach accentuation unless their special rules are explicitly in scope. A reviewed pronunciation model for all practice words—not only the AI speaking activity—is a prerequisite for practice; the supplied FSI student texts do not include audio, so models must be supplied separately. This prerequisite is resolved for the app with the owner-approved clips recorded in `assets/audio/manifest.json`.
 
 **Gate A:** The user’s request to proceed to this step is taken as approval of the target, source packet, and sequence.
 
@@ -169,5 +169,5 @@ There are no earlier lessons to reuse vocabulary from. Reuse of these items in l
 - **Sequence and timing:** the explanations and correct models precede every activity; planned blocks total 15 minutes.
 - **Activity check:** decoding, stress practice, and speaking each apply taught material and provide feedback/retry. The speaking design limits feedback to recognition/transcription and does not claim accent scoring.
 - **Learner-level check:** jargon and source discussion remain in author notes; the learner copy uses plain descriptions and examples. Prerequisites and vocabulary load are appropriate for a first lesson.
-- **Open implementation dependency:** reviewed pronunciation audio/TTS for all practice words must be available before activities are implemented. This does not block curriculum-design approval.
-- **Status: Approved for curriculum design.** App implementation and functional activities are not approved or performed by this document.
+- **Implementation dependency (resolved):** reviewed pronunciation audio/TTS for all practice words was required before activities; owner-approved clips are now bundled. Native iOS/Android playback remains unverified under a release waiver; see `AUDIO_PLAN.md`.
+- **Status: Approved for curriculum design.** App implementation is tracked separately in `../README.md`; letter/sound practice is implemented, while stress and speaking practice remain planned work.
