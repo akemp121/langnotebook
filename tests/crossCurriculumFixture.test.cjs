@@ -27,6 +27,10 @@ function load(file) {
       StyleSheet: { create: (styles) => styles },
       useWindowDimensions: () => ({ width: 360 }),
     };
+    if (id === '@/audio/usePronunciationPracticeModels') return { usePronunciationPracticeModels: () => ({ reviewedAndPresented: false }) };
+    if (id === '@/audio/PronunciationAudioButton') return { PronunciationAudioButton: () => null };
+    if (id === '@/audio/pronunciationCatalog') return { pronunciationAudio: {} };
+    if (id === 'expo-audio') return { useAudioPlayer: () => ({}) };
     if (id === 'react-native-safe-area-context') return {
       useSafeAreaInsets: () => ({ top: 24, bottom: 16 }),
     };

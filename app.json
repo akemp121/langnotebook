@@ -32,7 +32,8 @@
             "./assets/fonts/Roboto-Regular.ttf"
           ]
         }
-      ]
+      ],
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true

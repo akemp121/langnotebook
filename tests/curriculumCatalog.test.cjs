@@ -22,6 +22,7 @@ function loadTypeScript(file, imports = {}) {
 }
 
 const LetterSoundPractice = () => null;
+const InitialPronunciationExamples = () => null;
 const decodingBlock = () => ({
   id: 'letter-sound-practice', kind: 'activity',
   children: require('react/jsx-runtime').jsx(LetterSoundPractice, {}),
@@ -46,6 +47,8 @@ function loadBundledCatalogs() {
   });
   const spanishModule = loadTypeScript('src/lessons/spanish/01-spanish-sounds-and-spelling.tsx', {
     './LetterSoundPractice': { LetterSoundPractice },
+    './AudioBackedLetterSoundPractice': { AudioBackedLetterSoundPractice: LetterSoundPractice },
+    './PronunciationExamples': { InitialPronunciationExamples },
   });
   const { curriculumCatalog: catalog, lessonListCatalog } = loadTypeScript('src/data/curriculumCatalog.ts', {
     '../fixtures/toneCurriculum': fixtureModule,
@@ -133,6 +136,10 @@ test('registered Spanish Chapter 1 preserves approved learner text and section/b
           ],
         },
         {
+          id: 'pronunciation-example-controls', kind: 'activity', withCard: false,
+          children: require('react/jsx-runtime').jsx(InitialPronunciationExamples, {}),
+        },
+        {
           id: 'five-clear-vowels', kind: 'text',
           paragraphs: [
             'Spanish has five vowel letters: a, e, i, o, u. Try to keep each vowel clear throughout the word, even when it is not the strongest part.',
@@ -209,7 +216,7 @@ test('Spanish decoding occupies the first approved practice position without byp
         'Practice is not available yet. Reviewed pronunciation models are needed first.'],
     },
   ]);
-  assert.equal(blocks.filter((block) => block.kind === 'activity').length, 1);
+  assert.equal(blocks.filter((block) => block.kind === 'activity').length, 2);
   assert.deepEqual(blocks.at(-3).children.props, {});
 });
 

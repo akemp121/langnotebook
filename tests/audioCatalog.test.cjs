@@ -80,12 +80,26 @@ test('each entry carries pinned provenance, documented settings, and exact appro
   }
 });
 
-test('external WAV approval is not represented as bundled or playback-verified audio', () => {
+test('bundled WAVs exactly preserve approved bytes and manifest provenance', () => {
+  const manifest = JSON.parse(read('assets/audio/manifest.json'));
+  assert.equal(manifest.schemaVersion, 1);
+  assert.equal(manifest.platformPlayback, 'not_verified');
+  assert.equal(manifest.clips.length, catalog.clips.length);
   for (const clip of catalog.clips) {
-    assert.equal(clip.status, 'approved_external_wav');
-    assert.deepEqual(clip.delivery, {
-      status: 'not_bundled', plannedContainer: 'mp3', encodingSettings: null,
-      assetPath: null, sha256: null, finalEncodedReview: 'pending', platformPlayback: 'not_verified',
-    });
+    assert.equal(clip.status, 'approved_bundled_wav');
+    assert.equal(clip.delivery.status, 'bundled_approved');
+    assert.equal(clip.delivery.finalEncodedReview, 'approved_exact_source_file');
+    assert.equal(clip.delivery.platformPlayback, 'not_verified');
+    const entry = manifest.clips.find(({ id }) => id === clip.id);
+    assert.ok(entry);
+    assert.equal(entry.text, clip.text);
+    assert.equal(entry.status, 'approved');
+    assert.equal(entry.assetPath, clip.delivery.assetPath);
+    assert.equal(entry.sha256, clip.provenance.sha256);
+    assert.equal(entry.review.reviewer, 'project owner');
+    assert.equal(entry.review.verdict, 'approved');
+    const bytes = fs.readFileSync(path.join(root, entry.assetPath));
+    const crypto = require('node:crypto');
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), entry.sha256);
   }
 });

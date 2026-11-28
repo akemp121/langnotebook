@@ -1,6 +1,6 @@
 # MeloTTS Spanish evaluation
 
-Status: **owner-approved for the first Spanish pronunciation models (2026-11-28).** The project owner listened to the four exact candidate files below and approved their sound. The approval applies to these checksummed WAVs as lesson audio; it does not mean the files have been integrated into the app or that playback has been device-verified.
+Status: **owner-approved for the first Spanish pronunciation models (2026-11-28).** The project owner listened to the four exact candidate files below and approved their sound. These exact WAV bytes are now bundled at `assets/audio/es/` and indexed by `assets/audio/manifest.json`; they were copied byte-for-byte without re-encoding. Playback has not been device/browser verified.
 
 ## Review files
 
@@ -57,4 +57,4 @@ The official [MeloTTS repository](https://github.com/myshell-ai/MeloTTS) and [Sp
 
 ## Decision
 
-Kokoro was rejected and its generated comparison artifacts were deleted. MeloTTS Spanish speaker `ES` is approved for the first lesson's pronunciation models. These exact files are approved, but still need to be copied into the app's `assets/audio/`, wired to playback, and device/browser verified before the practice gate can be removed.
+Kokoro was rejected and its generated comparison artifacts were deleted. MeloTTS Spanish speaker `ES` is approved for the first lesson's pronunciation models. These exact files are approved and stored under `assets/audio/`; they still need shared app playback integration and device/browser verification before the practice gate can be removed.

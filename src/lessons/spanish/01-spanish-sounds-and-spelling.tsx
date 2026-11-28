@@ -1,6 +1,7 @@
 import type { Lesson } from '@/types/curriculum';
 
-import { LetterSoundPractice } from './LetterSoundPractice';
+import { AudioBackedLetterSoundPractice } from './AudioBackedLetterSoundPractice';
+import { InitialPronunciationExamples } from './PronunciationExamples';
 
 export const spanishSoundsAndSpellingLesson: Lesson = {
   id: 'spanish-sounds-and-spelling',
@@ -23,6 +24,12 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
           paragraphs: [
             'Many Spanish letters look like English letters, but don’t assume they always sound the same. Listening to a clear Spanish example helps. In hola, the h is silent. In casa, c has a k-like sound. Ñ is its own letter and sound, as in niño.',
           ],
+        },
+        {
+          id: 'pronunciation-example-controls',
+          kind: 'activity',
+          withCard: false,
+          children: <InitialPronunciationExamples />,
         },
         {
           id: 'five-clear-vowels',
@@ -63,7 +70,7 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
         {
           id: 'letter-sound-practice',
           kind: 'activity',
-          children: <LetterSoundPractice />,
+          children: <AudioBackedLetterSoundPractice />,
         },
         {
           id: 'stress-practice-placeholder',

@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "description": "Runtime catalog of immutable, owner-approved pronunciation audio. WAV files preserve the exact reviewed source bytes; no re-encoding was performed.",
+  "platformPlayback": "not_verified",
+  "clips": [
+    {
+      "id": "es-ch01-hola-isolated-v1",
+      "text": "hola",
+      "locale": "es",
+      "assetPath": "assets/audio/es/es-ch01-hola-isolated-v1.wav",
+      "format": {
+        "container": "wav",
+        "codec": "pcm_s16le",
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "status": "approved",
+      "sha256": "5451879af253ccd33d72cd9161b21465c44a84f4d132a63353048e87921bfc72",
+      "review": {
+        "reviewer": "project owner",
+        "date": "2026-11-28",
+        "verdict": "approved",
+        "scope": "Exact WAV bytes; bundled file is byte-identical to the owner-approved and listened-to source file.",
+        "sourceSha256": "5451879af253ccd33d72cd9161b21465c44a84f4d132a63353048e87921bfc72"
+      },
+      "voice": {
+        "speakerKey": "ES",
+        "speakerId": 0,
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "model": {
+        "engine": "MeloTTS",
+        "packageVersion": "0.1.2",
+        "codeRepository": "https://github.com/myshell-ai/MeloTTS",
+        "codeRevision": "209145371cff8fc3bd60d7be902ea69cbdb7965a",
+        "repository": "https://huggingface.co/myshell-ai/MeloTTS-Spanish",
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "settings": {
+        "language": "ES",
+        "device": "cpu",
+        "speed": 1.0,
+        "inputType": "plain_text",
+        "prosodyInstructions": null,
+        "randomSeed": null,
+        "synthesisOverrides": null,
+        "postprocessing": {
+          "removeBuiltInFinalSegmentPadMs": 50,
+          "appendSilenceMs": 300,
+          "appendSilenceSamples": 13230,
+          "trimSpeech": false,
+          "normalizeAudio": false,
+          "alterText": false
+        }
+      },
+      "provenance": {
+        "record": "docs/audio/README.md",
+        "curriculum": "docs/curricula/spanish/lessons/01-spanish-sounds-and-spelling.md",
+        "sourceType": "generated_tts_not_fsi_audio",
+        "generator": "/home/akemp121/projects/melo-tts/generate_review.py",
+        "pythonVersion": "3.9.25",
+        "candidatePath": "/home/akemp121/projects/melo-tts/review/ES_hola.wav",
+        "sha256": "5451879af253ccd33d72cd9161b21465c44a84f4d132a63353048e87921bfc72",
+        "review": {
+          "reviewer": "project owner",
+          "date": "2026-11-28",
+          "verdict": "approved",
+          "scope": "Exact candidate WAV bytes only; approval transcribed from docs/audio/README.md"
+        },
+        "license": {
+          "engineDeclaration": "MIT",
+          "modelDeclaration": "MIT",
+          "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+        }
+      },
+      "license": {
+        "engineDeclaration": "MIT",
+        "modelDeclaration": "MIT",
+        "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+      }
+    },
+    {
+      "id": "es-ch01-casa-isolated-v1",
+      "text": "casa",
+      "locale": "es",
+      "assetPath": "assets/audio/es/es-ch01-casa-isolated-v1.wav",
+      "format": {
+        "container": "wav",
+        "codec": "pcm_s16le",
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "status": "approved",
+      "sha256": "86d3658b8f90fb541847ff9d4031581daf4fde088030f0403fbdee0d42f085a5",
+      "review": {
+        "reviewer": "project owner",
+        "date": "2026-11-28",
+        "verdict": "approved",
+        "scope": "Exact WAV bytes; bundled file is byte-identical to the owner-approved and listened-to source file.",
+        "sourceSha256": "86d3658b8f90fb541847ff9d4031581daf4fde088030f0403fbdee0d42f085a5"
+      },
+      "voice": {
+        "speakerKey": "ES",
+        "speakerId": 0,
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "model": {
+        "engine": "MeloTTS",
+        "packageVersion": "0.1.2",
+        "codeRepository": "https://github.com/myshell-ai/MeloTTS",
+        "codeRevision": "209145371cff8fc3bd60d7be902ea69cbdb7965a",
+        "repository": "https://huggingface.co/myshell-ai/MeloTTS-Spanish",
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "settings": {
+        "language": "ES",
+        "device": "cpu",
+        "speed": 1.0,
+        "inputType": "plain_text",
+        "prosodyInstructions": null,
+        "randomSeed": null,
+        "synthesisOverrides": null,
+        "postprocessing": {
+          "removeBuiltInFinalSegmentPadMs": 50,
+          "appendSilenceMs": 300,
+          "appendSilenceSamples": 13230,
+          "trimSpeech": false,
+          "normalizeAudio": false,
+          "alterText": false
+        }
+      },
+      "provenance": {
+        "record": "docs/audio/README.md",
+        "curriculum": "docs/curricula/spanish/lessons/01-spanish-sounds-and-spelling.md",
+        "sourceType": "generated_tts_not_fsi_audio",
+        "generator": "/home/akemp121/projects/melo-tts/generate_review.py",
+        "pythonVersion": "3.9.25",
+        "candidatePath": "/home/akemp121/projects/melo-tts/review/ES_casa.wav",
+        "sha256": "86d3658b8f90fb541847ff9d4031581daf4fde088030f0403fbdee0d42f085a5",
+        "review": {
+          "reviewer": "project owner",
+          "date": "2026-11-28",
+          "verdict": "approved",
+          "scope": "Exact candidate WAV bytes only; approval transcribed from docs/audio/README.md"
+        },
+        "license": {
+          "engineDeclaration": "MIT",
+          "modelDeclaration": "MIT",
+          "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+        }
+      },
+      "license": {
+        "engineDeclaration": "MIT",
+        "modelDeclaration": "MIT",
+        "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+      }
+    },
+    {
+      "id": "es-ch01-nino-isolated-v1",
+      "text": "niño",
+      "locale": "es",
+      "assetPath": "assets/audio/es/es-ch01-nino-isolated-v1.wav",
+      "format": {
+        "container": "wav",
+        "codec": "pcm_s16le",
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "status": "approved",
+      "sha256": "a6017a69408699f56eb15fb029198e45c9691eb1fffb44d4ae950f2c53eb269e",
+      "review": {
+        "reviewer": "project owner",
+        "date": "2026-11-28",
+        "verdict": "approved",
+        "scope": "Exact WAV bytes; bundled file is byte-identical to the owner-approved and listened-to source file.",
+        "sourceSha256": "a6017a69408699f56eb15fb029198e45c9691eb1fffb44d4ae950f2c53eb269e"
+      },
+      "voice": {
+        "speakerKey": "ES",
+        "speakerId": 0,
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "model": {
+        "engine": "MeloTTS",
+        "packageVersion": "0.1.2",
+        "codeRepository": "https://github.com/myshell-ai/MeloTTS",
+        "codeRevision": "209145371cff8fc3bd60d7be902ea69cbdb7965a",
+        "repository": "https://huggingface.co/myshell-ai/MeloTTS-Spanish",
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "settings": {
+        "language": "ES",
+        "device": "cpu",
+        "speed": 1.0,
+        "inputType": "plain_text",
+        "prosodyInstructions": null,
+        "randomSeed": null,
+        "synthesisOverrides": null,
+        "postprocessing": {
+          "removeBuiltInFinalSegmentPadMs": 50,
+          "appendSilenceMs": 300,
+          "appendSilenceSamples": 13230,
+          "trimSpeech": false,
+          "normalizeAudio": false,
+          "alterText": false
+        }
+      },
+      "provenance": {
+        "record": "docs/audio/README.md",
+        "curriculum": "docs/curricula/spanish/lessons/01-spanish-sounds-and-spelling.md",
+        "sourceType": "generated_tts_not_fsi_audio",
+        "generator": "/home/akemp121/projects/melo-tts/generate_review.py",
+        "pythonVersion": "3.9.25",
+        "candidatePath": "/home/akemp121/projects/melo-tts/review/ES_niño.wav",
+        "sha256": "a6017a69408699f56eb15fb029198e45c9691eb1fffb44d4ae950f2c53eb269e",
+        "review": {
+          "reviewer": "project owner",
+          "date": "2026-11-28",
+          "verdict": "approved",
+          "scope": "Exact candidate WAV bytes only; approval transcribed from docs/audio/README.md"
+        },
+        "license": {
+          "engineDeclaration": "MIT",
+          "modelDeclaration": "MIT",
+          "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+        }
+      },
+      "license": {
+        "engineDeclaration": "MIT",
+        "modelDeclaration": "MIT",
+        "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+      }
+    },
+    {
+      "id": "es-ch01-esta-isolated-v1",
+      "text": "está",
+      "locale": "es",
+      "assetPath": "assets/audio/es/es-ch01-esta-isolated-v1.wav",
+      "format": {
+        "container": "wav",
+        "codec": "pcm_s16le",
+        "sampleRateHz": 44100,
+        "channels": 1,
+        "bitDepth": 16
+      },
+      "status": "approved",
+      "sha256": "52bd1de9bef53e81379e9f8c637779070485b7d090a0b56419ddb692cf659dec",
+      "review": {
+        "reviewer": "project owner",
+        "date": "2026-11-28",
+        "verdict": "approved",
+        "scope": "Exact WAV bytes; bundled file is byte-identical to the owner-approved and listened-to source file.",
+        "sourceSha256": "52bd1de9bef53e81379e9f8c637779070485b7d090a0b56419ddb692cf659dec"
+      },
+      "voice": {
+        "speakerKey": "ES",
+        "speakerId": 0,
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "model": {
+        "engine": "MeloTTS",
+        "packageVersion": "0.1.2",
+        "codeRepository": "https://github.com/myshell-ai/MeloTTS",
+        "codeRevision": "209145371cff8fc3bd60d7be902ea69cbdb7965a",
+        "repository": "https://huggingface.co/myshell-ai/MeloTTS-Spanish",
+        "revision": "dbb5496df39d11a66c1d5f5a9ca357c3c9fb95fb"
+      },
+      "settings": {
+        "language": "ES",
+        "device": "cpu",
+        "speed": 1.0,
+        "inputType": "plain_text",
+        "prosodyInstructions": null,
+        "randomSeed": null,
+        "synthesisOverrides": null,
+        "postprocessing": {
+          "removeBuiltInFinalSegmentPadMs": 50,
+          "appendSilenceMs": 300,
+          "appendSilenceSamples": 13230,
+          "trimSpeech": false,
+          "normalizeAudio": false,
+          "alterText": false
+        }
+      },
+      "provenance": {
+        "record": "docs/audio/README.md",
+        "curriculum": "docs/curricula/spanish/lessons/01-spanish-sounds-and-spelling.md",
+        "sourceType": "generated_tts_not_fsi_audio",
+        "generator": "/home/akemp121/projects/melo-tts/generate_review.py",
+        "pythonVersion": "3.9.25",
+        "candidatePath": "/home/akemp121/projects/melo-tts/review/ES_está.wav",
+        "sha256": "52bd1de9bef53e81379e9f8c637779070485b7d090a0b56419ddb692cf659dec",
+        "review": {
+          "reviewer": "project owner",
+          "date": "2026-11-28",
+          "verdict": "approved",
+          "scope": "Exact candidate WAV bytes only; approval transcribed from docs/audio/README.md"
+        },
+        "license": {
+          "engineDeclaration": "MIT",
+          "modelDeclaration": "MIT",
+          "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+        }
+      },
+      "license": {
+        "engineDeclaration": "MIT",
+        "modelDeclaration": "MIT",
+        "distributionDecision": "Owner-approved generated clips only; do not ship Python environment, model weights, or generator dependencies. See docs/audio/README.md for terms and limitations; generated audio is not asserted to be public domain."
+      }
+    }
+  ]
+}
