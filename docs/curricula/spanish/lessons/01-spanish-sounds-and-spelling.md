@@ -160,14 +160,14 @@ There are no earlier lessons to reuse vocabulary from. Reuse of these items in l
 - **Type/location:** short AI-supported oral application with immediate recognition feedback.
 - **Prompt/data:** “Say *hola*, *casa*, *niño*, and *está* after the model. Choose one to repeat.”
 - **Expected response:** the target word(s) spoken in Spanish. Accept ordinary regional pronunciation variants that do not change the target word.
-- **Feedback/limits:** AI may show its transcript, identify a likely mismatch with the target, invite the learner to edit the transcript, and offer a retry. It may report whether the word was recognized, but must not score accent quality or claim reliable phoneme-level assessment. If recognition is uncertain, label it uncertain rather than mark it wrong.
+- **Feedback/limits:** An audio-aware reviewer may show its transcript, identify a possible mismatch, and give useful, concise qualitative coaching as supported by the recording. Invite transcript edits and retries. Transcript recognition and audio feedback are fallible aids, not a grade; do not give numeric accent scores or confident phoneme-level diagnoses. If the service is uncertain, say so rather than mark the learner wrong. Never penalize a regional variety; only mention a possible variety tentatively when there is enough speech to support it (not from one isolated word).
 - **Dependency:** a suitable Spanish pronunciation model (for example, reviewed TTS/audio) must be supplied before any practice; FSI student-text PDFs contain no audio.
 
 ### Review and approval
 
 - **Content/source check:** learner-facing explanations contain no source names or citations. Pronunciation, spelling, and stress claims are supported by the FSI/RAE references in the author notes; frequency ranks/counts are recorded in the vocabulary ledger.
 - **Sequence and timing:** the explanations and correct models precede every activity; planned blocks total 15 minutes.
-- **Activity check:** decoding, stress practice, and speaking each apply taught material and provide feedback/retry. The speaking design limits feedback to recognition/transcription and does not claim accent scoring.
+- **Activity check:** decoding and stress apply taught material and provide feedback/retry. Speaking includes editable transcription plus qualitative audio-grounded coaching, with honest uncertainty, no numeric pronunciation grade, and no unsupported regional-accent judgment.
 - **Learner-level check:** jargon and source discussion remain in author notes; the learner copy uses plain descriptions and examples. Prerequisites and vocabulary load are appropriate for a first lesson.
 - **Implementation dependency (resolved):** reviewed pronunciation audio/TTS for all practice words was required before activities; owner-approved clips are now bundled. Native iOS/Android playback remains unverified under a release waiver; see `AUDIO_PLAN.md`.
 - **Status: Approved for curriculum design.** App implementation is tracked separately in `../README.md`; letter/sound and stress practice are implemented, while speaking practice remains planned work.

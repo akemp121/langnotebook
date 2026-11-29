@@ -73,13 +73,13 @@ Show two single-choice groups: “Strongest part” (the two syllables in word o
 
 ## C. Speaking practice
 
-Introductory prompt: **“Say hola, casa, niño, and está after the model. Choose one to repeat.”** Supporting copy: “Speech recognition can make mistakes. Its transcript is not an accent score. You can edit what it heard.”
+Introductory prompt: **“Say hola, casa, niño, and está after the model. Choose one to repeat.”** Supporting copy: “The transcript is what the service heard, not a pronunciation grade. Feedback is a best-effort coaching suggestion, not a definitive assessment. You can edit what it heard.”
 
 ### Guided pass and chosen repeat
 
 1. Visit `hola`, `casa`, `niño`, `está` in that order. Show `ho-la`, `ca-sa`, `ni-ño`, `es-tá` respectively, and a “Play model” control. Item prompt: “Listen to {word}, then say it in Spanish.” Successfully play the current model before enabling “Start speaking”. Replays are unlimited, and retries on that word do not require another full playback, although feedback invites it.
 2. “Start speaking” requests microphone access only after learner action; it does not auto-start when scrolling or entering the activity. While active show “Listening…” and “Stop speaking” / “Cancel recording”. Stopping requests a result and shows “Processing…”; cancel discards the attempt without result or progress. Prevent simultaneous recordings, model playback during recording, and duplicate start/stop/check submissions. No invented fixed-duration countdown is required.
-3. Once a result arrives, stop/release microphone capture. Show “What was heard” as an editable transcript, including an empty field if nothing usable was heard. Announce the result classification below. Keep “Play model”, “Try again”, and “Continue practice” available. A transcript is evidence of what the service heard, not proof of pronunciation quality.
+3. Once a result arrives, stop/release microphone capture. Show “What was heard” as an editable transcript, including an empty field if nothing usable was heard. Announce the recognition classification and provide as much concise, specific, audio-grounded coaching as the reviewer can support (for example, clarity, whole-word intelligibility, or syllable stress). If it cannot support a correction, state that feedback is uncertain rather than inventing one. Keep “Play model”, “Try again”, and “Continue practice” available. The transcript and coaching suggestion are fallible aids, not proof or a grade of pronunciation quality.
 4. Editing the transcript does not silently turn the original recognition outcome into success. Invalidate the previous comparison, show “Transcript edited — check the text again.”, and offer “Check transcript” when trimmed text is nonempty. That check is explicitly text-only, as below. Empty edits cannot be checked. A learner may still continue after an uncertain/empty result.
 5. “Try again” clears the current transcript/result/edit state and returns to ready on the same word. It does not change completed counts or keep attempt history. No limit or penalty. “Continue practice” counts this word as **practiced**, not correct, and advances. A recognized, mismatched, or uncertain result is eligible; permission/service failures and cancellation are not spoken-result states and do not count.
 6. After continuing from all four, show “4 of 4 words practiced. Choose one word to repeat.” with single-choice options `hola`, `casa`, `niño`, `está` in that order and “Repeat selected word”, disabled until a choice is made. This required chosen repeat uses the same model → speak → editable result/retry flow. Do not substitute a fifth random word or require a particular recognition result.
@@ -87,21 +87,25 @@ Introductory prompt: **“Say hola, casa, niño, and está after the model. Choo
 
 During the guided pass show “Word {i} of 4 · {n} of 4 practiced”. During selection show “4 of 4 words practiced · Choose a repeat”; during the repeat show “Repeat: {word} · 4 of 4 words practiced”. Never show a correctness percentage.
 
-### Recognition and editable-text contract
+### Speech review and editable-text contract
 
-Tests must inject results rather than call a live service. The eventual recognition adapter must distinguish a usable final transcript, an explicitly uncertain result (including missing confidence/ambiguous alternatives when it cannot establish a usable result), and operational failure. Do not invent a universal confidence threshold here; the selected service's interpretation must be documented and tested in task 5. Interim results are not final answers.
+Task 5 must use the submitted audio for qualitative feedback; a transcript-only model or a text-only LLM cannot claim to evaluate pronunciation. Keep A (transcription/target recognition) separate from B (audio-grounded, qualitative coaching). Tests inject both results rather than call a live service. The adapter must distinguish a usable final transcript, an explicitly uncertain result (including ambiguous/absent audio evidence), and operational failure. Do not treat ASR confidence as pronunciation quality or invent a universal confidence threshold; document and test the selected service's interpretation. Interim results are not final answers.
+
+B should provide as much useful qualitative coaching as the selected evaluator can substantiate, such as word intelligibility, clarity, or syllable stress; suggestions must be concise and actionable. Do not return numeric grades, phoneme-level diagnosis, accent-likeness scores, or confident claims that a learner made a particular sound error. If evidence is insufficient, say so. The configured review request must support both a fixed target (this lesson) and, for future lessons only, an open-ended prompt plus lesson-supplied feedback criteria; do not require an exact reference sentence for open responses. This change does not activate speaking practice in other lessons.
+
+For this lesson's isolated words, do not infer or label a regional variety from one short word. For longer future samples a possible variety may be mentioned only when the selected reviewer has enough evidence; phrase it tentatively and never mark a valid variety as incorrect.
 
 For a usable final result or an explicit text check, compare the entire trimmed transcript after Unicode NFC normalization, case folding, collapsing whitespace, and removing leading/trailing punctuation. Preserve diacritics, ñ, and internal word boundaries: `¡HOLA!` matches `hola`, decomposed `está` matches `está`, but `ola`, `nino`, `esta`, `la casa`, and multiple target words do not match their single-word target. Uncertain recognition takes precedence over text similarity, even if its text happens to equal the target.
 
 | Input/result | Feedback and available path |
 | --- | --- |
-| Usable final transcript equals target | “The recognizer heard {word}. This is not an accent score.” Replay, edit, retry, or continue/finish. |
-| Usable final transcript differs | “The recognizer heard ‘{transcript}’, which may not match {word}. Recognition can make mistakes. Listen again, edit the transcript, or try again.” Show the target and its model; do not say the learner pronounced it wrong. Same continue/finish option. |
-| Uncertain result, empty/no speech, or no usable final transcript | “Recognition is uncertain. This does not mean you said it wrong. Listen again, edit the transcript, or try again.” Display any tentative text without marking it correct/incorrect. Same continue/finish option. |
-| Edited text checked and equals target | “Your edited text matches {word}. This does not verify pronunciation.” Same replay/retry/continue paths; never label this recognized speech. |
-| Edited text checked and differs | “Your edited text does not match {word}. Listen again, edit the text, or try again.” Same paths, no speech-quality claim. |
+| Audio reviewer and usable transcript both support the target | Show the transcript, a cautious target-recognition statement, and an audio-grounded coaching note if one is supported. Do not claim perfect pronunciation. Replay, edit, retry, or continue/finish. |
+| Transcript may not match target | “The service heard ‘{transcript}’, which may not match {word}. Recognition can make mistakes; this does not mean you said it wrong.” Add audio-grounded coaching only if supported. Show the target/model; allow replay, edit, retry, or continue/finish. |
+| Reviewer or recognition is uncertain, empty/no speech, or has no usable transcript | “I couldn’t confidently understand this recording. That doesn’t mean you said it wrong.” Display tentative text without marking it correct/incorrect; do not invent correction. Offer replay, edit, retry, or continue/finish. |
+| Edited text checked and equals target | “Your edited text matches {word}. This text check does not change the audio review.” Keep original audio feedback separate; never relabel edited text as recognized speech. |
+| Edited text checked and differs | “Your edited text does not match {word}.” Keep original audio feedback separate; this is a text comparison, not a new speech-quality assessment. |
 
-Ordinary regional pronunciations that retain the word are valid attempts. No dialect rejection or phoneme/accent-quality analysis is allowed; a service mismatch remains a **possible recognition mismatch**, not a regional pronunciation judgment.
+Ordinary regional pronunciations that retain the word are valid attempts. Never penalize a regional variety. Do not make phoneme-level or numeric accent-quality claims; a service mismatch remains a **possible recognition mismatch**, not a regional pronunciation judgment. A detected variety is optional, tentative feedback only, and not appropriate for the short isolated Chapter 1 words.
 
 ### Operational states (not wrong answers)
 
@@ -114,7 +118,7 @@ Ordinary regional pronunciations that retain the word are valid attempts. No dia
 ### Acceptance cases
 
 - **C1:** Exact intro, fixed four-word order, word/grouping, model-before-recording gate, and item/repeat progress appear. No microphone access on mount or replay. A failed model playback cannot start recording.
-- **C2:** For each target, injected usable match, usable mismatch, uncertain matching text, uncertain differing text, and empty/no-speech results yield the defined feedback and controls. None scores accent or marks uncertainty wrong; each result allows explicit continue.
+- **C2:** For each target, inject usable match, mismatch, uncertainty, and empty/no-speech outcomes with qualitative review feedback. Assert transcript/result/coaching stay distinct, feedback is audio-grounded and cautious, no numeric grade/phoneme diagnosis/dialect penalty appears, uncertainty is never marked wrong, and each result allows explicit continue.
 - **C3:** Test normalization examples above, plus unchanged ñ/á and extra words. Editable text clears the prior comparison; blank check is disabled; matching/differing edits give only text-comparison feedback, not upgraded recognition claims.
 - **C4:** Multiple retries leave the same word active, clear the previous attempt, and never increment progress. Continue increments once per guided word, clears the transcript, and never auto-advances twice from repeated activation.
 - **C5:** Four explicit continues reach repeat selection, not completion. Test each of the four repeat choices; selection is required, playback precedes recording, retries stay on the chosen word, and a result plus explicit finish completes. Mismatched and uncertain paths can complete with the honest non-grade summary. Restart resets only C.
