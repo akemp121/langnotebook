@@ -1,88 +1,133 @@
-/** A lesson-supplied set of review principles; at least one criterion is required. */
-export type NonEmptyReadonlyArray<T> = readonly [T, ...T[]];
-
-/**
- * The evaluator configuration supports target matching for known items and
- * principle-based coaching for open responses without an exact expected text.
- */
+/** Lesson configuration supports fixed targets and open prompts without a reference sentence. */
 export type SpeechPracticePrompt =
   | {
       readonly kind: 'fixed-target';
       readonly target: string;
-      readonly languageTag: string;
-      readonly coachingCriteria: NonEmptyReadonlyArray<string>;
+      /** BCP-47 locale configured for assessment (for example, es-ES). */
+      readonly locale: string;
     }
-  | {
-      readonly kind: 'open-response';
-      readonly prompt: string;
-      readonly languageTag: string;
-      readonly coachingCriteria: NonEmptyReadonlyArray<string>;
-    };
+  | OpenResponsePrompt;
 
-/** Recognition is about the transcript, not the quality or correctness of speech. */
-export type FixedTargetRecognition =
-  | { readonly status: 'recognized'; readonly transcript: string }
-  | { readonly status: 'mismatched'; readonly transcript: string }
-  | { readonly status: 'uncertain'; readonly transcript?: string };
+/** Open prompts intentionally have no target/reference sentence requirement. */
+export type OpenResponsePrompt = {
+  readonly kind: 'open-response';
+  readonly prompt: string;
+  readonly locale: string;
+};
 
-/** Open responses have no single target against which to classify a mismatch. */
-export type OpenResponseRecognition =
-  | { readonly status: 'transcribed'; readonly transcript: string }
-  | { readonly status: 'uncertain'; readonly transcript?: string };
+/** One canonical recording retained locally for both provider requests. */
+export type CachedPcmWav = {
+  readonly uri: string;
+  readonly mimeType: 'audio/wav';
+  readonly sampleRateHz: 16_000;
+  readonly channels: 1;
+  readonly bitsPerSample: 16;
+};
 
-/**
- * Qualitative audio-grounded coaching only. No score or phoneme diagnosis is
- * represented. A possible variety is optional and must be tentative and based
- * on sufficient speech; it must not be inferred from one isolated word.
- */
-export type PronunciationFeedback =
-  | {
-      readonly status: 'available';
-      readonly suggestions: NonEmptyReadonlyArray<string>;
-      readonly possibleVariety?: string;
-    }
-  | { readonly status: 'uncertain'; readonly message: string };
+/** OpenAI transcription request uses the ISO-639-1 language hint, not Azure locale. */
+export type TranscriptionRequest = {
+  readonly audio: CachedPcmWav;
+  readonly language: 'es';
+};
 
+/** Provider result is kept immutable and separate from the editable reference. */
+export type TranscriptionResult = {
+  readonly text: string;
+};
+
+declare const confirmedReferenceText: unique symbol;
+/** Non-empty reference that passed client/server validation before assessment. */
+export type ConfirmedReferenceText = string & { readonly [confirmedReferenceText]: true };
+
+export type ConfirmedTranscript = {
+  readonly transcription: TranscriptionResult;
+  /** Learner-confirmed, validated text used only as Azure ReferenceText. */
+  readonly referenceText: ConfirmedReferenceText;
+};
+
+export type AssessmentRequest = {
+  readonly audio: CachedPcmWav;
+  readonly referenceText: ConfirmedReferenceText;
+  /** BCP-47 locale supported by the configured Azure Speech resource. */
+  readonly locale: string;
+};
+
+export type AzureErrorType = 'None' | 'Omission' | 'Insertion' | 'Mispronunciation';
+
+/** Azure score values are estimates on its HundredMark scale (0–100). */
+export type HundredMarkScore = number;
+
+export type AzurePhonemeAssessment = {
+  readonly phoneme: string;
+  readonly accuracyScore?: HundredMarkScore;
+  readonly errorType?: AzureErrorType;
+};
+
+export type AzureWordAssessment = {
+  readonly word: string;
+  readonly accuracyScore?: HundredMarkScore;
+  readonly errorType?: AzureErrorType;
+  readonly phonemes?: readonly AzurePhonemeAssessment[];
+};
+
+/** Strictly parsed, safe subset of Azure detailed Pronunciation Assessment output. */
+export type AzurePronunciationAssessment = {
+  readonly provider: 'azure-speech';
+  readonly locale: string;
+  readonly referenceText: string;
+  readonly scores: {
+    readonly pronunciation?: HundredMarkScore;
+    readonly accuracy?: HundredMarkScore;
+    readonly fluency?: HundredMarkScore;
+    readonly completeness?: HundredMarkScore;
+  };
+  readonly words: readonly AzureWordAssessment[];
+};
+
+export type SpeechPracticeStage = 'capture' | 'validation' | 'transcription' | 'assessment';
 export type SpeechPracticeErrorCode =
   | 'permission-denied'
   | 'recording-failed'
-  | 'upload-failed'
+  | 'cancelled'
+  | 'invalid-audio'
+  | 'invalid-reference'
+  | 'unsupported-locale'
   | 'network-failed'
-  | 'service-unavailable'
+  | 'provider-failed'
   | 'timeout'
   | 'invalid-response';
 
-/**
- * Adapter output keeps recognition (A) distinct from audio review (B).
- * A target mismatch is not a pronunciation judgment. Operational failures are
- * separate from uncertain speech and must never count as learner errors.
- */
-export type SpeechPracticeReviewResult =
-  | {
-      readonly status: 'reviewed';
-      readonly promptKind: 'fixed-target';
-      readonly recognition: FixedTargetRecognition;
-      readonly pronunciationFeedback: PronunciationFeedback;
-    }
-  | {
-      readonly status: 'reviewed';
-      readonly promptKind: 'open-response';
-      readonly recognition: OpenResponseRecognition;
-      readonly pronunciationFeedback: PronunciationFeedback;
-    }
-  | {
-      readonly status: 'operational-error';
-      readonly code: SpeechPracticeErrorCode;
-      readonly retryable: boolean;
-    };
+/** Safe operational failure; provider payloads/credentials are never client data. */
+export type SpeechPracticeError = {
+  readonly stage: SpeechPracticeStage;
+  readonly code: SpeechPracticeErrorCode;
+  readonly retryable: boolean;
+};
 
 /**
- * A learner-edited transcript check is explicitly text-only and cannot alter
- * or upgrade the recognition or pronunciation review of the original audio.
+ * Local attempt lifecycle. The cached file survives both requests and text edits;
+ * retry, cancel, finish, or unmount transitions to `ready` and releases it.
  */
-export type EditedTranscriptCheck = {
-  readonly source: 'edited-text';
-  readonly status: 'matches-target' | 'differs-from-target';
-  readonly transcript: string;
-  readonly target: string;
-};
+export type SpeechAttemptState =
+  | { readonly stage: 'ready' }
+  | { readonly stage: 'recording' }
+  | { readonly stage: 'transcribing'; readonly audio: CachedPcmWav }
+  | {
+      readonly stage: 'confirming-reference';
+      readonly audio: CachedPcmWav;
+      readonly transcription: TranscriptionResult;
+      readonly referenceText: string;
+    }
+  | {
+      readonly stage: 'assessing';
+      readonly audio: CachedPcmWav;
+      readonly transcription: TranscriptionResult;
+      readonly referenceText: ConfirmedReferenceText;
+    }
+  | {
+      readonly stage: 'assessment-ready';
+      readonly transcription: TranscriptionResult;
+      readonly referenceText: ConfirmedReferenceText;
+      readonly assessment: AzurePronunciationAssessment;
+    }
+  | { readonly stage: 'failed'; readonly error: SpeechPracticeError };
