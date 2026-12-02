@@ -356,6 +356,38 @@ test('assessment rejects unsupported locale and empty reference before provider 
   }
 });
 
+test('assessment provider HTTP errors are safe and do not expose upstream payload or credentials', async () => {
+  const saved = saveEnv(envNames);
+  const originalFetch = global.fetch;
+  configuredEnv();
+  resetModuleCache();
+  global.fetch = async () => new Response('provider body test-azure-secret', { status: 429 });
+  try {
+    const { POST } = loadTypeScript(path.join(root, 'src/app/api/assess-pronunciation+api.ts'));
+    const response = await POST(multipartRequest({ locale: 'es-ES', referenceText: 'hola' }));
+    assert.equal(response.status, 502);
+    const body = JSON.stringify(await response.json());
+    assert.match(body, /provider-failed/);
+    assert.doesNotMatch(body, /test-azure-secret|provider body/);
+  } finally {
+    global.fetch = originalFetch;
+    restoreEnv(saved);
+    resetModuleCache();
+  }
+});
+
+test('speech route implementation does not log, persist, or retain attempt content', () => {
+  const files = [
+    'src/app/api/transcribe+api.ts',
+    'src/app/api/assess-pronunciation+api.ts',
+    'src/server/speechApi.ts',
+  ];
+  for (const relativePath of files) {
+    const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
+    assert.doesNotMatch(source, /console\\.(?:log|info|warn|error)|(?:writeFile|appendFile|localStorage|AsyncStorage)/);
+  }
+});
+
 test('assessment fails closed on malformed Azure detail and does not leak key or provider body', async () => {
   const saved = saveEnv(envNames);
   const originalFetch = global.fetch;
