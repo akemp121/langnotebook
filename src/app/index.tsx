@@ -19,6 +19,10 @@ export default function LessonSelectionRoute() {
         </AppText>
       </View>
 
+      <Link href="./recording-test" accessibilityLabel="Open temporary recording test">
+        <AppText>Temporary tool: test microphone recording →</AppText>
+      </Link>
+
       <View style={styles.previewList}>
         {lessonPreviews.map((preview) => (
           <LessonPreviewCard key={preview.id} preview={preview} />
