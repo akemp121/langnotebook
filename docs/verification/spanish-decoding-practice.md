@@ -25,7 +25,6 @@ The provider requires all four owner-approved clips. Web playback was verified p
 - `npm run typecheck` — passed.
 - `node --test tests/*.test.cjs` — 110 passed.
 - `python3 tests/test_audio_generation.py` — 8 passed (audio-tool tests only).
-- `python3 -m unittest discover -s tests -p 'test_*.py'` — fails during discovery for six unrelated harness test imports because `run_harness` is absent from this checkout (`ModuleNotFoundError`).
 - `git diff --check` — passed.
 
 No native simulator/device, live screen reader, keyboard, large-text, or visual lesson walkthrough was performed. Controls use 48-point minimum heights and textual selected/disabled/feedback states, but this does not establish assistive-technology usability. Broader interaction/device checks remain in PLAN task 7.

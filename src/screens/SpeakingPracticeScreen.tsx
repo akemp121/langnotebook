@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { Link, type Href } from 'expo-router';
 import { Button, Text, TextInput, View } from 'react-native';
 import { ScreenShell } from '../components/ScreenShell';
 import { useSpeakingRecording } from '../lessons/spanish/useSpeakingRecording';
@@ -7,12 +8,14 @@ import type { ConfirmedReferenceText } from '../lessons/spanish/speakingPractice
 import { CombinedFeedbackSession, type PracticeContext, type ReviewerInput, type FeedbackAdapters } from '../speaking/combinedFeedback';
 import { FollowupPanel } from '../speaking/FollowupPanel';
 import { WordFeedback } from '../speaking/WordFeedback';
+import { findTatoebaPrompt, pickRandomTatoebaPrompt, type TatoebaPrompt } from '../speaking/tatoebaPairs';
 
 export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapters } = {}) {
   const [language, setLanguage] = useState<'Spanish' | 'Italian'>('Spanish');
   const [dropdown, setDropdown] = useState(false);
   const [translation, setTranslation] = useState(false);
   const [english, setEnglish] = useState('');
+  const [tatoebaPrompt, setTatoebaPrompt] = useState<TatoebaPrompt>();
   const [phase, setPhase] = useState('ready');
   const [error, setError] = useState('');
   const [reference, setReference] = useState('');
@@ -33,10 +36,26 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       },
     });
   }, [language, adapters]);
+  function practiceContext(): PracticeContext {
+    const source = english.trim();
+    const selected = tatoebaPrompt?.english === source ? tatoebaPrompt : undefined;
+    return {
+      targetLanguage: language,
+      ...(translation ? { translation: { english: source, ...(selected ? { pair: {
+        target: selected.target, sourceUrl: selected.sourceUrl, targetUrl: selected.targetUrl, attribution: selected.attribution,
+      } } : {}) } } : {}),
+    };
+  }
   useEffect(() => () => { generation.current++; session.reset(); }, [session]);
   async function reset(context?: PracticeContext) {
     generation.current++; session.reset(); setReference(''); setOriginalTranscript(''); setReviewInput(undefined); setError(''); setPhase('resetting'); render();
-    if (context) { setLanguage(context.targetLanguage); setTranslation(!!context.translation); setEnglish(context.translation?.english ?? ''); }
+    if (context) {
+      setLanguage(context.targetLanguage);
+      setTranslation(!!context.translation);
+      setEnglish(context.translation?.english ?? '');
+      const pair = context.translation?.pair;
+      setTatoebaPrompt(pair ? findTatoebaPrompt(context.targetLanguage, context.translation!.english, pair) : undefined);
+    }
     const id = generation.current;
     await capture.cancel();
     if (id === generation.current) setPhase('ready');
@@ -51,8 +70,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     const id = generation.current; setPhase('processing');
     try {
       const audio = await capture.stop(); if (id !== generation.current) return;
-      const context: PracticeContext = { targetLanguage: language, ...(translation ? { translation: { english: english.trim() } } : {}) };
-      const pending = session.start(audio, context); render(); await pending;
+      const pending = session.start(audio, practiceContext()); render(); await pending;
       if (id !== generation.current) return;
       if (session.state.stage === 'confirmation') { setReference(session.state.transcription); setOriginalTranscript(session.state.transcription); }
       setPhase('captured'); render();
@@ -64,7 +82,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     setPhase('processing');
     const pending = session.confirm(reference); render(); await pending;
     if (id !== generation.current) return;
-    if (session.state.stage === 'complete') setReviewInput({ nativeLanguage: 'English', context: { targetLanguage: language, ...(translation ? { translation: { english } } : {}) }, transcription, confirmedReference: reference.trim(), azure: session.state.feedback.assessment });
+    if (session.state.stage === 'complete') setReviewInput({ nativeLanguage: 'English', context: practiceContext(), transcription, confirmedReference: reference.trim(), azure: session.state.feedback.assessment });
     setPhase('captured'); render();
   }
   const state = session.state;
@@ -72,9 +90,9 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   return <ScreenShell><View style={{ gap: 16 }}>
     <Text accessibilityRole="header">Speaking Practice</Text>
     <Button title={`Target language: ${language} ▾`} disabled={!ready} onPress={() => setDropdown(v => !v)} />
-    {dropdown && ready && <View>{(['Spanish', 'Italian'] as const).map(l => <Button key={l} title={l} onPress={() => { setLanguage(l); setDropdown(false); }} />)}</View>}
+    {dropdown && ready && <View>{(['Spanish', 'Italian'] as const).map(l => <Button key={l} title={l} onPress={() => { setLanguage(l); setTatoebaPrompt(undefined); setDropdown(false); }} />)}</View>}
     <Button title={translation ? 'Mode: translate from English' : 'Mode: freestyle'} disabled={!ready} onPress={() => setTranslation(v => !v)} />
-    {translation && <><Text>Translate this English sentence into {language}.</Text><TextInput accessibilityLabel="English sentence to translate" value={english} onChangeText={setEnglish} editable={ready} maxLength={1000} multiline style={{ borderWidth: 1, padding: 12 }} /><Text>Random Tatoeba sentences are unavailable until reviewed pairs are bundled. You can enter your own sentence.</Text></>}
+    {translation && <><Text>Translate this English sentence into {language}.</Text><TextInput accessibilityLabel="English sentence to translate" value={english} onChangeText={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} editable={ready} maxLength={1000} multiline style={{ borderWidth: 1, padding: 12 }} /><Button title="Use a random Tatoeba sentence" disabled={!ready} onPress={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); }} />{tatoebaPrompt && tatoebaPrompt.english === english && <View><Text>This target translation is a reference and is hidden unless needed for feedback.</Text><Link href={tatoebaPrompt.sourceUrl as Href} target="_blank" rel="noopener noreferrer">Source: Tatoeba sentence #{tatoebaPrompt.sourceId}</Link><Text>Text licensed under </Text><Link href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noopener noreferrer">CC BY 2.0 FR</Link></View>}<Text>You can also enter your own English sentence. You will see only the English prompt before recording.</Text></>}
     <Text>Record up to 60 seconds; stop before the limit. Audio is uploaded for transcription when you stop. Assessment and GPT review may incur provider charges. Nothing is saved to history.</Text>
     <Text>Start requests microphone permission; already-granted access may not prompt again. If denied, enable microphone access in browser or app settings. Web requires HTTPS or localhost.</Text>
     {ready && <Button title="Start recording" disabled={translation && !english.trim()} onPress={start} />}
@@ -83,7 +101,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     {!!error && <Text accessibilityRole="alert">{error}</Text>}
     {(state.stage === 'confirmation' || state.stage === 'failed' && state.failedStage !== 'transcription') && <><Text>Confirm or correct the transcript for Azure. Edits do not change what was recorded.</Text><TextInput accessibilityLabel="Confirmed transcript" value={reference} onChangeText={setReference} multiline maxLength={1000} style={{ borderWidth: 1, padding: 12 }} /><Button title="Check pronunciation and wording" disabled={!reference.trim() || phase === 'processing'} onPress={confirm} /></>}
     {state.stage === 'failed' && <Text accessibilityRole="alert">{state.message}</Text>}
-    {state.stage === 'complete' && <View style={{ gap: 12 }}><Text>Azure estimates depend on locale ({state.feedback.assessment.locale}) and confirmed reference. They are fallible, not measures of accent legitimacy or overall proficiency. Tap, hover or focus a word for its estimate.</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}</View><Text>{state.feedback.prose}</Text>{state.feedback.canonicalExample && <Text>Example: {state.feedback.canonicalExample}</Text>}{reviewInput && <FollowupPanel attempt={reviewInput} summary={state.feedback.prose} onRetry={context => { void reset(context); }} />}</View>}
+    {state.stage === 'complete' && <View style={{ gap: 12 }}><Text>Azure estimates depend on locale ({state.feedback.assessment.locale}) and confirmed reference. They are fallible, not measures of accent legitimacy or overall proficiency. Tap, hover or focus a word for its estimate.</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}</View><Text>{state.feedback.prose}</Text>{state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text>{reviewInput?.context.translation?.pair && <Link href={reviewInput.context.translation.pair.targetUrl as Href} target="_blank" rel="noopener noreferrer">Tatoeba target sentence source</Link>}</View>}{reviewInput && <FollowupPanel attempt={reviewInput} summary={state.feedback.prose} onRetry={context => { void reset(context); }} />}</View>}
     <Button title="Cancel / reset attempt" onPress={() => { void reset(); }} />
     {state.stage === 'failed' && state.failedStage === 'transcription' && <Text>Reset and record again to retry transcription.</Text>}
   </View></ScreenShell>;

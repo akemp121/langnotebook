@@ -21,10 +21,10 @@ Which is under the permissive MIT license.
 
 ## Sentence Pairs
 
-I downloaded this directly from the Tatoeba Project website:
-[Tatoeba Project](https://tatoeba.org/en/downloads)
+I downloaded `Sentence pairs in English-Spanish - 2026-11-20.tsv` directly from the Tatoeba Project website:
+[Tatoeba Project downloads](https://tatoeba.org/en/downloads)
 
-Tatoeba primarily licenses its text sentences under Creative Commons Attribution 2.0 France (CC-BY 2.0 FR). Check the individual sentence/license information and preserve attribution when using examples.
+Tatoeba text is licensed under Creative Commons Attribution 2.0 France (CC BY 2.0 FR); see the [FAQ](https://en.wiki.tatoeba.org/articles/show/faq). The app's 50 selected speaking prompts retain sentence IDs/links and show Tatoeba and license attribution. This pair export contains sentence IDs/text, not contributor usernames.
 
 ## Spanish orthography reference
 

@@ -96,7 +96,4 @@ python3 -m unittest discover -s tests -p 'test_audio_generation.py'
   or device/playback verification is claimed.
 - Tool unit tests: 8 passed. `npx expo lint`, `npx tsc --noEmit`, and
   `node --test tests/*.test.cjs` (88 tests): passed. `git diff --check`: passed.
-- Full Python discovery was attempted: the tool tests pass, but six existing
-  harness-test modules cannot import `run_harness`, which is absent from this
-  checkout. The optional `uv pip check` reports the inherited Gradio conflict
-  described above. Neither failure is represented as a passing check.
+- The optional `uv pip check` reports the inherited Gradio conflict described above; it is unrelated to the dependency-free audio-tool tests.

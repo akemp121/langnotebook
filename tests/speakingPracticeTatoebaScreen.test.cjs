@@ -1,0 +1,130 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+
+function loadTs(path, mocks = {}) {
+  const source = ts.transpileModule(fs.readFileSync(path, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  }).outputText;
+  const module = { exports: {} };
+  new Function('exports', 'require', 'module', source)(module.exports, id => mocks[id] ?? require(id), module);
+  return module.exports;
+}
+const pairs = loadTs('src/speaking/tatoebaPairs.ts');
+const feedback = loadTs('src/speaking/combinedFeedback.ts');
+
+function mount(adapters) {
+  const slots = []; let hookIndex = 0; let tree;
+  const element = (type, props) => ({ type, props: props ?? {} });
+  const jsxRuntime = { jsx: element, jsxs: element, Fragment: 'Fragment' };
+  const react = {
+    useState(initial) {
+      const index = hookIndex++;
+      if (!slots[index]) slots[index] = { value: initial };
+      return [slots[index].value, value => { slots[index].value = typeof value === 'function' ? value(slots[index].value) : value; }];
+    },
+    useRef(initial) {
+      const index = hookIndex++;
+      if (!slots[index]) slots[index] = { value: { current: initial } };
+      return slots[index].value;
+    },
+    useReducer(reducer, initial) {
+      const index = hookIndex++;
+      if (!slots[index]) slots[index] = { value: initial };
+      return [slots[index].value, action => { slots[index].value = reducer(slots[index].value, action); }];
+    },
+    useMemo(factory, deps) {
+      const index = hookIndex++;
+      const slot = slots[index];
+      if (!slot || deps.some((dep, i) => dep !== slot.deps[i])) slots[index] = { deps, value: factory() };
+      return slots[index].value;
+    },
+    useEffect(effect, deps) {
+      const index = hookIndex++;
+      const slot = slots[index];
+      if (!slot || deps.some((dep, i) => dep !== slot.deps[i])) {
+        slot?.cleanup?.();
+        slots[index] = { deps, cleanup: effect() };
+      }
+    },
+  };
+  const audio = { uri: 'private-attempt.wav' };
+  const capture = { async start() {}, async stop() { return audio; }, async cancel() {} };
+  const mocks = {
+    react,
+    'react/jsx-runtime': jsxRuntime,
+    'expo-router': { Link: 'Link' },
+    'react-native': { Button: 'Button', Text: 'Text', TextInput: 'Input', View: 'View' },
+    '../components/ScreenShell': { ScreenShell: 'ScreenShell' },
+    '../lessons/spanish/useSpeakingRecording': { useSpeakingRecording: () => capture },
+    '../lessons/spanish/speakingApi': { createSpeakingApi: () => ({ transcribe: async () => ({ text: '' }), assess: async () => ({}) }) },
+    '../lessons/spanish/speakingPracticeContract': {},
+    '../speaking/combinedFeedback': feedback,
+    '../speaking/FollowupPanel': { FollowupPanel: 'FollowupPanel' },
+    '../speaking/WordFeedback': { WordFeedback: 'WordFeedback' },
+    '../speaking/tatoebaPairs': { ...pairs, pickRandomTatoebaPrompt: language => pairs.getTatoebaPrompts(language)[0] },
+  };
+  const { SpeakingPracticeScreen } = loadTs('src/screens/SpeakingPracticeScreen.tsx', mocks);
+  const nodeList = node => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodeList) : [node, ...nodeList(node.props?.children)];
+  const h = {
+    render() { hookIndex = 0; tree = SpeakingPracticeScreen({ adapters }); return h; },
+    nodes() { return nodeList(tree); },
+    text() { return h.nodes().filter(node => node.type === 'Text').map(node => node.props.children).flat().filter(value => typeof value === 'string').join(' '); },
+    async press(title) {
+      const button = h.nodes().find(node => node.type === 'Button' && node.props.title === title);
+      assert.ok(button, `button not found: ${title}`); assert.notEqual(button.props.disabled, true);
+      await button.props.onPress(); h.render();
+    },
+    inputValue(label) { return h.nodes().find(node => node.type === 'Input' && node.props.accessibilityLabel === label)?.props.value; },
+    async input(label, value) {
+      const input = h.nodes().find(node => node.type === 'Input' && node.props.accessibilityLabel === label);
+      assert.ok(input, `input not found: ${label}`); input.props.onChangeText(value); h.render();
+    },
+    unmount() { for (const slot of slots) slot?.cleanup?.(); },
+  };
+  return h.render();
+}
+
+test('random Tatoeba prompt shows English and attribution only; reviewer gets pair and target appears only when approved', async () => {
+  let reviewed;
+  const adapters = {
+    transcribe: async () => ({ text: 'Hola.' }),
+    assess: async (_audio, reference) => ({ provider: 'azure-speech', locale: 'es-MX', referenceText: reference, scores: {}, words: [] }),
+    review: async input => { reviewed = input; return { prose: 'The meaning differs in a way that could confuse someone.', misunderstanding: true }; },
+  };
+  const h = mount(adapters);
+  await h.press('Mode: freestyle');
+  await h.press('Use a random Tatoeba sentence');
+  assert.equal(h.inputValue('English sentence to translate'), 'Hello!');
+  assert.doesNotMatch(h.text(), /Hola\./);
+  const sourceLink = h.nodes().find(node => node.type === 'Link');
+  assert.equal(sourceLink.props.href, 'https://tatoeba.org/en/sentences/show/373330');
+  assert.ok(h.nodes().some(node => node.type === 'Link' && node.props.href === 'https://creativecommons.org/licenses/by/2.0/fr/'));
+
+  await h.press('Start recording');
+  await h.press('Stop and transcribe');
+  await h.press('Check pronunciation and wording');
+  assert.equal(reviewed.context.translation.english, 'Hello!');
+  assert.equal(reviewed.context.translation.pair.target, 'Hola.');
+  assert.equal(reviewed.context.translation.pair.sourceUrl, sourceLink.props.href);
+  assert.match(h.text(), /Example:\s+Hola\./);
+  assert.ok(h.nodes().some(node => node.type === 'Link' && node.props.href === 'https://tatoeba.org/en/sentences/show/431975'));
+  h.unmount();
+});
+
+test('editing a random prompt removes its Tatoeba reference before review', async () => {
+  let reviewed;
+  const h = mount({
+    transcribe: async () => ({ text: 'ciao' }),
+    assess: async (_audio, reference) => ({ provider: 'azure-speech', locale: 'es-MX', referenceText: reference, scores: {}, words: [] }),
+    review: async input => { reviewed = input; return { prose: 'Good job!', misunderstanding: false }; },
+  });
+  await h.press('Mode: freestyle'); await h.press('Use a random Tatoeba sentence');
+  await h.input('English sentence to translate', 'A different prompt.');
+  assert.doesNotMatch(h.text(), /Tatoeba sentence #/);
+  await h.press('Start recording'); await h.press('Stop and transcribe'); await h.press('Check pronunciation and wording');
+  assert.equal(reviewed.context.translation.english, 'A different prompt.');
+  assert.equal(reviewed.context.translation.pair, undefined);
+  h.unmount();
+});

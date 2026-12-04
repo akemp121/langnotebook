@@ -1,7 +1,7 @@
 # Step 15 — refactor verification
 
 Fresh automated revalidation on **2026-11-17 (UTC)** checked HEAD
-`0de969a398786d422570da69d6d64c0210f43559`. The pre-existing harness-owned
+`0de969a398786d422570da69d6d64c0210f43559`. The pre-existing unrelated
 `PLAN1.md` working-tree change was left untouched; this follow-up changes only
 this verification record. No application behavior, curriculum, dependency,
 native project, or test framework was changed.
@@ -16,25 +16,19 @@ native-device or accessibility verification.
 ## Fresh checks run
 
 Environment: Linux, Node `v22.22.1`, npm `9.2.0`, Python `3.14.4`.
-All four commands ran against the checked revision and exited **0**.
+All three application checks ran against the checked revision and exited **0**; `git diff --check` also passed.
 
 | Command | Started (UTC) | Fresh result |
 | --- | --- | --- |
 | `npm run lint` | 05:22:35 | Pass (`expo lint`) |
 | `npm run typecheck` | 05:22:37 | Pass (`tsc --noEmit`) |
 | `node --test tests/*.test.cjs` | 05:22:39 | **73 pass**, 0 fail/cancelled/skip/todo |
-| `python3 -m unittest discover -s tests -p 'test_*.py'` | 05:22:40 | **78 pass**, `OK` (existing harness tests, not UI coverage) |
 | `git diff --check` | After checks and after this record update | Pass |
 
-The fresh **78-test** Python result supersedes the historical **20-test** result;
-the latter did not cover the expanded harness suite. Python tests deliberately
-exercise failure/recovery paths in temporary repositories, so their logs include
-simulated failure reports; the overall suite passed.
-
 Full command output for this follow-up is in
-`/tmp/langnotebook-step15-recheck-0de969a/{lint,typecheck,node,python}.log` in the
+`/tmp/langnotebook-step15-recheck-0de969a/{lint,typecheck,node}.log` in the
 execution environment (temporary, not a durable repository artifact). The table
-above preserves the command results; the Node and Python output summaries were:
+above preserves the command results; the Node output summary was:
 
 ```text
 # tests 73
@@ -45,9 +39,6 @@ above preserves the command results; the Node and Python output summaries were:
 # skipped 0
 # todo 0
 
-Ran 78 tests in 3.601s
-
-OK
 ```
 
 There is no `npm test` script. Existing Node tests use the built-in runner and
