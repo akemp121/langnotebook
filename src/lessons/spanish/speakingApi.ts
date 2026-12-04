@@ -19,11 +19,12 @@ async function post(path: string, audio: { uri: string }, fields: Record<string,
   }
   return payload;
 }
-export const speakingApi: SpeakingAdapters = {
+export function createSpeakingApi(language: 'es' | 'it'): SpeakingAdapters { return {
   async transcribe(audio) {
-    const payload = await post('/api/transcribe', audio, { language: 'es' });
+    const payload = await post('/api/transcribe', audio, { language });
     if (!payload || typeof payload.text !== 'string') throw new Error('Service returned an invalid transcript.');
     return { text: payload.text };
   },
   assess: request => post('/api/assess-pronunciation', request.audio, { referenceText: request.referenceText, locale: request.locale }),
-};
+}; }
+export const speakingApi = createSpeakingApi('es');

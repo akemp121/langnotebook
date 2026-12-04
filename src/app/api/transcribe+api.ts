@@ -10,8 +10,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.ok) return parsed.response;
 
   const language = requiredFormText(parsed.form, 'language');
-  if (language !== 'es') {
-    return apiError(400, 'unsupported-language', 'Spanish transcription requires language "es".');
+  if (language !== 'es' && language !== 'it') {
+    return apiError(400, 'unsupported-language', 'Choose Spanish (es) or Italian (it).');
   }
 
   const apiKey = process.env.OPENAI_API_KEY?.trim();
@@ -21,7 +21,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const upstreamForm = new FormData();
   upstreamForm.set('model', 'gpt-transcribe');
-  upstreamForm.set('language', 'es');
+  upstreamForm.set('language', language);
   upstreamForm.set('response_format', 'json');
   upstreamForm.set(
     'file',
@@ -57,5 +57,5 @@ export async function POST(request: Request): Promise<Response> {
     return apiError(502, 'invalid-response', 'Transcription returned an invalid response.', true);
   }
 
-  return Response.json({ text: (result as { text: string }).text });
+  return Response.json({ text: (result as { text: string }).text }, { headers: { 'Cache-Control': 'no-store' } });
 }

@@ -1,0 +1,47 @@
+# Standalone server boundary (6f)
+
+SDK checked: Expo 58, standard Request/Response API routes:
+https://docs.expo.dev/router/web/api-routes/ and
+https://docs.expo.dev/versions/v58.0.0/.
+Reviewer request format checked against https://developers.openai.com/api/docs/models/gpt-6-luna
+and https://developers.openai.com/api/reference/resources/responses/methods/create.
+
+## Contracts
+
+- Transcription accepts only `es` or `it`; existing lesson adapter still defaults
+  to `es`, and `createSpeakingApi` permits either language.
+- Assessment accepts Spanish/Italian locales only when explicitly in
+  `AZURE_SPEECH_SUPPORTED_LOCALES`. Do not add `it-IT` to a deployed allowlist until
+  the actual resource has been verified. No fallback locale is selected.
+- Both upload endpoints enforce canonical WAV metadata and at most 60 seconds.
+  Body bytes are counted while streaming, including without Content-Length:
+  1,930,000 audio bytes plus 32,000 multipart overhead maximum.
+- `POST /api/review-speaking` accepts the approved ReviewerInput only, rejecting
+  unknown fields recursively. It verifies language/locale/reference consistency,
+  text/array/score bounds and configured locale. No URI, Blob or audio is forwarded.
+  The reviewer uses gpt-6-luna, medium reasoning, strict structured prose/decision
+  output, 2,000 output-token cap, 60-second timeout and `store: false`.
+- Review context is capped at 64,000 streamed bytes. Refusals, incomplete/malformed
+  outputs and network/provider errors are operational failures, never scores.
+  Canonical-target disclosure without a misunderstanding decision is rejected
+  when a literal target appears in the prose; semantic compliance also relies on
+  the review policy. No model-output filter guarantees semantic compliance.
+- Keys are server environment variables, never public Expo variables. Successful
+  responses and safe errors use no-store. No route logs or persists attempt data.
+  Provider-side retention policies are separate from application storage.
+
+## Release gates / cost controls
+
+The existing shared per-instance request cap applies to all three endpoints
+(default 30/minute, configurable up to 120). Together with duration/body/token
+caps this bounds spend per instance, **not aggregate distributed spend**. Public
+release requires hosting-level distributed rate limits, authentication/abuse
+controls and provider project budgets; do not claim this in-memory limiter is a
+production global budget. Set the HTTPS API origin and server secrets in hosting,
+not client bundles. Configure provider retention settings separately.
+
+No paid requests were made for 6f. Model entitlement, current per-request prices,
+resource-specific Italian support, retention settings and distributed hosting
+limits remain deployment/6i verification gates. Neither this implementation nor
+mocked tests verify those account-specific facts. Existing 30-second lesson capture
+is unchanged; standalone 60-second capture and client reviewer integration are 6h.

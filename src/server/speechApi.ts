@@ -4,8 +4,8 @@ import type {
   AzureWordAssessment,
 } from '../lessons/spanish/speakingPracticeContract';
 
-const MAX_AUDIO_BYTES = 1_000_000;
-const MAX_AUDIO_SECONDS = 30;
+const MAX_AUDIO_BYTES = 1_930_000;
+const MAX_AUDIO_SECONDS = 60;
 const RATE_WINDOW_MS = 60_000;
 const DEFAULT_MAX_REQUESTS_PER_MINUTE = 30;
 
@@ -31,7 +31,7 @@ export function apiError(
   message: string,
   retryable = false,
 ): Response {
-  return Response.json({ error: { code, message, retryable } }, { status });
+  return Response.json({ error: { code, message, retryable } }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
 export function rateLimitResponse(): Response | undefined {
@@ -77,7 +77,21 @@ export async function parseMultipartAudio(request: Request): Promise<
 
   let form: MultipartForm;
   try {
-    form = await request.formData() as unknown as MultipartForm;
+    const reader = request.body?.getReader();
+    if (!reader) throw new Error('Missing body');
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_AUDIO_BYTES + 32_000) {
+        await reader.cancel();
+        return { ok: false, response: apiError(413, 'audio-too-large', 'Recording is too large.') };
+      }
+      chunks.push(value.slice());
+    }
+    form = await new Response(new Blob(chunks), { headers: { 'Content-Type': request.headers.get('content-type')! } }).formData() as unknown as MultipartForm;
   } catch {
     return { ok: false, response: apiError(400, 'invalid-request', 'Recording request could not be read.') };
   }
@@ -146,7 +160,7 @@ export function validatePcmWav(bytes: Uint8Array): string | undefined {
     return 'Recording must be mono, 16 kHz, 16-bit PCM WAV.';
   }
   if (dataLength / format.byteRate > MAX_AUDIO_SECONDS) {
-    return 'Recording must be 30 seconds or shorter.';
+    return 'Recording must be 60 seconds or shorter.';
   }
   return undefined;
 }

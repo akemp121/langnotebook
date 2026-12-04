@@ -27,7 +27,7 @@ export type CachedPcmWav = {
 /** OpenAI transcription request uses the ISO-639-1 language hint, not Azure locale. */
 export type TranscriptionRequest = {
   readonly audio: CachedPcmWav;
-  readonly language: 'es';
+  readonly language: 'es' | 'it';
 };
 
 /** Provider result is kept immutable and separate from the editable reference. */

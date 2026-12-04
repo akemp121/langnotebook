@@ -173,6 +173,43 @@ test('transcribe rejects malformed/non-Spanish WAV requests without contacting O
   }
 });
 
+test('Italian transcription forwards hint and accepts a full 60-second clip', async () => {
+  resetModuleCache(); configuredEnv();
+  const original = global.fetch;
+  global.fetch = async (url, options) => {
+    assert.equal(options.body.get('language'), 'it');
+    return Response.json({ text: 'Buongiorno' });
+  };
+  try {
+    const { POST } = loadTypeScript(path.join(root, 'src/app/api/transcribe+api.ts'));
+    const response = await POST(multipartRequest({ language: 'it', audio: pcmWav({ seconds: 60 }) }));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  } finally { global.fetch = original; }
+});
+
+test('review forwards approved text only with bounded model settings and safe failures', async () => {
+  resetModuleCache(); configuredEnv({ AZURE_SPEECH_SUPPORTED_LOCALES: 'it-IT' });
+  const original = global.fetch;
+  const input = { nativeLanguage: 'English', context: { targetLanguage: 'Italian' }, transcription: 'Ciao', confirmedReference: 'Ciao', azure: { provider: 'azure-speech', locale: 'it-IT', referenceText: 'Ciao', scores: { accuracy: 90 }, words: [{ word: 'Ciao', accuracyScore: 90 }] } };
+  let calls=0;
+  global.fetch = async (url, options) => {
+    calls++; assert.equal(url, 'https://api.openai.com/v1/responses');
+    const body=JSON.parse(options.body); assert.equal(body.model,'gpt-6-luna'); assert.equal(body.reasoning.effort,'medium'); assert.equal(body.store,false); assert.equal(body.max_output_tokens,2000); assert.deepEqual(JSON.parse(body.input),input);
+    return Response.json({ status:'completed', output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({prose:'Good job!',misunderstanding:false})}]}] });
+  };
+  const req = body => new Request('https://app.example/api/review-speaking', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  try {
+    const { POST } = loadTypeScript(path.join(root,'src/app/api/review-speaking+api.ts'));
+    assert.equal((await POST(req(input))).status,200);
+    assert.equal((await POST(req({...input,audio:'private.wav'}))).status,400);
+    assert.equal((await POST(req({...input,transcription:'x'.repeat(65000)}))).status,413);
+    assert.equal(calls,1);
+    global.fetch=async()=>{throw Error('secret');};
+    const failed=await POST(req(input)); assert.equal(failed.status,502); assert.equal((await failed.text()).includes('secret'),false);
+  } finally { global.fetch=original; }
+});
+
 test('audio duration validation rejects clips beyond the short-audio cap before calling providers', async () => {
   const saved = saveEnv(envNames);
   const originalFetch = global.fetch;
@@ -182,7 +219,7 @@ test('audio duration validation rejects clips beyond the short-audio cap before 
   global.fetch = async () => { calls += 1; return Response.json({ text: 'hola' }); };
   try {
     const { POST } = loadTypeScript(path.join(root, 'src/app/api/transcribe+api.ts'));
-    const response = await POST(multipartRequest({ language: 'es', audio: pcmWav({ seconds: 31 }) }));
+    const response = await POST(multipartRequest({ language: 'es', audio: pcmWav({ seconds: 60.01 }) }));
     assert.equal(response.status, 400);
     assert.equal((await response.json()).error.code, 'invalid-audio');
     assert.equal(calls, 0);

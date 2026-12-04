@@ -23,12 +23,12 @@ export async function POST(request: Request): Promise<Response> {
     return apiError(400, 'invalid-reference', 'Confirm non-empty text of at most 1,000 characters.');
   }
   const locale = requiredFormText(parsed.form, 'locale');
-  if (!locale || !BCP_47_LOCALE.test(locale) || locale.split('-')[0].toLowerCase() !== 'es') {
-    return apiError(400, 'unsupported-locale', 'Choose a configured Spanish assessment locale.');
+  if (!locale || !BCP_47_LOCALE.test(locale) || !['es', 'it'].includes(locale.split('-')[0].toLowerCase())) {
+    return apiError(400, 'unsupported-locale', 'Choose a configured Spanish or Italian assessment locale.');
   }
   const supportedLocales = configuredAzureLocales();
   if (supportedLocales.length === 0 || !supportedLocales.includes(locale)) {
-    return apiError(400, 'unsupported-locale', 'This Spanish assessment locale is not configured.');
+    return apiError(400, 'unsupported-locale', 'This assessment locale is not configured.');
   }
 
   const key = process.env.AZURE_SPEECH_KEY?.trim();
@@ -81,7 +81,7 @@ export async function POST(request: Request): Promise<Response> {
   }
   try {
     const result = parseAzureAssessment(payload, locale, referenceText);
-    return Response.json(result);
+    return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     if (error instanceof AzureNoAssessmentError) {
       return apiError(422, 'no-assessment', 'Azure could not produce an assessment. Try recording again; this is not a pronunciation result.', true);
