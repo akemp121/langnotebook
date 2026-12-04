@@ -30,6 +30,27 @@ and https://developers.openai.com/api/reference/resources/responses/methods/crea
   responses and safe errors use no-store. No route logs or persists attempt data.
   Provider-side retention policies are separate from application storage.
 
+## Follow-up contract (6g)
+
+`POST /api/followup-speaking` accepts `{ attempt, summary, messages, question }`.
+`attempt` is the same validated ReviewerInput as the initial review; `messages`
+is at most 12 `{ question, answer }` turns. Questions are nonempty and at most
+2,000 characters, answers/summary at most 6,000; the same 64 KB streamed request
+cap, locale allowlist, rate budget, model/token/timeout limits and no-store rules
+apply. Unknown fields, including audio, are rejected. No provider conversation
+IDs or server history are created. Conversation text is untrusted model input.
+
+Render `FollowupPanel` only after complete feedback. It resets on attempt changes
+and unmount, supports safe retry of a failed question, and caps local turns at 12.
+Its original-prompt callback returns a copied PracticeContext, not old audio or
+transcripts. The 6h screen must reset its CombinedFeedbackSession and capture
+owner (releasing the old WAV), preserve that context, and begin a fresh recording;
+never reroll a random translation sentence for this retry. On navigation exit,
+unmount the panel and reset/release the attempt. Existing feedback may remain
+visible on a follow-up failure; the failed follow-up adds no invented answer.
+This is in-memory only, not saved history. Mocked session/route tests are not
+manual keyboard, screen-reader, device, or paid-provider verification.
+
 ## Release gates / cost controls
 
 The existing shared per-instance request cap applies to all three endpoints
