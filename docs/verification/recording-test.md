@@ -53,6 +53,7 @@ Retry **Check with Azure Speech**. The visible error now includes `Local Azure d
 
 - **Web: PASS (owner-reported).** The project owner reports completing the Web checklist and says recording and playback worked well. Browser, OS, and version were not recorded, so this is a manual owner report without environment details.
 - **Android / Pixel 8a: PASS (owner-reported playback smoke test).** The development build opens, a local recording is saved, and playback works after explicit Android audio-mode setup. Exact WAV-header details, OS version, and native logs were not recorded. This is a playback smoke test, not completion of every manual checklist item or verification of transcription/Azure assessment.
+- **Azure assessment: PASS (owner-reported).** The owner reports a live assessment completed and word-level scores displayed after the REST parser fix. Platform/browser/OS was not specified, so this confirms one test environment only and is not cross-platform evidence. No audio, transcript, credentials, or raw provider response were provided.
 - **iOS: out of scope** per project owner; no iOS verification is required or claimed.
 
 For future runs, record browser/Android version, PASS/FAIL header details, whether replay sounded normal, and which checklist steps failed. Do not share personal audio. Mocked tests are not evidence of real device/browser success. Temporary file deletion is covered by automated mocks; the disappearing preview alone is not proof of filesystem deletion.
