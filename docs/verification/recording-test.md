@@ -8,7 +8,17 @@ Run `npm run web`, open the localhost page, then open the temporary tool. Microp
 
 ## Android / Pixel
 
-Use a development build, not Expo Go. Enable USB debugging on the Pixel, connect by USB, accept its debugging prompt, and confirm `adb devices` lists it. With Android Studio's SDK installed, run `npx expo run:android --device` and choose the Pixel. Expo generates the native project; don't hand-edit it. If Metro cannot connect over USB, run `adb reverse tcp:8081 tcp:8081`. No provider credentials are needed. Web and Android are the intended manual checks here; no iOS verification is claimed.
+Use a development build, not Expo Go. Enable USB debugging on the Pixel, connect by USB, accept its debugging prompt, and confirm `adb devices` lists it as `device` (not `unauthorized`). With Android Studio's SDK installed, run `npx expo run:android --device` and choose the Pixel. Expo generates the native project; don't hand-edit it. `app.config.js` supplies the default Android ID `com.langnotebook.app`; override with `ANDROID_PACKAGE` only if needed. If Metro cannot connect over USB, run `adb reverse tcp:8081 tcp:8081`. No provider credentials are needed. Web and Android are the intended manual checks here; no iOS verification is claimed.
+
+### Android playback issue: diagnosis and plan
+
+**Current diagnosis (code inspection; underlying native failure not yet identified):** The Pixel build launches and the recording test UI renders, but the owner reports that the saved recording cannot be played. `RecordingPreview` disables **Replay recording** until `expo-audio` reports `status.isLoaded`; it does not display `status.error` or any other player-loading state. Its play handler also does not catch/report errors from seeking or playback. Consequently, a native source-load failure can appear as an inert replay control, and a playback failure after loading can lack a useful visible explanation. This is a confirmed diagnostics gap, not proof that the WAV or player source is the root cause. The screen's WAV-header check and the exact player status/error have not yet been reported for this Android attempt.
+
+**Plan to resolve:**
+1. On the Pixel, record a short clip and note the complete WAV-header result, whether **Replay recording** is enabled, and whether the phone shows any error. Do not treat a plausible header alone as proof playback works.
+2. Improve the temporary preview's diagnostics: show loading/loaded/error state and `status.error`, and catch/display errors from seek and play. Preserve the exact local recording URI until playback and deletion are complete.
+3. Use those results to isolate the fault: if the player never loads, verify the saved URI still points to an existing readable file and test the URI/source-loading path; if it loads but is silent or errors on play, check Android audio mode/focus, playback status, output route and device volume. Compare against a known-good local WAV through the same player to distinguish recording/container issues from Android player setup.
+4. Apply the smallest fix indicated by the evidence, then rebuild/reload as needed and repeat record → inspect → replay → pause → delete on the Pixel. Record the header result and whether audible playback and pause both pass. Also rerun lint and typecheck after code changes.
 
 ## Checklist
 
@@ -24,7 +34,7 @@ Use a development build, not Expo Go. Enable USB debugging on the Pixel, connect
 ## Owner-reported manual results
 
 - **Web: PASS (owner-reported).** The project owner reports completing the Web checklist and says recording and playback worked well. Browser, OS, and version were not recorded, so this is a manual owner report without environment details.
-- **Android / Pixel 8a: pending.** The USB-C cable used did not support data transfer, so the device could not be connected. No Android capture test has been performed yet.
+- **Android / Pixel 8a: in progress.** A development build was installed and the app opens on the phone. The owner reports that recording playback does not work; the header result and player error/status have not yet been recorded. See the diagnosis and plan under **Android / Pixel** above.
 - **iOS: out of scope** per project owner; no iOS verification is required or claimed.
 
 For future runs, record browser/Android version, PASS/FAIL header details, whether replay sounded normal, and which checklist steps failed. Do not share personal audio. Mocked tests are not evidence of real device/browser success. Temporary file deletion is covered by automated mocks; the disappearing preview alone is not proof of filesystem deletion.

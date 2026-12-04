@@ -85,11 +85,12 @@ const envNames = [
 ];
 
 test('Expo config enables server output and requires HTTPS native origin for production', () => {
-  const saved = saveEnv(['EXPO_PUBLIC_API_ORIGIN', 'EAS_BUILD_PROFILE', 'NODE_ENV']);
+  const saved = saveEnv(['EXPO_PUBLIC_API_ORIGIN', 'EAS_BUILD_PROFILE', 'NODE_ENV', 'ANDROID_PACKAGE']);
   try {
     process.env.NODE_ENV = 'development';
     delete process.env.EAS_BUILD_PROFILE;
     delete process.env.EXPO_PUBLIC_API_ORIGIN;
+    delete process.env.ANDROID_PACKAGE;
     const readAppConfig = () => {
       const configPath = require.resolve(path.join(root, 'app.config.js'));
       delete require.cache[configPath];
@@ -97,7 +98,11 @@ test('Expo config enables server output and requires HTTPS native origin for pro
     };
     const development = readAppConfig();
     assert.equal(development.web.output, 'server');
+    assert.equal(development.android.package, 'com.langnotebook.app');
     assert.equal(development.plugins[0], 'expo-router');
+    process.env.ANDROID_PACKAGE = 'org.example.langnotebook';
+    assert.equal(readAppConfig().android.package, 'org.example.langnotebook');
+    delete process.env.ANDROID_PACKAGE;
 
     process.env.EXPO_PUBLIC_API_ORIGIN = 'https://api.example.test';
     const release = readAppConfig();

@@ -1,5 +1,9 @@
 const appConfig = require('./app.json').expo;
 const rawApiOrigin = process.env.EXPO_PUBLIC_API_ORIGIN?.trim().replace(/\/$/, '');
+const androidPackage = process.env.ANDROID_PACKAGE?.trim() || 'com.langnotebook.app';
+if (!/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/.test(androidPackage)) {
+  throw new Error('ANDROID_PACKAGE must be a valid Android application ID.');
+}
 const easProfile = process.env.EAS_BUILD_PROFILE;
 const productionBuild = process.env.NODE_ENV === 'production' || Boolean(easProfile && easProfile !== 'development');
 let apiOrigin;
@@ -22,6 +26,10 @@ if (productionBuild && !apiOrigin) {
 
 module.exports = () => ({
   ...appConfig,
+  android: {
+    ...appConfig.android,
+    package: androidPackage,
+  },
   web: {
     ...appConfig.web,
     output: 'server',
