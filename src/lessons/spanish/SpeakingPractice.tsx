@@ -1,21 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { SpeakingSession, speakingWords, type SpeakingAdapters, type SpeakingWord } from './speakingSession';
-import { recordingBlob } from './speakingUpload';
+import { speakingApi } from './speakingApi';
 import { useSpeakingRecording } from './useSpeakingRecording';
-
-async function post(path: string, audio: { uri: string }, fields: Record<string, string>) {
-  const form = new FormData();
-  form.append('audio', await recordingBlob(audio.uri), 'recording.wav');
-  for (const [key, value] of Object.entries(fields)) form.append(key, value);
-  const response = await fetch(path, { method: 'POST', body: form });
-  if (!response.ok) throw new Error('Speech service unavailable');
-  return response.json();
-}
-export const speakingApi: SpeakingAdapters = {
-  transcribe: audio => post('/api/transcribe', audio, { language: 'es' }),
-  assess: request => post('/api/assess-pronunciation', request.audio, { referenceText: request.referenceText, locale: request.locale }),
-};
 
 class AttemptGeneration {
   private value = 0;

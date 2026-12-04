@@ -1,6 +1,6 @@
 # Temporary recording test screen
 
-Open the app's home screen and select **Temporary tool: test microphone recording** (route `/recording-test`). This diagnostic does not activate lesson speaking practice and does not upload audio or call a provider. Remove the temporary route, home link, and diagnostic components before release.
+Open the app's home screen and select **Temporary tool: test microphone recording** (route `/recording-test`). This diagnostic does not activate lesson speaking practice. Capture/replay stays local until you press **Transcribe saved phrase**; that uploads the cached WAV to OpenAI via the same transcription adapter and server route used by the lesson. After reviewing/editing the transcript, **Check with Azure Speech** sends the same WAV and confirmed text to Azure. Provider calls may incur charges. Remove the temporary route, home link, and diagnostic components before release.
 
 ## Web
 
@@ -8,7 +8,7 @@ Run `npm run web`, open the localhost page, then open the temporary tool. Microp
 
 ## Android / Pixel
 
-Use a development build, not Expo Go. Enable USB debugging on the Pixel, connect by USB, accept its debugging prompt, and confirm `adb devices` lists it as `device` (not `unauthorized`). With Android Studio's SDK installed, run `npx expo run:android --device` and choose the Pixel. Expo generates the native project; don't hand-edit it. `app.config.js` supplies the default Android ID `com.langnotebook.app`; override with `ANDROID_PACKAGE` only if needed. If Metro cannot connect over USB, run `adb reverse tcp:8081 tcp:8081`. No provider credentials are needed. Web and Android are the intended manual checks here; no iOS verification is claimed.
+Use a development build, not Expo Go. Enable USB debugging on the Pixel, connect by USB, accept its debugging prompt, and confirm `adb devices` lists it as `device` (not `unauthorized`). With Android Studio's SDK installed, run `npx expo run:android --device` and choose the Pixel. Expo generates the native project; don't hand-edit it. `app.config.js` supplies the default Android ID `com.langnotebook.app`; override with `ANDROID_PACKAGE` only if needed. If Metro cannot connect over USB, run `adb reverse tcp:8081 tcp:8081`. No provider credentials are needed for capture/replay. For transcription, configure `OPENAI_API_KEY` in the API server environment. For Azure, configure `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, and matching `AZURE_SPEECH_SUPPORTED_LOCALES` / `EXPO_PUBLIC_AZURE_SPEECH_LOCALE` values (the current selection is `es-MX`, subject to resource verification). Restart Expo after changing environment values. Local development does not need `EXPO_PUBLIC_API_ORIGIN`; production native builds need the deployed HTTPS API origin. Web and Android are the intended manual checks here; no iOS verification is claimed.
 
 ### Android playback issue: diagnosis and plan
 
@@ -31,6 +31,17 @@ Use a development build, not Expo Go. Enable USB debugging on the Pixel, connect
 6. Start, then use **Leave recording test** or Android Back. Confirm the microphone turns off. Reopen the tool: it should be fresh with no clip.
 7. Leave while the permission dialog is pending or while stop is processing. A later result must not restart capture or restore a preview.
 8. Record for 30 seconds without stopping. The hook discards the clip and releases the microphone. The temporary screen does not receive cutoff status; press Stop once to clear its recording state (an error is expected), then Start to retry.
+
+## Phrase transcription verification (5g)
+
+1. Open the existing recording test, press **Start recording**, and say a natural Spanish phrase for 3–10 seconds. Permission already granted means no new OS/browser prompt is expected. A denial must show an error; enable microphone access in site/Android app settings to recover. Web requires localhost or HTTPS.
+2. Press **Stop and inspect**. Confirm the PCM header PASS and replay the clip to establish that capture contains audible speech before investigating transcription.
+3. Press **Transcribe saved phrase**. Confirm an uploading state followed by a non-empty transcript. Transcription is not a pronunciation score. Empty text is explicitly reported separately from HTTP/provider failures. Error status and allowlisted server error code help distinguish missing server configuration, upload problems, and provider failure without exposing credentials or provider payloads.
+4. Retry transcription without recording again; the same cached URI is reused. Delete/cancel and confirm transcript and preview disappear. Cancel during upload or leave the screen; a late response must not restore attempt data.
+5. Record browser/OS or Android version and PASS/FAIL for capture, header, replay, and live transcription. Do not include personal audio, keys, or full provider payloads in evidence.
+6. Edit the confirmed reference if needed, then press **Check with Azure Speech**. Confirm the UI identifies the selected locale and Azure Speech, displays available overall/word-level estimates with the reference caveat, and distinguishes operational errors from scores. Do not treat scores as accent legitimacy or general proficiency. This makes a real Azure request and may incur charges.
+
+**Current status:** diagnostic transcription and Azure assessment UI plus mocked tests pass. The owner reports phrase transcription worked, but platform/version details were not recorded. No live Azure assessment has been verified by the coding agent. The earlier lesson no-prompt/no-transcript report has no established root cause; an already granted permission explains why a prompt may not recur, but does not by itself verify capture or transcription.
 
 ## Owner-reported manual results
 

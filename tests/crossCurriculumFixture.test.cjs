@@ -28,6 +28,7 @@ function load(file) {
       useWindowDimensions: () => ({ width: 360 }),
     };
     if (id === './AudioBackedLetterSoundPractice') return { AudioBackedLetterSoundPractice: () => null };
+    if (id === './AudioBackedSpeakingPractice') return { AudioBackedSpeakingPractice: () => null };
     if (id === './PronunciationExamples') return { InitialPronunciationExamples: () => null };
     if (id === '@/audio/usePronunciationPracticeModels') return { usePronunciationPracticeModels: () => ({ reviewedAndPresented: false }) };
     if (id === '@/audio/PronunciationAudioButton') return { PronunciationAudioButton: () => null };
