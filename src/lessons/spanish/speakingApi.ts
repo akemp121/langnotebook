@@ -12,7 +12,9 @@ async function post(path: string, audio: { uri: string }, fields: Record<string,
   if (!response.ok) {
     const code = payload?.error?.code;
     const safeCodes = ['service-unavailable', 'invalid-audio', 'invalid-reference', 'unsupported-locale', 'provider-failed', 'network-failed', 'timeout', 'invalid-response', 'rate-limited'];
-    throw new Error(`Speech request failed (${response.status}, ${safeCodes.includes(code) ? code : 'request-failed'}). Check server configuration or retry.`);
+    const diagnostic = process.env.NODE_ENV === 'development' && payload?.error?.diagnostic;
+    const details = diagnostic ? ` Local Azure diagnostic: ${JSON.stringify(diagnostic)}` : '';
+    throw new Error(`Speech request failed (${response.status}, ${safeCodes.includes(code) ? code : 'request-failed'}). Check server configuration or retry.${details}`);
   }
   return payload;
 }

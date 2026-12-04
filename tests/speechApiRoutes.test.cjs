@@ -82,6 +82,7 @@ function restoreEnv(saved) {
 const envNames = [
   'OPENAI_API_KEY', 'AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION',
   'AZURE_SPEECH_SUPPORTED_LOCALES', 'SPEECH_API_MAX_REQUESTS_PER_MINUTE',
+  'NODE_ENV', 'SPEECH_API_DIAGNOSTICS',
 ];
 
 test('Expo config enables server output and requires HTTPS native origin for production', () => {
@@ -254,6 +255,33 @@ test('transcribe provider errors are safe and never include credentials or upstr
     restoreEnv(saved);
     resetModuleCache();
   }
+});
+
+test('local opt-in Azure diagnostics distinguish body decoding and validation without leaking payloads', async () => {
+  const saved = saveEnv(envNames); const originalFetch = global.fetch;
+  try {
+    configuredEnv({ NODE_ENV: 'development', SPEECH_API_DIAGNOSTICS: '1' });
+    const cases = [
+      [() => new Response('private-body', { headers: { 'content-type': 'text/html; secret' } }), 'json-decode-failed'],
+      [() => Response.json({ RecognitionStatus: 'NoMatch', privateText: 'private-body' }), 'Invalid Azure detailed response'],
+      [() => Response.json({ RecognitionStatus: 'Success', NBest: [{ Words: [{ Word: 'private-body', Phonemes: [{ Phoneme: '' }] }] }] }), 'Invalid Azure phoneme'],
+    ];
+    for (const [response, check] of cases) {
+      resetModuleCache(); global.fetch = async () => response();
+      const { POST } = loadTypeScript(path.join(root, 'src/app/api/assess-pronunciation+api.ts'));
+      const result = await POST(multipartRequest({ locale: 'es-MX', referenceText: 'private-reference' }));
+      const payload = await result.json(); assert.equal(result.status, 502);
+      assert.equal(payload.error.diagnostic.failedCheck, check);
+      assert.equal(payload.error.diagnostic.azureHttpStatus, 200);
+      assert.doesNotMatch(JSON.stringify(payload), /private-body|private-reference|privateText|test-azure-secret|; secret/);
+    }
+    for (const overrides of [{ NODE_ENV: 'production', SPEECH_API_DIAGNOSTICS: '1' }, { NODE_ENV: 'development', SPEECH_API_DIAGNOSTICS: '0' }]) {
+      Object.assign(process.env, overrides); resetModuleCache(); global.fetch = async () => Response.json({ RecognitionStatus: 'NoMatch' });
+      const { POST } = loadTypeScript(path.join(root, 'src/app/api/assess-pronunciation+api.ts'));
+      const payload = await (await POST(multipartRequest({ locale: 'es-MX', referenceText: 'private-reference' }))).json();
+      assert.equal(payload.error.diagnostic, undefined);
+    }
+  } finally { global.fetch = originalFetch; restoreEnv(saved); resetModuleCache(); }
 });
 
 test('assessment forwards confirmed reference, supported locale, WAV headers, and HundredMark phoneme request', async () => {

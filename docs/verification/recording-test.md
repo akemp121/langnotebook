@@ -43,6 +43,12 @@ Use a development build, not Expo Go. Enable USB debugging on the Pixel, connect
 
 **Current status:** diagnostic transcription and Azure assessment UI plus mocked tests pass. The owner reports phrase transcription worked, but platform/version details were not recorded. No live Azure assessment has been verified by the coding agent. The earlier lesson no-prompt/no-transcript report has no established root cause; an already granted permission explains why a prompt may not recur, but does not by itself verify capture or transcription.
 
+## Local Azure failure diagnostic (5h1)
+
+For the owner-reported 502 `invalid-response`, add `SPEECH_API_DIAGNOSTICS=1` to the local API server's environment and restart Expo in development. Do not use an `EXPO_PUBLIC_*` variable for this switch or enable it on a publicly reachable development server. It is ignored unless `NODE_ENV=development`; production responses remain generic. No diagnostic is written to disk or logged by the app, and error responses use `Cache-Control: no-store`.
+
+Retry **Check with Azure Speech**. The visible error now includes `Local Azure diagnostic:` with safe structural metadata: HTTP status, allowlisted content type, known recognition status, allowlisted top-level key names (unknown names are suppressed), `NBest` presence/type/count, and the fixed validation-check name. Share only this diagnostic, not your audio, reference, keys or raw upstream response. `json-decode-failed` identifies a non-JSON HTTP-success response; other fixed checks identify parser rejection. Unknown statuses/fields are deliberately not echoed. Remove the switch after diagnosing. **Owner-reported live result:** HTTP 200 JSON, `RecognitionStatus: Success`, one `NBest` item, failed check `Invalid Azure phoneme`. This pinpoints the parser predicate that rejects a phoneme entry with an absent, non-string, or empty `Phoneme` label; the exact value remains hidden. With `es-MX`, Azure may provide phoneme scores without supported named phoneme symbols. This is an identified parser/locale-capability mismatch, not proof of the exact hidden entry shape. The separate REST-vs-SDK score nesting mismatch still needs fixing in 5h2.
+
 ## Owner-reported manual results
 
 - **Web: PASS (owner-reported).** The project owner reports completing the Web checklist and says recording and playback worked well. Browser, OS, and version were not recorded, so this is a manual owner report without environment details.

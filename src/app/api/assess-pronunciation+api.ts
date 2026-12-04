@@ -8,6 +8,8 @@ import {
   requiredFormText,
 } from '../../server/speechApi';
 
+import { azureInvalidResponse } from '../../server/azureDiagnostics';
+
 const BCP_47_LOCALE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 const MAX_REFERENCE_LENGTH = 1_000;
 
@@ -74,12 +76,12 @@ export async function POST(request: Request): Promise<Response> {
   try {
     payload = await upstream.json();
   } catch {
-    return apiError(502, 'invalid-response', 'Pronunciation assessment returned an invalid response.', true);
+    return azureInvalidResponse(upstream, undefined, new Error('json-decode-failed'));
   }
   try {
     const result = parseAzureAssessment(payload, locale, referenceText);
     return Response.json(result);
-  } catch {
-    return apiError(502, 'invalid-response', 'Pronunciation assessment returned an invalid response.', true);
+  } catch (error) {
+    return azureInvalidResponse(upstream, payload, error);
   }
 }
