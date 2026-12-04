@@ -385,6 +385,39 @@ test('valid non-success recognition statuses return operational no-result withou
     }
   } finally { global.fetch = originalFetch; restoreEnv(saved); resetModuleCache(); }
 });
+test('REST fixture matrix preserves scores and optional fields, and fails closed safely', async () => {
+  const { success, expected, detailed, invalid } = require('./fixtures/azureRestAssessment.cjs');
+  const saved = saveEnv(envNames); const originalFetch = global.fetch;
+  try {
+    configuredEnv({ NODE_ENV: 'production', SPEECH_API_DIAGNOSTICS: '0', SPEECH_API_MAX_REQUESTS_PER_MINUTE: '120' }); resetModuleCache();
+    const { POST } = loadTypeScript(path.join(root, 'src/app/api/assess-pronunciation+api.ts'));
+    const { parseAzureAssessment } = loadTypeScript(path.join(root, 'src/server/speechApi.ts'));
+    const request = () => multipartRequest({ locale: 'es-MX', referenceText: 'hola casa' });
+    const valid = [
+      [success, expected],
+      [detailed({}), { ...expected, scores: {}, words: [] }],
+      [detailed({ AccuracyScore: 0, CompletenessScore: 100, Words: [{ Word: 'hola', AccuracyScore: 100, Phonemes: [{ AccuracyScore: 0 }] }] }),
+        { ...expected, scores: { accuracy: 0, completeness: 100 }, words: [{ word: 'hola', accuracyScore: 100, phonemes: [{ accuracyScore: 0 }] }] }],
+      [detailed({ Words: ['None', 'Omission', 'Insertion', 'Mispronunciation'].map(ErrorType => ({ Word: 'hola', ErrorType })) }),
+        { ...expected, scores: {}, words: ['None', 'Omission', 'Insertion', 'Mispronunciation'].map(errorType => ({ word: 'hola', errorType })) }],
+    ];
+    for (const [payload, output] of valid) {
+      global.fetch = async () => Response.json(payload);
+      const response = await POST(request()); assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), output);
+      assert.deepEqual(parseAzureAssessment(payload, 'es-MX', 'hola casa'), output);
+    }
+    for (const [name, payload] of invalid) {
+      assert.throws(() => parseAzureAssessment(payload, 'es-MX', 'hola casa'), undefined, name);
+      global.fetch = async () => Response.json(payload);
+      const response = await POST(request()); assert.equal(response.status, 502, name);
+      assert.deepEqual(await response.json(), { error: { code: 'invalid-response', message: 'Pronunciation assessment returned an invalid response.', retryable: true } }, name);
+    }
+    // Non-finite numbers cannot survive JSON encoding, but must fail the parser too.
+    for (const number of [NaN, Infinity, -Infinity]) assert.throws(() => parseAzureAssessment(detailed({ AccuracyScore: number }), 'es-MX', 'hola casa'));
+  } finally { global.fetch = originalFetch; restoreEnv(saved); resetModuleCache(); }
+});
+
 test('assessment rejects unsupported locale and empty reference before provider call', async () => {
   const saved = saveEnv(envNames);
   const originalFetch = global.fetch;
@@ -436,10 +469,11 @@ test('speech route implementation does not log, persist, or retain attempt conte
     'src/app/api/transcribe+api.ts',
     'src/app/api/assess-pronunciation+api.ts',
     'src/server/speechApi.ts',
+    'src/server/azureDiagnostics.ts',
   ];
   for (const relativePath of files) {
     const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
-    assert.doesNotMatch(source, /console\\.(?:log|info|warn|error)|(?:writeFile|appendFile|localStorage|AsyncStorage)/);
+    assert.doesNotMatch(source, /console\.(?:log|info|warn|error)|(?:writeFile|appendFile|localStorage|AsyncStorage)/);
   }
 });
 

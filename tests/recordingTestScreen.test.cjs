@@ -77,6 +77,32 @@ test('empty transcript does not enable Azure assessment; operational assessment 
   const failed = mount({ assessmentError: true }); await failed.press('Start recording'); await failed.press('Stop and inspect'); await failed.press('Transcribe saved phrase'); await failed.press('Check with Azure Speech');
   assert.match(failed.text(), /Assessment failed/); assert.doesNotMatch(failed.text(), /Azure estimates/);
 });
+test('REST fixture result displays overall/word estimates with caveats but never phoneme data', async () => {
+  const { expected } = require('./fixtures/azureRestAssessment.cjs');
+  let fail = false;
+  const h = mount({ assess: async () => {
+    if (fail) throw new Error('Azure could not produce an assessment. This is not a pronunciation result.');
+    return { ...expected, words: expected.words.map(word => ({ ...word, phonemes: [{ phoneme: 'hidden-phoneme-sentinel', accuracyScore: 17 }] })) };
+  } });
+  await h.press('Start recording'); await h.press('Stop and inspect'); await h.press('Transcribe saved phrase'); await h.press('Check with Azure Speech');
+  assert.match(h.text(), /Azure Speech estimates/); assert.match(h.text(), /es-MX/); assert.match(h.text(), /hola casa/);
+  for (const [score, value] of Object.entries(expected.scores)) assert.match(h.text(), new RegExp(`${score}\\s*:\\s*${value}`));
+  assert.match(h.text(), /Omission/); assert.match(h.text(), /accuracy\s+unavailable/);
+  assert.match(h.text(), /not a measure of accent legitimacy or overall language proficiency/);
+  assert.doesNotMatch(h.text(), /hidden-phoneme-sentinel|17/);
+  fail = true; await h.press('Check with Azure Speech');
+  assert.match(h.text(), /not a pronunciation result/);
+  assert.doesNotMatch(h.text(), /Azure Speech estimates|pronunciation\s*:\s*81/);
+});
+test('missing overall/word data is unavailable, not zero; operational retry clears old scores', async () => {
+  let fail = false;
+  const h = mount({ assess: async () => { if (fail) throw new Error('Azure could not produce an assessment. This is not a pronunciation result.'); return { provider: 'azure-speech', locale: 'es-MX', referenceText: 'hola', scores: {}, words: [] }; } });
+  await h.press('Start recording'); await h.press('Stop and inspect'); await h.press('Transcribe saved phrase'); await h.press('Check with Azure Speech');
+  assert.match(h.text(), /No overall estimates were returned/); assert.match(h.text(), /No word-level results were returned/);
+  assert.doesNotMatch(h.text(), /accuracy\s*:\s*0/);
+  fail = true; await h.press('Check with Azure Speech');
+  assert.match(h.text(), /not a pronunciation result/); assert.doesNotMatch(h.text(), /Azure Speech estimates/);
+});
 test('cancel and unmount discard late transcription results', async () => {
   for (const leave of [false, true]) {
     let resolve;
