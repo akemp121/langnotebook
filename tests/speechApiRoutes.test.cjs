@@ -263,8 +263,8 @@ test('local opt-in Azure diagnostics distinguish body decoding and validation wi
     configuredEnv({ NODE_ENV: 'development', SPEECH_API_DIAGNOSTICS: '1' });
     const cases = [
       [() => new Response('private-body', { headers: { 'content-type': 'text/html; secret' } }), 'json-decode-failed'],
-      [() => Response.json({ RecognitionStatus: 'NoMatch', privateText: 'private-body' }), 'Invalid Azure detailed response'],
-      [() => Response.json({ RecognitionStatus: 'Success', NBest: [{ Words: [{ Word: 'private-body', Phonemes: [{ Phoneme: '' }] }] }] }), 'Invalid Azure phoneme'],
+      [() => Response.json({ RecognitionStatus: 'UnknownStatus', privateText: 'private-body' }), 'Invalid Azure detailed response'],
+      [() => Response.json({ RecognitionStatus: 'Success', NBest: [{ Words: [{ Word: 'private-body', Phonemes: [{ Phoneme: 17 }] }] }] }), 'Invalid Azure phoneme'],
     ];
     for (const [response, check] of cases) {
       resetModuleCache(); global.fetch = async () => response();
@@ -276,7 +276,7 @@ test('local opt-in Azure diagnostics distinguish body decoding and validation wi
       assert.doesNotMatch(JSON.stringify(payload), /private-body|private-reference|privateText|test-azure-secret|; secret/);
     }
     for (const overrides of [{ NODE_ENV: 'production', SPEECH_API_DIAGNOSTICS: '1' }, { NODE_ENV: 'development', SPEECH_API_DIAGNOSTICS: '0' }]) {
-      Object.assign(process.env, overrides); resetModuleCache(); global.fetch = async () => Response.json({ RecognitionStatus: 'NoMatch' });
+      Object.assign(process.env, overrides); resetModuleCache(); global.fetch = async () => Response.json({ RecognitionStatus: 'UnknownStatus' });
       const { POST } = loadTypeScript(path.join(root, 'src/app/api/assess-pronunciation+api.ts'));
       const payload = await (await POST(multipartRequest({ locale: 'es-MX', referenceText: 'private-reference' }))).json();
       assert.equal(payload.error.diagnostic, undefined);
@@ -295,11 +295,11 @@ test('assessment forwards confirmed reference, supported locale, WAV headers, an
     return Response.json({
       RecognitionStatus: 'Success',
       NBest: [{
-        PronunciationAssessment: { PronScore: 81, AccuracyScore: 84, FluencyScore: 79, CompletenessScore: 90 },
+        PronScore: 81, AccuracyScore: 84, FluencyScore: 79, CompletenessScore: 90,
         Words: [{
           Word: 'está',
-          PronunciationAssessment: { AccuracyScore: 84, ErrorType: 'None' },
-          Phonemes: [{ Phoneme: 'a', PronunciationAssessment: { AccuracyScore: 88 } }],
+          AccuracyScore: 84, ErrorType: 'None',
+          Phonemes: [{ Phoneme: 'a', AccuracyScore: 88 }],
         }],
       }],
     });
@@ -343,7 +343,7 @@ test('assessment omits absent metrics and rejects scores outside Azure HundredMa
   resetModuleCache();
   const payloads = [
     { RecognitionStatus: 'Success', NBest: [{}] },
-    { RecognitionStatus: 'Success', NBest: [{ PronunciationAssessment: { PronScore: 101 } }] },
+    { RecognitionStatus: 'Success', NBest: [{ PronScore: 101 }] },
   ];
   global.fetch = async () => Response.json(payloads.shift());
   try {
@@ -363,6 +363,28 @@ test('assessment omits absent metrics and rejects scores outside Azure HundredMa
   }
 });
 
+test('REST parser preserves unlabeled phoneme scores and rejects malformed values', () => {
+  resetModuleCache();
+  const { parseAzureAssessment } = loadTypeScript(path.join(root, 'src/server/speechApi.ts'));
+  const fixture = phonemes => ({ RecognitionStatus: 'Success', NBest: [{ AccuracyScore: 90, Words: [{ Word: 'hola', AccuracyScore: 85, ErrorType: 'None', Phonemes: phonemes }] }] });
+  assert.deepEqual(parseAzureAssessment(fixture([{ AccuracyScore: 80 }, { Phoneme: '', AccuracyScore: 75 }]), 'es-MX', 'hola').words[0].phonemes, [{ accuracyScore: 80 }, { accuracyScore: 75 }]);
+  for (const entry of [null, 12, { Phoneme: null }, { Phoneme: 1 }, { AccuracyScore: 101 }, { AccuracyScore: '80' }]) {
+    assert.throws(() => parseAzureAssessment(fixture([entry]), 'es-MX', 'hola'));
+  }
+});
+test('valid non-success recognition statuses return operational no-result without scores', async () => {
+  const saved = saveEnv(envNames); const originalFetch = global.fetch;
+  try {
+    configuredEnv(); resetModuleCache();
+    const { POST } = loadTypeScript(path.join(root, 'src/app/api/assess-pronunciation+api.ts'));
+    for (const status of ['NoMatch', 'InitialSilenceTimeout', 'BabbleTimeout', 'Error', 'EndOfDictation']) {
+      global.fetch = async () => Response.json({ RecognitionStatus: status, DisplayText: 'private-text' });
+      const response = await POST(multipartRequest({ locale: 'es-MX', referenceText: 'hola' }));
+      const body = await response.json(); assert.equal(response.status, 422); assert.equal(body.error.code, 'no-assessment');
+      assert.doesNotMatch(JSON.stringify(body), /private-text|scores|invalid-response/);
+    }
+  } finally { global.fetch = originalFetch; restoreEnv(saved); resetModuleCache(); }
+});
 test('assessment rejects unsupported locale and empty reference before provider call', async () => {
   const saved = saveEnv(envNames);
   const originalFetch = global.fetch;

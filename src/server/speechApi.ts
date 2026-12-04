@@ -187,17 +187,21 @@ function parsePhonemes(value: unknown): readonly AzurePhonemeAssessment[] | unde
   if (value === undefined) return undefined;
   if (!Array.isArray(value)) throw new Error('Invalid Azure phonemes');
   return value.map((item) => {
-    if (!isRecord(item) || typeof item.Phoneme !== 'string' || !item.Phoneme) throw new Error('Invalid Azure phoneme');
-    const assessment = item.PronunciationAssessment === undefined ? {} : item.PronunciationAssessment;
-    if (!isRecord(assessment)) throw new Error('Invalid Azure phoneme assessment');
-    const accuracyScore = optionalScore(assessment.AccuracyScore, 'phoneme accuracy score');
-    const parsedErrorType = errorType(assessment.ErrorType);
+    if (!isRecord(item) || (item.Phoneme !== undefined && typeof item.Phoneme !== 'string')) throw new Error('Invalid Azure phoneme');
+    // Spanish locales can return phoneme scores without named phoneme labels.
+    const phoneme = typeof item.Phoneme === 'string' ? item.Phoneme.trim() : '';
+    const accuracyScore = optionalScore(item.AccuracyScore, 'phoneme accuracy score');
+    const parsedErrorType = errorType(item.ErrorType);
     return {
-      phoneme: item.Phoneme,
+      ...(phoneme ? { phoneme } : {}),
       ...(accuracyScore === undefined ? {} : { accuracyScore }),
       ...(parsedErrorType === undefined ? {} : { errorType: parsedErrorType }),
     };
   });
+}
+
+export class AzureNoAssessmentError extends Error {
+  constructor() { super('Azure returned no assessment'); }
 }
 
 export function parseAzureAssessment(
@@ -205,12 +209,15 @@ export function parseAzureAssessment(
   locale: string,
   referenceText: string,
 ): AzurePronunciationAssessment {
+  if (isRecord(value) && ['NoMatch', 'InitialSilenceTimeout', 'BabbleTimeout', 'Error', 'EndOfDictation'].includes(value.RecognitionStatus as string)) {
+    throw new AzureNoAssessmentError();
+  }
   if (!isRecord(value) || value.RecognitionStatus !== 'Success' || !Array.isArray(value.NBest) || !isRecord(value.NBest[0])) {
     throw new Error('Invalid Azure detailed response');
   }
   const best = value.NBest[0];
-  const overall = best.PronunciationAssessment === undefined ? {} : best.PronunciationAssessment;
-  if (!isRecord(overall)) throw new Error('Invalid Azure overall assessment');
+  // Short-audio REST returns scores directly on each hypothesis/word/phoneme.
+  const overall = best;
 
   const pronunciation = optionalScore(overall.PronScore, 'pronunciation score');
   const accuracy = optionalScore(overall.AccuracyScore, 'accuracy score');
@@ -227,8 +234,7 @@ export function parseAzureAssessment(
   if (!Array.isArray(rawWords)) throw new Error('Invalid Azure words');
   const words: AzureWordAssessment[] = rawWords.map((item) => {
     if (!isRecord(item) || typeof item.Word !== 'string' || !item.Word) throw new Error('Invalid Azure word');
-    const wordAssessment = item.PronunciationAssessment === undefined ? {} : item.PronunciationAssessment;
-    if (!isRecord(wordAssessment)) throw new Error('Invalid Azure word assessment');
+    const wordAssessment = item;
     const accuracyScore = optionalScore(wordAssessment.AccuracyScore, 'word accuracy score');
     const parsedErrorType = errorType(wordAssessment.ErrorType);
     const phonemes = parsePhonemes(item.Phonemes);

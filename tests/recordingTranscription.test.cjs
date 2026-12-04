@@ -4,6 +4,10 @@ const fs=require('node:fs');
 const ts=require('typescript');
 const source=ts.transpileModule(fs.readFileSync('src/lessons/spanish/speakingApi.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
 function load(fetch){const m={exports:{}};new Function('require','module','exports','fetch',source)(id=>id==='./speakingUpload'?{recordingBlob:async()=>new Blob(['wav'])}:require(id),m,m.exports,fetch);return m.exports.speakingApi;}
+test('shared adapter presents a no-assessment outcome as operational failure, not a score', async () => {
+ const api=load(async()=>Response.json({error:{code:'no-assessment'}},{status:422}));
+ await assert.rejects(api.assess({audio:{uri:'cached.wav'},referenceText:'hola',locale:'es-MX'}),/Try recording again; this is not a pronunciation result/);
+});
 test('shared adapter shows local structural diagnostic only in development', async () => {
  const saved=process.env.NODE_ENV;
  try {

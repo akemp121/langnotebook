@@ -58,7 +58,8 @@ export type AzureErrorType = 'None' | 'Omission' | 'Insertion' | 'Mispronunciati
 export type HundredMarkScore = number;
 
 export type AzurePhonemeAssessment = {
-  readonly phoneme: string;
+  /** Some locales (including Spanish) provide scores without phoneme names. */
+  readonly phoneme?: string;
   readonly accuracyScore?: HundredMarkScore;
   readonly errorType?: AzureErrorType;
 };
@@ -95,7 +96,8 @@ export type SpeechPracticeErrorCode =
   | 'network-failed'
   | 'provider-failed'
   | 'timeout'
-  | 'invalid-response';
+  | 'invalid-response'
+  | 'no-assessment';
 
 /** Safe operational failure; provider payloads/credentials are never client data. */
 export type SpeechPracticeError = {

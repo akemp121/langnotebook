@@ -1,5 +1,6 @@
 import {
   apiError,
+  AzureNoAssessmentError,
   configuredAzureLocales,
   encodeBase64Utf8,
   parseAzureAssessment,
@@ -82,6 +83,9 @@ export async function POST(request: Request): Promise<Response> {
     const result = parseAzureAssessment(payload, locale, referenceText);
     return Response.json(result);
   } catch (error) {
+    if (error instanceof AzureNoAssessmentError) {
+      return apiError(422, 'no-assessment', 'Azure could not produce an assessment. Try recording again; this is not a pronunciation result.', true);
+    }
     return azureInvalidResponse(upstream, payload, error);
   }
 }
