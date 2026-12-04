@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { pcmWav } from './pcmRecording';
 import type { CachedPcmWav } from './speakingPracticeContract';
 
-export function useSpeakingRecording() {
+export function useSpeakingRecording(maxSeconds = 30) {
   const state = useRef({ generation: 0, busy: false, media: undefined as MediaStream | undefined,
     recorder: undefined as MediaRecorder | undefined, chunks: [] as Blob[], uri: '',
     timer: undefined as ReturnType<typeof setTimeout> | undefined });
@@ -35,7 +35,7 @@ export function useSpeakingRecording() {
       s.recorder = recorder;
       recorder.ondataavailable = (event) => { if (generation === s.generation) s.chunks.push(event.data); };
       recorder.start();
-      s.timer = setTimeout(() => { void clear(); }, 30000);
+      s.timer = setTimeout(() => { void clear(); }, Math.min(maxSeconds, 60) * 1000);
     } catch (error) { await clear(); throw error; }
     finally { s.busy = false; }
   }
@@ -59,7 +59,7 @@ export function useSpeakingRecording() {
         const channel = decoded.getChannelData(c);
         for (let i = 0; i < channel.length; i++) samples[i * decoded.numberOfChannels + c] = channel[i];
       }
-      const bytes = pcmWav(samples, decoded.sampleRate, decoded.numberOfChannels);
+      const bytes = pcmWav(samples, decoded.sampleRate, decoded.numberOfChannels, maxSeconds);
       if (generation !== s.generation) throw new Error('cancelled');
       s.uri = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: 'audio/wav' }));
       s.recorder = undefined; s.chunks = [];

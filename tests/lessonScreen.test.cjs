@@ -46,11 +46,13 @@ test('the selection screen maps every display entry through the same linked card
     '@/styles/theme': loadTypeScript('src/styles/theme.ts', {}),
   });
   const screen = route.default();
-  const testLink = screen.props.children[1];
+  const speakingLink = screen.props.children[1];
+  assert.equal(speakingLink.props.href, './speaking-practice');
+  const testLink = screen.props.children[2];
   assert.equal(testLink.type, Link);
   assert.equal(testLink.props.href, './recording-test');
   assert.equal(testLink.props.accessibilityLabel, 'Open temporary recording test');
-  const cards = screen.props.children[2].props.children;
+  const cards = screen.props.children[3].props.children;
   assert.equal(cards.length, 3);
   assert.equal(new Set(cards.map((card) => card.type)).size, 1);
   cards.forEach((card, index) => {

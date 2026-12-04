@@ -6,7 +6,7 @@ import { pcmWav } from './pcmRecording';
 import type { CachedPcmWav } from './speakingPracticeContract';
 
 /** Capture remains inactive until start. Keep the returned URI unchanged for both calls. */
-export function useSpeakingRecording() {
+export function useSpeakingRecording(maxSeconds = 30) {
   const { stream } = useAudioStream({ sampleRate: 16000, channels: 1, encoding: 'int16' });
   const state = useRef({ generation: 0, busy: false, active: false, uri: '', timer: undefined as ReturnType<typeof setTimeout> | undefined });
   const clear = async () => {
@@ -43,7 +43,7 @@ export function useSpeakingRecording() {
       current.uri = result.uri;
       if (generation !== current.generation) { await clear(); return; }
       current.active = true;
-      current.timer = setTimeout(() => { void clear(); }, 30000);
+      current.timer = setTimeout(() => { void clear(); }, Math.min(maxSeconds, 60) * 1000);
     } catch (error) { await clear(); throw error; }
     finally { current.busy = false; }
   }
@@ -56,7 +56,7 @@ export function useSpeakingRecording() {
     try {
       const result = await stream.stopFileRecordingAsync();
       stream.stop(); current.active = false;
-      if (result.duration > 30 || result.encoding !== 'int16') throw new Error('invalid-audio');
+      if (result.duration > Math.min(maxSeconds, 60) || result.encoding !== 'int16') throw new Error('invalid-audio');
       const source = new File(result.uri);
       const bytes = new Uint8Array(await source.arrayBuffer());
       // Fail closed if the native writer did not return its documented PCM container.
@@ -73,7 +73,7 @@ export function useSpeakingRecording() {
       canonical.create();
       current.uri = canonical.uri;
       source.delete();
-      await canonical.write(pcmWav(samples, result.sampleRate, result.channels));
+      await canonical.write(pcmWav(samples, result.sampleRate, result.channels, maxSeconds));
       if (generation !== current.generation) { if (canonical.exists) canonical.delete(); throw new Error('cancelled'); }
       await setAudioModeAsync({ allowsRecording: false });
       return { uri: canonical.uri, mimeType: 'audio/wav', sampleRateHz: 16000, channels: 1, bitsPerSample: 16 };

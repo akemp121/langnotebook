@@ -1,8 +1,8 @@
 /** Canonicalize interleaved PCM once, before either upload. */
-export function pcmWav(samples: Float32Array, sampleRate: number, channels: number): Uint8Array {
+export function pcmWav(samples: Float32Array, sampleRate: number, channels: number, maxSeconds = 30): Uint8Array {
   if (!Number.isFinite(sampleRate) || sampleRate <= 0 || channels < 1 || samples.length % channels) throw new Error('invalid-audio');
   const frames = samples.length / channels;
-  if (!frames || frames / sampleRate > 30) throw new Error('invalid-audio');
+  if (!frames || frames / sampleRate > Math.min(maxSeconds, 60)) throw new Error('invalid-audio');
   const count = Math.floor(frames * 16000 / sampleRate);
   const bytes = new Uint8Array(44 + count * 2);
   const view = new DataView(bytes.buffer);

@@ -19,6 +19,8 @@ export default function LessonSelectionRoute() {
         </AppText>
       </View>
 
+      <Link href="./speaking-practice" accessibilityLabel="Open Speaking Practice"><AppText>Speaking Practice →</AppText></Link>
+
       <Link href="./recording-test" accessibilityLabel="Open temporary recording test">
         <AppText>Temporary tool: test microphone recording →</AppText>
       </Link>
