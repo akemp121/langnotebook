@@ -1,6 +1,6 @@
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { DarkButton } from '@/components/DarkButton';
@@ -12,16 +12,84 @@ export function RecordingPreview({ uri }: { uri: string }) {
   const status = useAudioPlayerStatus(player);
   const [details, setDetails] = useState('Reading WAV header…');
   const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [replayStage, setReplayStage] = useState('Not requested');
+  const request = useRef<{ timer?: ReturnType<typeof setTimeout> } | null>(null);
+
+  function finishRequest() {
+    if (request.current) clearTimeout(request.current.timer);
+    request.current = null;
+    setStarting(false);
+  }
+
+  useEffect(() => {
+    if (status.playing || status.error || status.didJustFinish) {
+      // Synchronize the pending command with the external native player's status.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      finishRequest();
+    }
+  }, [status.playing, status.error, status.didJustFinish]);
+  useEffect(() => () => {
+    if (request.current) clearTimeout(request.current.timer);
+    request.current = null;
+  }, []);
+  const [completion, setCompletion] = useState('Not observed');
+  const [previousFinish, setPreviousFinish] = useState(false);
+  const observedCompletion = status.didJustFinish && !previousFinish
+    ? `Observed at ${status.currentTime.toFixed(3)} / ${status.duration.toFixed(3)} seconds` : completion;
+  if (status.didJustFinish !== previousFinish) {
+    setPreviousFinish(status.didJustFinish);
+    if (status.didJustFinish) setCompletion(observedCompletion);
+  }
   const playerState = status.error || playbackError ? 'error'
-    : !status.isLoaded ? 'loading' : status.playing ? 'playing' : 'ready';
+    : !status.isLoaded ? 'loading' : status.playing ? 'playing' : starting ? 'starting' : 'ready';
 
   async function replay() {
+    if (request.current || status.playing || !status.isLoaded) return;
+    const attempt: { timer?: ReturnType<typeof setTimeout> } = {};
+    let stage = 'Preparing';
+    const advance = (next: string) => { stage = next; setReplayStage(next); };
+    request.current = attempt;
+    setStarting(true);
+    attempt.timer = setTimeout(() => {
+      if (request.current !== attempt) return;
+      finishRequest();
+      try {
+        player.pause();
+        setPlaybackError(`Playback did not start within 3 seconds. Last stage: ${stage}. Try again.`);
+      } catch (error) {
+        setPlaybackError(`Playback did not start; pause failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }, 3000);
     setPlaybackError(null);
+    setCompletion('Not observed');
     try {
-      await player.seekTo(0);
-      player.play();
+      if (Platform.OS === 'android') {
+        advance('Configuring Android playback mode');
+        await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true, interruptionMode: 'doNotMix' });
+        if (request.current !== attempt) return;
+      }
+      advance('Seeking to start (seek unresolved)');
+      const seek = player.seekTo(0);
+      // Observe rejection even if synchronous play() throws before we await it.
+      void seek.catch(() => {});
+      if (Platform.OS === 'web') {
+        // Preserve the browser user gesture: do not await before play().
+        advance('Play requested (seek unresolved)');
+        player.play();
+        await seek;
+        if (request.current !== attempt) return;
+      } else {
+        await seek;
+        if (request.current !== attempt) return;
+        advance('Play requested (seek resolved)');
+        player.play();
+      }
+      advance('Waiting for native playing (play returned; seek resolved)');
     } catch (error) {
-      setPlaybackError(`Replay failed: ${error instanceof Error ? error.message : String(error)}`);
+      if (request.current !== attempt) return;
+      finishRequest();
+      setPlaybackError(`Replay failed: ${error instanceof Error ? error.message : String(error)} (stage: ${stage})`);
     }
   }
 
@@ -53,9 +121,13 @@ export function RecordingPreview({ uri }: { uri: string }) {
       <AppText>{details}</AppText>
       <AppText>Temporary URI: {uri}</AppText>
       <AppText>Player state: {playerState}</AppText>
+      <AppText>Last replay stage: {replayStage}</AppText>
+      <AppText>Playback position: {status.currentTime.toFixed(3)} seconds · Player duration: {status.duration.toFixed(3)} seconds</AppText>
+      <AppText>didJustFinish: {String(status.didJustFinish)}</AppText>
+      <AppText>Completion since last replay: {observedCompletion}</AppText>
       {status.error ? <AppText>Player error: {status.error}</AppText> : null}
       {playbackError ? <AppText>{playbackError}</AppText> : null}
-      <DarkButton label="Replay recording" disabled={!status.isLoaded} onPress={replay} />
+      <DarkButton label={status.playing ? 'Playing…' : starting ? 'Starting…' : 'Replay recording'} disabled={!status.isLoaded || starting || status.playing} onPress={replay} />
       <DarkButton label="Pause playback" disabled={!status.playing} onPress={pause} />
     </View>
   );

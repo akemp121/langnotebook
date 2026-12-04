@@ -1,6 +1,7 @@
 import type { Lesson } from '@/types/curriculum';
 
 import { AudioBackedLetterSoundPractice } from './AudioBackedLetterSoundPractice';
+import { AudioBackedSpeakingPractice } from './AudioBackedSpeakingPractice';
 import { AudioBackedStressPractice } from './AudioBackedStressPractice';
 import { InitialPronunciationExamples, StressPronunciationExamples } from './PronunciationExamples';
 
@@ -10,7 +11,7 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
   listDisplay: {
     title: 'Spanish sounds and spelling',
     eyebrow: 'Spanish · Chapter 1',
-    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter/sound and word stress practice are available; speaking practice is coming later.',
+    summary: 'Learn core Spanish letter–sound patterns, clear vowels, word stress, and written accent cues. Letter/sound and word stress practice are available; speaking practice is available when speech services are configured.',
     layoutNote: 'Letters and vowels → word stress → written accents → letter/sound practice → word stress practice → speaking practice',
     estimatedLength: 'About 15 minutes',
   },
@@ -73,8 +74,7 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
         },
         // The owner-approved clips are bundled and web playback was verified.
         // Native playback verification was waived for this release; the audio
-        // readiness gate records that policy in AUDIO_PLAN.md. Stress and
-        // speaking practice remain unimplemented below.
+        // readiness gate records that policy in AUDIO_PLAN.md.
         {
           id: 'letter-sound-practice',
           kind: 'activity',
@@ -87,11 +87,8 @@ export const spanishSoundsAndSpellingLesson: Lesson = {
         },
         {
           id: 'speaking-practice-placeholder',
-          kind: 'text',
-          paragraphs: [
-            'Speaking practice — not available yet.',
-            'Practice is not available yet. Reviewed pronunciation models are needed first.',
-          ],
+          kind: 'activity',
+          children: <AudioBackedSpeakingPractice />,
         },
       ],
     },
