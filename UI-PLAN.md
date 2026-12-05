@@ -32,7 +32,7 @@
 - [x] **3.2** For sentence-ready, render the “Prompt” heading and prompt row shown in `init-practice-sentence.png`. Display the current English sentence and an edit affordance; activating it lets the user edit the sentence in place.
 - [x] **3.3** Put a refresh/random-prompt control at the right side of the sentence prompt row, as in `init-practice-sentence.png`. Wire it to `pickRandomTatoebaPrompt` in `src/speaking/tatoebaPairs.ts` and replace the displayed English prompt with the selected sentence.
 - [x] **3.4** Keep sentence text and selected target-language context in the existing `PracticeContext` passed to the reviewer. Do not render Tatoeba attribution, source links, or license text on this screen.
-- [ ] **3.5** Make the microphone action start capture from either ready state and stop capture while recording. While capture is active, show `Recording...` above the microphone control; stopping proceeds to transcription.
+- [x] **3.5** Make the microphone action start capture from either ready state and stop capture while recording. While capture is active, show `Recording...` above the microphone control; stopping proceeds to transcription.
 - [ ] **3.6** Show start/stop/capture errors in that same status location above the microphone control. Keep controls disabled or relabeled during pending work to prevent duplicate submissions.
 - [ ] **3.7** Make `New Session` invoke the existing reset flow, clear the attempt, transcript, result, and follow-up exchange/composer state, and return to ready-to-record while retaining language, mode, and prompt.
 

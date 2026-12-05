@@ -122,6 +122,44 @@ test('freestyle ready shows only the speaking prompt and one enabled microphone 
   h.unmount();
 });
 
+for (const mode of ['Freestyle', 'Sentence']) {
+  test(`${mode} microphone starts capture, shows recording status above stop, and stops into transcription`, async () => {
+    const calls = [];
+    let finishStart; let finishStop; let finishTranscription;
+    const audio = { uri: 'shared-recording.wav' };
+    const h = mount({
+      transcribe: value => { calls.push('transcribe'); assert.equal(value, audio); return new Promise(resolve => { finishTranscription = resolve; }); },
+      assess: async () => { throw Error('assessment requires transcript confirmation'); },
+    }, {
+      start: () => { calls.push('start'); return new Promise(resolve => { finishStart = resolve; }); },
+      stop: () => { calls.push('stop'); return new Promise(resolve => { finishStop = resolve; }); },
+    });
+    if (mode === 'Sentence') { await h.press('Sentence'); await h.press('Use a random Tatoeba sentence'); }
+    const start = h.press('Start recording'); h.render();
+    assert.deepEqual(calls, ['start']);
+    assert.doesNotMatch(h.text(), /Recording\.\.\./);
+    finishStart(); await start;
+    const nodes = h.nodes();
+    const status = nodes.find(node => node.type === 'Text' && node.props.children === 'Recording...');
+    const stop = nodes.find(node => node.props?.title === 'Stop and transcribe');
+    assert.ok(status); assert.ok(stop);
+    assert.equal(status.props.accessibilityLiveRegion, 'polite');
+    assert.ok(nodes.indexOf(status) < nodes.indexOf(stop));
+    assert.ok(!nodes.some(node => node.props?.title === 'Start recording'));
+    assert.doesNotMatch(h.text(), /Start speaking…|Your recording|provider charges/);
+    const stopping = h.press('Stop and transcribe'); h.render();
+    assert.deepEqual(calls, ['start', 'stop']);
+    assert.doesNotMatch(h.text(), /Recording\.\.\./);
+    assert.ok(!h.nodes().some(node => node.props?.title === 'Stop and transcribe'));
+    finishStop(audio); await Promise.resolve(); h.render();
+    assert.deepEqual(calls, ['start', 'stop', 'transcribe']);
+    finishTranscription({ text: 'My recorded words' }); await stopping;
+    assert.equal(h.inputValue('Confirmed transcript'), 'My recorded words');
+    assert.deepEqual(calls, ['start', 'stop', 'transcribe']);
+    h.unmount();
+  });
+}
+
 function assertNoAttribution(h) {
   assert.ok(!h.nodes().some(node => node.type === 'Link' || node.props?.href || node.props?.accessibilityRole === 'link'));
   assert.doesNotMatch(h.text(), /Tatoeba|CC BY|licensed under|creativecommons|https?:\/\//i);

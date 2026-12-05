@@ -136,14 +136,10 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       onRefresh={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); setEditingPrompt(false); }}
       onChange={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} />}
     <PracticePanel>
-    <PracticeStatus>{phase === 'recording' ? 'Recording. Stop before 60 seconds.' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : view === 'transcript-review' ? 'Transcription ready for review.' : showingResults ? 'Feedback ready.' : ''}</PracticeStatus>
-    {view === 'ready/freestyle' && <View style={styles.readyPanel}>
-      <Text style={styles.readyPrompt} accessibilityRole="header">Start speaking…</Text>
-      <PracticeMicrophone recording={false} disabled={false} onPress={start} />
-    </View>}
-    {(view === 'ready/sentence' || view === 'recording' || view === 'pending') && <View><Text style={styles.sectionTitle} accessibilityRole="header">Your recording</Text><Text style={styles.note}>Record up to 60 seconds; stop before the limit. Audio is uploaded for transcription when you stop. Assessment and GPT review may incur provider charges. Nothing is saved to history.</Text>
-    <Text style={styles.note}>Start requests microphone permission; already-granted access may not prompt again. If denied, enable microphone access in browser or app settings. Web requires HTTPS or localhost.</Text>
-    {(ready || view === 'recording') && <PracticeMicrophone recording={view === 'recording'} disabled={ready && translation && !english.trim()} onPress={view === 'recording' ? stop : start} />}
+    <PracticeStatus>{phase === 'recording' ? 'Recording...' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : view === 'transcript-review' ? 'Transcription ready for review.' : showingResults ? 'Feedback ready.' : ''}</PracticeStatus>
+    {(ready || view === 'recording') && <View style={styles.readyPanel}>
+      {ready && <Text style={styles.readyPrompt} accessibilityRole="header">Start speaking…</Text>}
+      <PracticeMicrophone recording={view === 'recording'} disabled={ready && translation && !english.trim()} onPress={view === 'recording' ? stop : start} />
     </View>}
     {!!error && <PracticeStatus error>{error}</PracticeStatus>}
     {view === 'transcript-review' && <View><Text style={styles.sectionTitle} accessibilityRole="header">Review your words</Text><Text>Confirm or correct the transcript for Azure. Edits do not change what was recorded.</Text><TextInput accessibilityLabel="Confirmed transcript" value={reference} onChangeText={setReference} multiline maxLength={1000} style={styles.input} /><Button title="Check pronunciation and wording" disabled={!reference.trim() || phase === 'processing'} onPress={confirm} /></View>}
