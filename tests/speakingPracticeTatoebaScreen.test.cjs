@@ -56,6 +56,7 @@ function mount(adapters) {
     'react/jsx-runtime': jsxRuntime,
     'expo-router': { Link: 'Link' },
     'react-native': { Button: 'Button', Text: 'Text', TextInput: 'Input', View: 'View' },
+    '../speaking/PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', practiceStyles: {} },
     '../components/ScreenShell': { ScreenShell: 'ScreenShell' },
     '../lessons/spanish/useSpeakingRecording': { useSpeakingRecording: () => capture },
     '../lessons/spanish/speakingApi': { createSpeakingApi: () => ({ transcribe: async () => ({ text: '' }), assess: async () => ({}) }) },
