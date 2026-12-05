@@ -122,7 +122,12 @@ test('freestyle ready shows only the speaking prompt and one enabled microphone 
   h.unmount();
 });
 
-test('random Tatoeba prompt shows English and attribution only; reviewer gets pair and target appears only when approved', async () => {
+function assertNoAttribution(h) {
+  assert.ok(!h.nodes().some(node => node.type === 'Link' || node.props?.href || node.props?.accessibilityRole === 'link'));
+  assert.doesNotMatch(h.text(), /Tatoeba|CC BY|licensed under|creativecommons|https?:\/\//i);
+}
+
+test('random prompt hides attribution while reviewer retains the pair and approved canonical example', async () => {
   let reviewed;
   const adapters = {
     transcribe: async () => ({ text: 'Hola.' }),
@@ -150,18 +155,28 @@ test('random Tatoeba prompt shows English and attribution only; reviewer gets pa
   await h.press('Done editing');
   assert.equal(h.inputValue('English sentence to translate'), undefined);
   assert.doesNotMatch(h.text(), /Hola\./);
-  const sourceLink = h.nodes().find(node => node.type === 'Link');
-  assert.equal(sourceLink.props.href, 'https://tatoeba.org/en/sentences/show/373330');
-  assert.ok(h.nodes().some(node => node.type === 'Link' && node.props.href === 'https://creativecommons.org/licenses/by/2.0/fr/'));
+  assertNoAttribution(h);
 
   await h.press('Start recording');
+  assertNoAttribution(h);
   await h.press('Stop and transcribe');
+  assertNoAttribution(h);
   await h.press('Check pronunciation and wording');
+  assert.equal(reviewed.context.targetLanguage, 'Spanish');
   assert.equal(reviewed.context.translation.english, 'Hello!');
   assert.equal(reviewed.context.translation.pair.target, 'Hola.');
-  assert.equal(reviewed.context.translation.pair.sourceUrl, sourceLink.props.href);
+  const prompt = pairs.getTatoebaPrompts('Spanish')[0];
+  assert.deepEqual(reviewed.context.translation.pair, {
+    target: prompt.target, sourceUrl: prompt.sourceUrl, targetUrl: prompt.targetUrl, attribution: prompt.attribution,
+  });
   assert.match(h.text(), /Example:\s+Hola\./);
-  assert.ok(h.nodes().some(node => node.type === 'Link' && node.props.href === 'https://tatoeba.org/en/sentences/show/431975'));
+  assertNoAttribution(h);
+  const followup = h.nodes().find(node => node.type === 'FollowupPanel');
+  assert.deepEqual(followup.props.attempt.context, reviewed.context);
+  followup.props.onRetry(reviewed.context);
+  await Promise.resolve(); h.render();
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prompt.english));
+  assertNoAttribution(h);
   h.unmount();
 });
 
@@ -208,7 +223,7 @@ test('editing a random prompt removes its Tatoeba reference before review', asyn
   await h.input('English sentence to translate', 'A different prompt.');
   await h.press('Done editing');
   assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'A different prompt.'));
-  assert.doesNotMatch(h.text(), /Tatoeba sentence #/);
+  assertNoAttribution(h);
   await h.press('Start recording'); await h.press('Stop and transcribe'); await h.press('Check pronunciation and wording');
   assert.equal(reviewed.context.translation.english, 'A different prompt.');
   assert.equal(reviewed.context.translation.pair, undefined);
