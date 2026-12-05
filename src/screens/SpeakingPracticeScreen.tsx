@@ -31,6 +31,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   const [, render] = useReducer(n => n + 1, 0);
   const capture = useSpeakingRecording(60);
   const generation = useRef(0);
+  const pendingWork = useRef(false);
   const session = useMemo(() => {
     const api = createSpeakingApi(language === 'Spanish' ? 'es' : 'it');
     return new CombinedFeedbackSession(adapters ?? {
@@ -57,6 +58,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   // Also runs on unmount (including navigation that bypasses our back control).
   const invalidateAttempt = useCallback(() => {
     generation.current++;
+    pendingWork.current = false;
     session.reset();
   }, [session]);
   useEffect(() => invalidateAttempt, [invalidateAttempt]);
@@ -76,14 +78,19 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     if (id === generation.current) setPhase('ready');
   }
   async function start() {
+    if (pendingWork.current || phase !== 'ready' || (translation && !english.trim())) return;
+    pendingWork.current = true;
     setEditingPrompt(false);
     const id = ++generation.current;
     setPhase('starting'); setError(''); session.reset(); setReviewInput(undefined); render();
     try { await capture.start(); if (id === generation.current) setPhase('recording'); }
     catch { if (id === generation.current) { setPhase('ready'); setError('Microphone capture failed. Check microphone permission in browser or app settings and retry.'); } }
+    finally { if (id === generation.current) pendingWork.current = false; }
   }
   async function stop() {
-    const id = generation.current; setPhase('processing');
+    if (pendingWork.current || phase !== 'recording') return;
+    pendingWork.current = true;
+    const id = generation.current; setPhase('processing'); setError('');
     try {
       const audio = await capture.stop(); if (id !== generation.current) return;
       const pending = session.start(audio, practiceContext()); render(); await pending;
@@ -91,21 +98,28 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       if (session.state.stage === 'confirmation') { setReference(session.state.transcription); setOriginalTranscript(session.state.transcription); }
       setPhase('captured'); render();
     } catch { if (id === generation.current) { setPhase('ready'); setError('Capture failed or reached the 60-second limit. Record again and stop before the limit.'); } }
+    finally { if (id === generation.current) pendingWork.current = false; }
   }
   async function confirm() {
+    if (pendingWork.current || !reference.trim()) return;
+    pendingWork.current = true;
     const id = generation.current;
     const transcription = originalTranscript;
     setPhase('processing');
     const pending = session.confirm(reference); render(); await pending;
     if (id !== generation.current) return;
     if (session.state.stage === 'complete') setReviewInput({ nativeLanguage: 'English', context: practiceContext(), transcription, confirmedReference: reference.trim(), azure: session.state.feedback.assessment });
+    pendingWork.current = false;
     setPhase('captured'); render();
   }
   async function retryTranscription() {
+    if (pendingWork.current) return;
+    pendingWork.current = true;
     const id = generation.current; setPhase('processing');
     const pending = session.retryTranscription(); render(); await pending;
     if (id !== generation.current) return;
     if (session.state.stage === 'confirmation') { setReference(session.state.transcription); setOriginalTranscript(session.state.transcription); }
+    pendingWork.current = false;
     setPhase('captured'); render();
   }
   const beforeBack = useCallback(async () => {
@@ -136,16 +150,15 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       onRefresh={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); setEditingPrompt(false); }}
       onChange={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} />}
     <PracticePanel>
-    <PracticeStatus>{phase === 'recording' ? 'Recording...' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : view === 'transcript-review' ? 'Transcription ready for review.' : showingResults ? 'Feedback ready.' : ''}</PracticeStatus>
+    <PracticeStatus error={!!error}>{error || (phase === 'recording' ? 'Recording...' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : view === 'transcript-review' ? 'Transcription ready for review.' : showingResults ? 'Feedback ready.' : '')}</PracticeStatus>
     {(ready || view === 'recording') && <View style={styles.readyPanel}>
       {ready && <Text style={styles.readyPrompt} accessibilityRole="header">Start speaking…</Text>}
       <PracticeMicrophone recording={view === 'recording'} disabled={ready && translation && !english.trim()} onPress={view === 'recording' ? stop : start} />
     </View>}
-    {!!error && <PracticeStatus error>{error}</PracticeStatus>}
     {view === 'transcript-review' && <View><Text style={styles.sectionTitle} accessibilityRole="header">Review your words</Text><Text>Confirm or correct the transcript for Azure. Edits do not change what was recorded.</Text><TextInput accessibilityLabel="Confirmed transcript" value={reference} onChangeText={setReference} multiline maxLength={1000} style={styles.input} /><Button title="Check pronunciation and wording" disabled={!reference.trim() || phase === 'processing'} onPress={confirm} /></View>}
     {state.stage === 'failed' && <PracticeStatus error>{state.message}</PracticeStatus>}
     {showingResults && state.stage === 'complete' && <View><Text style={styles.sectionTitle} accessibilityRole="header">Your feedback</Text><Text style={styles.note}>Azure estimates depend on locale ({state.feedback.assessment.locale}) and confirmed reference. They are fallible, not measures of accent legitimacy or overall proficiency. Tap, hover or focus a word for its estimate.</Text><View style={styles.words}>{state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}</View><View style={styles.inset}><Text>{state.feedback.prose}</Text></View>{state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text></View>}{reviewInput && <FollowupPanel onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => { void reset(context); }} />}</View>}
-    {state.stage === 'failed' && state.failedStage === 'transcription' && <Button title="Retry transcription" onPress={retryTranscription} />}
+    {state.stage === 'failed' && state.failedStage === 'transcription' && <Button title="Retry transcription" disabled={phase === 'processing'} onPress={retryTranscription} />}
     </PracticePanel>
   </View></ScreenShell>;
 }

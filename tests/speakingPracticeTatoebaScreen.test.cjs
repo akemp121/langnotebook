@@ -135,7 +135,10 @@ for (const mode of ['Freestyle', 'Sentence']) {
       stop: () => { calls.push('stop'); return new Promise(resolve => { finishStop = resolve; }); },
     });
     if (mode === 'Sentence') { await h.press('Sentence'); await h.press('Use a random Tatoeba sentence'); }
-    const start = h.press('Start recording'); h.render();
+    const startButton = h.nodes().find(node => node.props?.title === 'Start recording');
+    const start = h.press('Start recording');
+    await startButton.props.onPress(); // A second tap before the next paint must be ignored.
+    h.render();
     assert.deepEqual(calls, ['start']);
     assert.doesNotMatch(h.text(), /Recording\.\.\./);
     finishStart(); await start;
@@ -147,7 +150,9 @@ for (const mode of ['Freestyle', 'Sentence']) {
     assert.ok(nodes.indexOf(status) < nodes.indexOf(stop));
     assert.ok(!nodes.some(node => node.props?.title === 'Start recording'));
     assert.doesNotMatch(h.text(), /Start speaking…|Your recording|provider charges/);
-    const stopping = h.press('Stop and transcribe'); h.render();
+    const stopping = h.press('Stop and transcribe');
+    await stop.props.onPress();
+    h.render();
     assert.deepEqual(calls, ['start', 'stop']);
     assert.doesNotMatch(h.text(), /Recording\.\.\./);
     assert.ok(!h.nodes().some(node => node.props?.title === 'Stop and transcribe'));
@@ -159,6 +164,48 @@ for (const mode of ['Freestyle', 'Sentence']) {
     h.unmount();
   });
 }
+
+for (const failedStage of ['start', 'stop']) {
+  test(`${failedStage} capture errors occupy the status above the microphone and clear on retry`, async () => {
+    let failing = true;
+    const h = mount({}, {
+      start: async () => { if (failing && failedStage === 'start') throw Error('private failure'); },
+      stop: async () => { if (failing) throw Error('private failure'); },
+    });
+    await h.press('Start recording');
+    if (failedStage === 'stop') await h.press('Stop and transcribe');
+    const nodes = h.nodes();
+    const alerts = nodes.filter(node => node.props?.accessibilityRole === 'alert');
+    assert.equal(alerts.length, 1);
+    assert.equal(alerts[0].props.accessibilityLiveRegion, 'assertive');
+    const mic = nodes.find(node => node.props?.title === 'Start recording');
+    assert.ok(mic); assert.ok(nodes.indexOf(alerts[0]) < nodes.indexOf(mic));
+    assert.doesNotMatch(h.text(), /private failure/);
+    failing = false;
+    await h.press('Start recording');
+    assert.ok(!h.nodes().some(node => node.props?.accessibilityRole === 'alert'));
+    assert.match(h.text(), /Recording\.\.\./);
+    h.unmount();
+  });
+}
+
+test('rapid feedback confirmation submits assessment and review only once', async () => {
+  let assessments = 0; let reviews = 0; let resolveAssessment;
+  const h = mount({
+    transcribe: async () => ({ text: 'hola' }),
+    assess: () => { assessments++; return new Promise(resolve => { resolveAssessment = resolve; }); },
+    review: async () => { reviews++; return { prose: 'Good job!', misunderstanding: false }; },
+  });
+  await h.press('Start recording'); await h.press('Stop and transcribe');
+  const button = h.nodes().find(node => node.props?.title === 'Check pronunciation and wording');
+  const pending = button.props.onPress();
+  await button.props.onPress(); h.render();
+  assert.equal(assessments, 1);
+  assert.ok(!h.nodes().some(node => node.props?.title === 'Check pronunciation and wording' && !node.props.disabled));
+  resolveAssessment({ words: [], locale: 'es-MX' }); await pending; h.render();
+  assert.equal(assessments, 1); assert.equal(reviews, 1);
+  h.unmount();
+});
 
 function assertNoAttribution(h) {
   assert.ok(!h.nodes().some(node => node.type === 'Link' || node.props?.href || node.props?.accessibilityRole === 'link'));
