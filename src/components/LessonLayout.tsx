@@ -1,8 +1,9 @@
 import { Fragment } from 'react';
 import type { PressableProps } from 'react-native';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useResponsiveWidth } from '@/hooks/useResponsiveWidth';
 import { palette, radii, spacing } from '@/styles/theme';
 import type { Lesson, LessonBlock } from '@/types/curriculum';
 
@@ -23,7 +24,7 @@ export function LessonLayout({
   introduction,
 }: LessonLayoutProps) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const width = useResponsiveWidth();
   const isCompact = width < 380;
   const horizontalPadding = isCompact ? spacing.md : width >= 768 ? spacing.xxl : spacing.lg;
 

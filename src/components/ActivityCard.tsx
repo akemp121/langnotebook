@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { useResponsiveWidth } from '@/hooks/useResponsiveWidth';
 import { palette, radii, spacing } from '@/styles/theme';
 
 import { AppText } from './AppText';
@@ -14,7 +15,7 @@ type ActivityCardProps = {
 };
 
 export function ActivityCard({ children, title, eyebrow, style }: ActivityCardProps) {
-  const { width } = useWindowDimensions();
+  const width = useResponsiveWidth();
   const isCompact = width < 380;
 
   return (

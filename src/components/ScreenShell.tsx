@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useResponsiveWidth } from '@/hooks/useResponsiveWidth';
 import { palette, spacing } from '@/styles/theme';
 
 type ScreenShellProps = {
@@ -9,7 +10,7 @@ type ScreenShellProps = {
 };
 
 export function ScreenShell({ children }: ScreenShellProps) {
-  const { width } = useWindowDimensions();
+  const width = useResponsiveWidth();
   const horizontalPadding = width < 380 ? spacing.md : width >= 768 ? spacing.xl : spacing.lg;
   const verticalPadding = width < 380 ? spacing.lg : spacing.xl;
 

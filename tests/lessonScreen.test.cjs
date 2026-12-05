@@ -43,6 +43,7 @@ test('the selection screen maps every display entry through the same linked card
     '@/components/AppText': { AppText },
     '@/components/ScreenShell': { ScreenShell },
     '@/data/lessonPreviews': { lessonPreviews: entries },
+    '@/hooks/useResponsiveWidth': { useResponsiveWidth: () => 375 },
     '@/styles/theme': loadTypeScript('src/styles/theme.ts', {}),
   });
   const screen = route.default();

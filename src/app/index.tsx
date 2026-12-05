@@ -1,7 +1,8 @@
 import { Link } from 'expo-router';
 import { forwardRef, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
+import { useResponsiveWidth } from '@/hooks/useResponsiveWidth';
 import { AppText } from '@/components/AppText';
 import { ScreenShell } from '@/components/ScreenShell';
 import { lessonPreviews, type LessonPreview } from '@/data/lessonPreviews';
@@ -58,7 +59,7 @@ const PreviewCardPressable = forwardRef<ComponentRef<typeof Pressable>, Pressabl
 });
 
 function LessonPreviewCard({ preview }: LessonPreviewCardProps) {
-  const { width } = useWindowDimensions();
+  const width = useResponsiveWidth();
   const isCompact = width < 380;
 
   return (

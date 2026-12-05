@@ -35,6 +35,7 @@ function layoutHarness(width) {
       useWindowDimensions: () => ({ width }),
     },
     './AppText': { AppText: 'Text' },
+    '@/hooks/useResponsiveWidth': { useResponsiveWidth: () => width },
     '@/styles/theme': theme,
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24, bottom: 16 }) },
   };
