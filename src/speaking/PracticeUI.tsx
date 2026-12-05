@@ -21,7 +21,7 @@ export function PracticeStatus({ children, error = false, style }: { children: s
     if (Platform.OS === 'ios' && children) AccessibilityInfo.announceForAccessibility(children);
   }, [children]);
   return <PracticeText accessibilityRole={error ? 'alert' : 'text'} accessibilityLiveRegion={error ? 'assertive' : 'polite'}
-    style={[error ? practiceStyles.error : practiceStyles.status, style]}>{children}</PracticeText>;
+    style={[error ? practiceStyles.error : practiceStyles.status, style, !children && practiceStyles.emptyStatus]}>{children}</PracticeText>;
 }
 
 export function PracticeButton({ title, variant = 'primary', accessibilityLabel, disabled, ...props }: Pick<ButtonProps, 'title' | 'onPress' | 'disabled' | 'accessibilityLabel'> & Pick<PressableProps, 'accessibilityState' | 'accessibilityHint'> & { variant?: 'primary' | 'secondary' | 'back' }) {
@@ -125,6 +125,9 @@ export const practiceStyles = StyleSheet.create({
   backButton: { alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 22, paddingHorizontal: 0, paddingVertical: 0, marginBottom: spacing.sm },
   backLabel: { fontSize: 30, lineHeight: 36 },
   note: { fontFamily: fonts.body, color: palette.mutedText, fontSize: 14, lineHeight: 22 },
+  readyPanel: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+  readyPrompt: { fontFamily: fonts.heading, color: '#0a0a0a', fontSize: 18, lineHeight: 28, textAlign: 'center' },
+  emptyStatus: { position: 'absolute', width: 0, height: 0, paddingVertical: 0, overflow: 'hidden' },
   status: { color: palette.mutedText, textAlign: 'center', paddingVertical: spacing.sm },
   error: { borderLeftWidth: 3, borderLeftColor: palette.text, backgroundColor: palette.card, padding: spacing.md, borderRadius: radii.sm },
   words: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.xs },

@@ -58,6 +58,20 @@ test('status changes use live regions on web/Android and explicit announcements 
   platform = 'web';
 });
 
+test('ready prompt and microphone are centered without a fixed panel height or empty status spacing', () => {
+  assert.equal(styles.readyPanel.alignItems, 'center');
+  assert.equal(styles.readyPanel.gap, 16);
+  assert.equal(styles.readyPanel.height, undefined);
+  assert.equal(styles.readyPrompt.fontFamily, 'Michroma-Regular');
+  assert.equal(styles.readyPrompt.textAlign, 'center');
+  assert.equal(styles.microphone.alignSelf, 'center');
+  const empty = PracticeStatus({ children: '' });
+  const emptyStyle = flatten(empty.props.style);
+  assert.equal(emptyStyle.position, 'absolute');
+  assert.equal(emptyStyle.height, 0);
+  assert.equal(emptyStyle.paddingVertical, 0);
+});
+
 test('practice visual system uses a white narrow column, geometric headings and borderless gray panel', () => {
   assert.equal(styles.content.backgroundColor, '#fff');
   assert.equal(styles.content.maxWidth, 640);

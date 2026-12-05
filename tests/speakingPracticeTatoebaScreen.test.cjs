@@ -100,6 +100,28 @@ function mount(adapters, captureOverrides = {}) {
   return h.render();
 }
 
+test('freestyle ready shows only the speaking prompt and one enabled microphone action', async () => {
+  let starts = 0;
+  const h = mount({ transcribe() { throw Error('must not transcribe before stopping'); } }, {
+    start: async () => { starts++; },
+  });
+  assert.match(h.text(), /Start speaking…/);
+  assert.doesNotMatch(h.text(), /Your recording|Record up to|provider charges|microphone permission|Web requires/);
+  const nodes = h.nodes();
+  const prompt = nodes.find(node => node.type === 'Text' && node.props.children === 'Start speaking…');
+  assert.equal(prompt.props.accessibilityRole, 'header');
+  const microphones = nodes.filter(node => node.props?.accessibilityLabel === 'Start recording');
+  assert.equal(microphones.length, 1);
+  assert.equal(microphones[0].props.accessibilityRole, 'button');
+  assert.equal(microphones[0].props.disabled, false);
+  assert.ok(nodes.indexOf(prompt) < nodes.indexOf(microphones[0]));
+  await h.press('Start recording');
+  assert.equal(starts, 1);
+  assert.doesNotMatch(h.text(), /Start speaking…/);
+  assert.ok(h.nodes().some(node => node.props?.title === 'Stop and transcribe'));
+  h.unmount();
+});
+
 test('random Tatoeba prompt shows English and attribution only; reviewer gets pair and target appears only when approved', async () => {
   let reviewed;
   const adapters = {
