@@ -136,6 +136,51 @@ test('editing a random prompt removes its Tatoeba reference before review', asyn
   h.unmount();
 });
 
+test('screen reuses the audio pipeline and hands unchanged review context and prose to follow-up', async () => {
+  const calls = [];
+  const audio = { uri: 'original.wav', mimeType: 'audio/wav', sampleRateHz: 16000, channels: 1, bitsPerSample: 16 };
+  const assessment = { provider: 'azure-speech', locale: 'es-MX', referenceText: 'Hola corregido', scores: {}, words: [] };
+  const prose = 'Keep this feedback exactly.\nA second paragraph with punctuation!';
+  let reviewerInput;
+  const h = mount({
+    transcribe: async value => { calls.push('transcribe'); assert.equal(value, audio); return { text: 'Hola original' }; },
+    assess: async (value, reference) => {
+      calls.push('assess'); assert.equal(value, audio); assert.equal(reference, 'Hola corregido'); return assessment;
+    },
+    review: async input => { calls.push('review'); reviewerInput = input; return { prose, misunderstanding: false }; },
+  }, { stop: async () => audio });
+  await h.press('Sentence');
+  await h.press('Use a random Tatoeba sentence');
+  await h.press('Start recording');
+  assert.deepEqual(calls, []);
+  await h.press('Stop and transcribe');
+  assert.deepEqual(calls, ['transcribe']);
+  await h.input('Confirmed transcript', '  Hola corregido  ');
+  await h.press('Check pronunciation and wording');
+  assert.deepEqual(calls, ['transcribe', 'assess', 'review']);
+  const prompt = pairs.getTatoebaPrompts('Spanish')[0];
+  assert.deepEqual(reviewerInput, {
+    nativeLanguage: 'English',
+    context: { targetLanguage: 'Spanish', translation: { english: prompt.english, pair: {
+      target: prompt.target, sourceUrl: prompt.sourceUrl, targetUrl: prompt.targetUrl, attribution: prompt.attribution,
+    } } },
+    transcription: 'Hola original', confirmedReference: 'Hola corregido', azure: assessment,
+  });
+  assert.equal(JSON.stringify(reviewerInput).includes(audio.uri), false);
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prose));
+  assert.doesNotMatch(h.text(), /Example:/);
+  const followup = h.nodes().find(node => node.type === 'FollowupPanel');
+  assert.deepEqual(followup.props.attempt, reviewerInput);
+  assert.equal(followup.props.summary, prose);
+  followup.props.onRetry(reviewerInput.context);
+  // Retry uses the same reset flow and retains the original setup.
+  await Promise.resolve(); h.render();
+  assert.equal(h.inputValue('English sentence to translate'), prompt.english);
+  assert.ok(h.nodes().some(node => node.props?.title === 'Start recording'));
+  assert.deepEqual(calls, ['transcribe', 'assess', 'review']);
+  h.unmount();
+});
+
 for (const pendingStage of ['start', 'stop', 'transcription', 'assessment', 'review']) {
   test(`back invalidates pending ${pendingStage} before capture cleanup finishes`, async () => {
     let resolveWork; let resolveCleanup;
