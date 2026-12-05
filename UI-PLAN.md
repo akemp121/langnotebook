@@ -29,7 +29,7 @@
 ### 3. Implement ready, prompt-editing, and recording states
 
 - [x] **3.1** For freestyle-ready, render the “Start speaking…” prompt and prominent circular microphone action shown in `init-practice.png`.
-- [ ] **3.2** For sentence-ready, render the “Prompt” heading and prompt row shown in `init-practice-sentence.png`. Display the current English sentence and an edit affordance; activating it lets the user edit the sentence in place.
+- [x] **3.2** For sentence-ready, render the “Prompt” heading and prompt row shown in `init-practice-sentence.png`. Display the current English sentence and an edit affordance; activating it lets the user edit the sentence in place.
 - [ ] **3.3** Put a refresh/random-prompt control at the right side of the sentence prompt row, as in `init-practice-sentence.png`. Wire it to `pickRandomTatoebaPrompt` in `src/speaking/tatoebaPairs.ts` and replace the displayed English prompt with the selected sentence.
 - [ ] **3.4** Keep sentence text and selected target-language context in the existing `PracticeContext` passed to the reviewer. Do not render Tatoeba attribution, source links, or license text on this screen.
 - [ ] **3.5** Make the microphone action start capture from either ready state and stop capture while recording. While capture is active, show `Recording...` above the microphone control; stopping proceeds to transcription.

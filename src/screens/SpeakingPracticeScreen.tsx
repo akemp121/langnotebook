@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, type Href } from 'expo-router';
 import { TextInput, View } from 'react-native';
-import { PracticeStatus, PracticeHeader, PracticeLanguageSelector, PracticeModeSelector, PracticeNewSessionButton, PracticePanel, PracticeMicrophone, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from '../speaking/PracticeUI';
+import { PracticeSentencePrompt, PracticeStatus, PracticeHeader, PracticeLanguageSelector, PracticeModeSelector, PracticeNewSessionButton, PracticePanel, PracticeMicrophone, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from '../speaking/PracticeUI';
 import { useLessonBackNavigation } from '../hooks/useLessonBackNavigation';
 import { ScreenShell } from '../components/ScreenShell';
 import { useSpeakingRecording } from '../lessons/spanish/useSpeakingRecording';
@@ -21,6 +21,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   const [dropdown, setDropdown] = useState(false);
   const [translation, setTranslation] = useState(false);
   const [english, setEnglish] = useState('');
+  const [editingPrompt, setEditingPrompt] = useState(false);
   const [tatoebaPrompt, setTatoebaPrompt] = useState<TatoebaPrompt>();
   const [phase, setPhase] = useState<CapturePhase>('ready');
   const [resultsView, setResultsView] = useState<ResultsView>('results');
@@ -61,6 +62,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   }, [session]);
   useEffect(() => invalidateAttempt, [invalidateAttempt]);
   async function reset(context?: PracticeContext) {
+    setEditingPrompt(false);
     setResultsView('results');
     invalidateAttempt(); setReference(''); setOriginalTranscript(''); setReviewInput(undefined); setError(''); setPhase('resetting'); render();
     if (context) {
@@ -75,6 +77,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     if (id === generation.current) setPhase('ready');
   }
   async function start() {
+    setEditingPrompt(false);
     const id = ++generation.current;
     setPhase('starting'); setError(''); session.reset(); setReviewInput(undefined); render();
     try { await capture.start(); if (id === generation.current) setPhase('recording'); }
@@ -126,12 +129,15 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     <PracticeHeader onBack={backToLessons}>
       <PracticeLanguageSelector language={language} expanded={dropdown} disabled={!ready} onToggle={() => setDropdown(v => !v)}
         onSelect={value => { setLanguage(value); setTatoebaPrompt(undefined); setDropdown(false); }} />
-      <PracticeModeSelector sentence={translation} disabled={!ready} onChange={setTranslation} />
+      <PracticeModeSelector sentence={translation} disabled={!ready} onChange={value => { setEditingPrompt(false); setTranslation(value); }} />
       <PracticeNewSessionButton disabled={phase === 'resetting' || phase === 'leaving'} onPress={() => { setDropdown(false); void reset(); }} />
     </PracticeHeader>
+    {view === 'ready/sentence' && <PracticeSentencePrompt value={english} editing={editingPrompt}
+      onEdit={() => setEditingPrompt(true)} onDone={() => setEditingPrompt(false)}
+      onChange={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} />}
     <PracticePanel>
     <PracticeStatus>{phase === 'recording' ? 'Recording. Stop before 60 seconds.' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : view === 'transcript-review' ? 'Transcription ready for review.' : showingResults ? 'Feedback ready.' : ''}</PracticeStatus>
-    {translation && ready && <><Text>Translate this English sentence into {language}.</Text><TextInput accessibilityLabel="English sentence to translate" value={english} onChangeText={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} editable={ready} maxLength={1000} multiline style={styles.input} /><Button title="Use a random Tatoeba sentence" disabled={!ready} onPress={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); }} />{tatoebaPrompt && tatoebaPrompt.english === english && <View><Text>This target translation is a reference and is hidden unless needed for feedback.</Text><Link style={styles.link} href={tatoebaPrompt.sourceUrl as Href} target="_blank" rel="noopener noreferrer">Source: Tatoeba sentence #{tatoebaPrompt.sourceId}</Link><Text>Text licensed under </Text><Link style={styles.link} href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noopener noreferrer">CC BY 2.0 FR</Link></View>}<Text>You can also enter your own English sentence. You will see only the English prompt before recording.</Text></>}
+    {translation && ready && <><Button title="Use a random Tatoeba sentence" disabled={!ready} onPress={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); }} />{tatoebaPrompt && tatoebaPrompt.english === english && <View><Text>This target translation is a reference and is hidden unless needed for feedback.</Text><Link style={styles.link} href={tatoebaPrompt.sourceUrl as Href} target="_blank" rel="noopener noreferrer">Source: Tatoeba sentence #{tatoebaPrompt.sourceId}</Link><Text>Text licensed under </Text><Link style={styles.link} href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noopener noreferrer">CC BY 2.0 FR</Link></View>}<Text>You can also enter your own English sentence. You will see only the English prompt before recording.</Text></>}
     {view === 'ready/freestyle' && <View style={styles.readyPanel}>
       <Text style={styles.readyPrompt} accessibilityRole="header">Start speaking…</Text>
       <PracticeMicrophone recording={false} disabled={false} onPress={start} />

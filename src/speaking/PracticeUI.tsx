@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Text as NativeText, View, Pressable, type TextProps, type ButtonProps, type PressableProps, AccessibilityInfo, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text as NativeText, TextInput, View, Pressable, type TextProps, type ButtonProps, type PressableProps, AccessibilityInfo, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { fonts, palette, radii, spacing } from '../styles/theme';
 
 /** Preserve native accessibility/live-region props while applying notebook typography. */
@@ -76,6 +76,25 @@ export function PracticeNewSessionButton({ disabled, onPress }: { disabled: bool
   return <View style={practiceStyles.sessionControl}><PracticeButton title="New Session" disabled={disabled} onPress={onPress} /></View>;
 }
 
+export function PracticeSentencePrompt({ value, editing, onChange, onEdit, onDone }: {
+  value: string; editing: boolean; onChange: (value: string) => void; onEdit: () => void; onDone: () => void;
+}) {
+  return <View style={practiceStyles.promptGroup}>
+    <PracticeText accessibilityRole="header" style={practiceStyles.promptHeading}>Prompt</PracticeText>
+    <View style={practiceStyles.promptRow}>
+      {editing ? <View style={practiceStyles.promptEditor}>
+        <TextInput accessibilityLabel="English sentence to translate" value={value} onChangeText={onChange}
+          autoFocus multiline maxLength={1000} style={[practiceStyles.input, practiceStyles.promptInput]} />
+        <PracticeButton title="Done editing" onPress={onDone} />
+      </View> : <PracticeControl accessibilityRole="button" accessibilityLabel="Edit English sentence"
+        accessibilityHint="Edit the sentence in place" onPress={onEdit} style={practiceStyles.promptEditControl}>
+        <PracticeText style={practiceStyles.promptText}>{value || 'Enter an English sentence'}</PracticeText>
+        <PracticeText style={practiceStyles.editHint}>✎ Edit</PracticeText>
+      </PracticeControl>}
+    </View>
+  </View>;
+}
+
 export function PracticePanel({ children }: { children: ReactNode }) {
   const { width } = useWindowDimensions();
   return <View style={[practiceStyles.card, width < 600 && practiceStyles.compactCard]}>{children}</View>;
@@ -125,6 +144,14 @@ export const practiceStyles = StyleSheet.create({
   backButton: { alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 22, paddingHorizontal: 0, paddingVertical: 0, marginBottom: spacing.sm },
   backLabel: { fontSize: 30, lineHeight: 36 },
   note: { fontFamily: fonts.body, color: palette.mutedText, fontSize: 14, lineHeight: 22 },
+  promptGroup: { width: '100%', gap: spacing.sm },
+  promptHeading: { fontFamily: fonts.heading, color: '#0a0a0a', fontSize: 18, lineHeight: 28 },
+  promptRow: { backgroundColor: '#efefef', borderRadius: 12, padding: spacing.md },
+  promptEditControl: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, minHeight: 44, maxWidth: '100%' },
+  promptText: { color: palette.mutedText, flexShrink: 1 },
+  editHint: { color: palette.mutedText, fontSize: 12, lineHeight: 20 },
+  promptEditor: { gap: spacing.sm, width: '100%' },
+  promptInput: { minHeight: 80 },
   readyPanel: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   readyPrompt: { fontFamily: fonts.heading, color: '#0a0a0a', fontSize: 18, lineHeight: 28, textAlign: 'center' },
   emptyStatus: { position: 'absolute', width: 0, height: 0, paddingVertical: 0, overflow: 'hidden' },

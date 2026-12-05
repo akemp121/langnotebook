@@ -59,7 +59,7 @@ function mount(adapters, captureOverrides = {}) {
   const ui = loadTs('src/speaking/PracticeUI.tsx', {
     react: { useState: value => [value, () => {}], useEffect() {} },
     'react/jsx-runtime': jsxRuntime,
-    'react-native': { Platform: { OS: 'web' }, useWindowDimensions: () => ({ width: 390, fontScale: 1 }), Text: 'Text', View: 'View', Pressable: 'Pressable', StyleSheet: { create: value => value } },
+    'react-native': { Platform: { OS: 'web' }, useWindowDimensions: () => ({ width: 390, fontScale: 1 }), TextInput: 'Input', Text: 'Text', View: 'View', Pressable: 'Pressable', StyleSheet: { create: value => value } },
     '../components/DarkButton': { DarkButton: ({ label, ...props }) => element('Button', { ...props, title: label }) },
     '../styles/theme': { fonts: {}, palette: {}, radii: {}, spacing: {} },
   });
@@ -141,7 +141,14 @@ test('random Tatoeba prompt shows English and attribution only; reviewer gets pa
   assert.equal(h.nodes().find(node => node.props?.title === 'Sentence').props.accessibilityState.selected, true);
   assert.equal(h.nodes().find(node => node.props?.title === 'Start recording').props.disabled, true);
   await h.press('Use a random Tatoeba sentence');
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'Prompt'));
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'Hello!'));
+  assert.equal(h.inputValue('English sentence to translate'), undefined);
+  await h.press('Edit English sentence');
   assert.equal(h.inputValue('English sentence to translate'), 'Hello!');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.autoFocus, true);
+  await h.press('Done editing');
+  assert.equal(h.inputValue('English sentence to translate'), undefined);
   assert.doesNotMatch(h.text(), /Hola\./);
   const sourceLink = h.nodes().find(node => node.type === 'Link');
   assert.equal(sourceLink.props.href, 'https://tatoeba.org/en/sentences/show/373330');
@@ -166,7 +173,10 @@ test('editing a random prompt removes its Tatoeba reference before review', asyn
     review: async input => { reviewed = input; return { prose: 'Good job!', misunderstanding: false }; },
   });
   await h.press('Sentence'); await h.press('Use a random Tatoeba sentence');
+  await h.press('Edit English sentence');
   await h.input('English sentence to translate', 'A different prompt.');
+  await h.press('Done editing');
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'A different prompt.'));
   assert.doesNotMatch(h.text(), /Tatoeba sentence #/);
   await h.press('Start recording'); await h.press('Stop and transcribe'); await h.press('Check pronunciation and wording');
   assert.equal(reviewed.context.translation.english, 'A different prompt.');
@@ -213,7 +223,8 @@ test('screen reuses the audio pipeline and hands unchanged review context and pr
   followup.props.onRetry(reviewerInput.context);
   // Retry uses the same reset flow and retains the original setup.
   await Promise.resolve(); h.render();
-  assert.equal(h.inputValue('English sentence to translate'), prompt.english);
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prompt.english));
+  assert.equal(h.inputValue('English sentence to translate'), undefined);
   assert.ok(h.nodes().some(node => node.props?.title === 'Start recording'));
   assert.deepEqual(calls, ['transcribe', 'assess', 'review']);
   h.unmount();
