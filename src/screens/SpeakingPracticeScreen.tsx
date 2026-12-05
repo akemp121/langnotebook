@@ -53,10 +53,16 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       } } : {}) } } : {}),
     };
   }
-  useEffect(() => () => { generation.current++; session.reset(); }, [session]);
+  // Invalidate both capture continuations and provider results before releasing audio.
+  // Also runs on unmount (including navigation that bypasses our back control).
+  const invalidateAttempt = useCallback(() => {
+    generation.current++;
+    session.reset();
+  }, [session]);
+  useEffect(() => invalidateAttempt, [invalidateAttempt]);
   async function reset(context?: PracticeContext) {
     setResultsView('results');
-    generation.current++; session.reset(); setReference(''); setOriginalTranscript(''); setReviewInput(undefined); setError(''); setPhase('resetting'); render();
+    invalidateAttempt(); setReference(''); setOriginalTranscript(''); setReviewInput(undefined); setError(''); setPhase('resetting'); render();
     if (context) {
       setLanguage(context.targetLanguage);
       setTranslation(!!context.translation);
@@ -102,12 +108,11 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   }
   const beforeBack = useCallback(async () => {
     // Invalidate pending capture/provider work before releasing the original WAV.
-    generation.current++;
-    session.reset();
+    invalidateAttempt();
     setReference(''); setOriginalTranscript(''); setReviewInput(undefined);
     setError(''); setPhase('leaving'); render();
     await capture.cancel();
-  }, [session, capture]);
+  }, [invalidateAttempt, capture]);
   const backToLessons = useLessonBackNavigation(beforeBack);
   const state = session.state;
   const view: PracticeView = phase === 'ready' ? (translation ? 'ready/sentence' : 'ready/freestyle')

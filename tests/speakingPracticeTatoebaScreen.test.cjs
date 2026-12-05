@@ -14,12 +14,12 @@ function loadTs(path, mocks = {}) {
 const pairs = loadTs('src/speaking/tatoebaPairs.ts');
 const feedback = loadTs('src/speaking/combinedFeedback.ts');
 
-function mount(adapters) {
+function mount(adapters, captureOverrides = {}) {
   const slots = []; let hookIndex = 0; let tree;
   const element = (type, props) => ({ type, props: props ?? {} });
   const jsxRuntime = { jsx: element, jsxs: element, Fragment: 'Fragment' };
   const react = {
-    useCallback: fn => fn,
+    useCallback: (fn, deps) => react.useMemo(() => fn, deps),
     useState(initial) {
       const index = hookIndex++;
       if (!slots[index]) slots[index] = { value: initial };
@@ -51,7 +51,7 @@ function mount(adapters) {
     },
   };
   const audio = { uri: 'private-attempt.wav' };
-  const capture = { async start() {}, async stop() { return audio; }, async cancel() {} };
+  const capture = { async start() {}, async stop() { return audio; }, async cancel() {}, ...captureOverrides };
   const mocks = {
     react,
     'react/jsx-runtime': jsxRuntime,
@@ -135,3 +135,48 @@ test('editing a random prompt removes its Tatoeba reference before review', asyn
   assert.equal(reviewed.context.translation.pair, undefined);
   h.unmount();
 });
+
+for (const pendingStage of ['start', 'stop', 'transcription', 'assessment', 'review']) {
+  test(`back invalidates pending ${pendingStage} before capture cleanup finishes`, async () => {
+    let resolveWork; let resolveCleanup;
+    const work = new Promise(resolve => { resolveWork = resolve; });
+    const cleanup = new Promise(resolve => { resolveCleanup = resolve; });
+    let cancelled = false;
+    const assessment = { provider: 'azure-speech', locale: 'es-MX', scores: {}, words: [] };
+    const h = mount({
+      transcribe: async () => pendingStage === 'transcription' ? work : { text: 'Hola' },
+      assess: async () => pendingStage === 'assessment' ? work : assessment,
+      review: async () => pendingStage === 'review' ? work : { prose: 'Good job!', misunderstanding: false },
+    }, {
+      start: async () => { if (pendingStage === 'start') await work; },
+      stop: async () => pendingStage === 'stop' ? work : { uri: 'attempt.wav' },
+      cancel: async () => { cancelled = true; await cleanup; },
+    });
+    const pressWithoutWaiting = title => {
+      const button = h.nodes().find(node => node.props?.title === title);
+      assert.ok(button, title);
+      const pending = button.props.onPress(); h.render(); return pending;
+    };
+    let pending = pressWithoutWaiting('Start recording');
+    if (pendingStage !== 'start') {
+      await pending; h.render();
+      pending = pressWithoutWaiting('Stop and transcribe');
+      if (pendingStage === 'assessment' || pendingStage === 'review') {
+        await pending; h.render();
+        pending = pressWithoutWaiting('Check pronunciation and wording');
+        await Promise.resolve();
+      }
+    }
+    const leaving = pressWithoutWaiting('‹ Back to lessons');
+    assert.equal(cancelled, true);
+    resolveWork(pendingStage === 'stop' ? { uri: 'attempt.wav' }
+      : pendingStage === 'transcription' ? { text: 'Late transcript' }
+      : pendingStage === 'assessment' ? assessment : { prose: 'Late feedback', misunderstanding: false });
+    await pending; h.render();
+    assert.equal(h.inputValue('Confirmed transcript'), undefined);
+    assert.doesNotMatch(h.text(), /Late transcript|Late feedback|Good job!/);
+    assert.ok(!h.nodes().some(node => node.props?.title === 'Start recording'));
+    resolveCleanup(); await leaving;
+    h.unmount();
+  });
+}
