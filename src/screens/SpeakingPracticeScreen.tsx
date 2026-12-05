@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, type Href } from 'expo-router';
 import { TextInput, View } from 'react-native';
 import { PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from '../speaking/PracticeUI';
+import { useLessonBackNavigation } from '../hooks/useLessonBackNavigation';
 import { ScreenShell } from '../components/ScreenShell';
 import { useSpeakingRecording } from '../lessons/spanish/useSpeakingRecording';
 import { createSpeakingApi } from '../lessons/spanish/speakingApi';
@@ -93,9 +94,19 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     if (session.state.stage === 'confirmation') { setReference(session.state.transcription); setOriginalTranscript(session.state.transcription); }
     setPhase('captured'); render();
   }
+  const beforeBack = useCallback(async () => {
+    // Invalidate pending capture/provider work before releasing the original WAV.
+    generation.current++;
+    session.reset();
+    setReference(''); setOriginalTranscript(''); setReviewInput(undefined);
+    setError(''); setPhase('leaving'); render();
+    await capture.cancel();
+  }, [session, capture]);
+  const backToLessons = useLessonBackNavigation(beforeBack);
   const state = session.state;
   const ready = phase === 'ready';
   return <ScreenShell><View style={styles.content}>
+    <Button title="‹ Back to lessons" accessibilityLabel="Back to lessons" onPress={backToLessons} />
     <Text style={styles.eyebrow}>YOUR SPEAKING NOTEBOOK</Text>
     <Text accessibilityRole="header">Speaking Practice</Text><Text style={styles.note}>Speak freely or try a translation, then explore feedback at your own pace.</Text>
     <View style={styles.card}><Text style={styles.sectionTitle} accessibilityRole="header">Set your intention</Text>

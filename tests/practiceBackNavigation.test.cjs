@@ -1,0 +1,9 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const ts=require('typescript');const fs=require('node:fs');
+function mount(stack,platform='web',before=async()=>{}){
+ let back,cleanup;const events=[];const m={exports:{}};
+ const imports={react:{useCallback:fn=>fn},'react-native':{Platform:{OS:platform},BackHandler:{addEventListener:(event,fn)=>{back=fn;return {remove:()=>events.push('unsubscribed')};}}},'expo-router':{router:{dismissTo:href=>{events.push('navigate');const i=stack.indexOf(href);if(i>=0)stack.splice(i+1);else stack.splice(-1,1,href);}},useFocusEffect:fn=>{cleanup=fn();}}};
+ new Function('require','exports',ts.transpileModule(fs.readFileSync('src/hooks/useLessonBackNavigation.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(id=>imports[id],m.exports);
+ const go=m.exports.useLessonBackNavigation(async()=>{events.push('cleanup');await before();events.push('released');});return {go,events,hardware:()=>back(),unmount:()=>cleanup?.()};
+}
+for(const stack of [['/','/speaking-practice'],['/speaking-practice']])test(`back waits for cleanup and returns to list from ${stack.length===1?'direct entry':'in-app entry'}`,async()=>{let release;const h=mount(stack,'web',()=>new Promise(r=>release=r));const p=h.go();assert.deepEqual(h.events,['cleanup']);release();await p;assert.deepEqual(h.events,['cleanup','released','navigate']);assert.deepEqual(stack,['/']);});
+test('Android hardware back uses the same cleanup and removes its listener',async()=>{const stack=['/speaking-practice'];const h=mount(stack,'android');assert.equal(h.hardware(),true);await Promise.resolve();await Promise.resolve();assert.deepEqual(stack,['/']);assert.deepEqual(h.events.slice(0,3),['cleanup','released','navigate']);h.unmount();assert.equal(h.events.at(-1),'unsubscribed');});

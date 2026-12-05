@@ -19,6 +19,7 @@ function mount(adapters) {
   const element = (type, props) => ({ type, props: props ?? {} });
   const jsxRuntime = { jsx: element, jsxs: element, Fragment: 'Fragment' };
   const react = {
+    useCallback: fn => fn,
     useState(initial) {
       const index = hookIndex++;
       if (!slots[index]) slots[index] = { value: initial };
@@ -57,6 +58,7 @@ function mount(adapters) {
     'expo-router': { Link: 'Link' },
     'react-native': { Button: 'Button', Text: 'Text', TextInput: 'Input', View: 'View' },
     '../speaking/PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', practiceStyles: {} },
+    '../hooks/useLessonBackNavigation': { useLessonBackNavigation: before => async () => { await before(); } },
     '../components/ScreenShell': { ScreenShell: 'ScreenShell' },
     '../lessons/spanish/useSpeakingRecording': { useSpeakingRecording: () => capture },
     '../lessons/spanish/speakingApi': { createSpeakingApi: () => ({ transcribe: async () => ({ text: '' }), assess: async () => ({}) }) },
