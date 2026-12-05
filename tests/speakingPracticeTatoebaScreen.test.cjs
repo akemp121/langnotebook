@@ -227,7 +227,7 @@ for (const pendingStage of ['start', 'stop', 'transcription', 'assessment', 'rev
         await Promise.resolve();
       }
     }
-    const leaving = pressWithoutWaiting('‹ Back to lessons');
+    const leaving = pressWithoutWaiting('Back to lessons');
     assert.equal(cancelled, true);
     resolveWork(pendingStage === 'stop' ? { uri: 'attempt.wav' }
       : pendingStage === 'transcription' ? { text: 'Late transcript' }
