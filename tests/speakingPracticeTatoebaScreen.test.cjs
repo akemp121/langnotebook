@@ -16,7 +16,11 @@ const feedback = loadTs('src/speaking/combinedFeedback.ts');
 
 function mount(adapters, captureOverrides = {}) {
   const slots = []; let hookIndex = 0; let tree;
-  const element = (type, props) => ({ type, props: props ?? {} });
+  const element = (type, props) => {
+    if (typeof type === 'function') return type(props);
+    if (type === 'Pressable') return { type: 'Button', props: { ...props, title: props.accessibilityLabel ?? props.children?.props?.children } };
+    return { type, props: props ?? {} };
+  };
   const jsxRuntime = { jsx: element, jsxs: element, Fragment: 'Fragment' };
   const react = {
     useCallback: (fn, deps) => react.useMemo(() => fn, deps),
@@ -52,12 +56,18 @@ function mount(adapters, captureOverrides = {}) {
   };
   const audio = { uri: 'private-attempt.wav' };
   const capture = { async start() {}, async stop() { return audio; }, async cancel() {}, ...captureOverrides };
+  const ui = loadTs('src/speaking/PracticeUI.tsx', {
+    'react/jsx-runtime': jsxRuntime,
+    'react-native': { Text: 'Text', View: 'View', Pressable: 'Pressable', StyleSheet: { create: value => value } },
+    '../components/DarkButton': { DarkButton: ({ label, ...props }) => element('Button', { ...props, title: label }) },
+    '../styles/theme': { fonts: {}, palette: {}, radii: {}, spacing: {} },
+  });
   const mocks = {
     react,
     'react/jsx-runtime': jsxRuntime,
     'expo-router': { Link: 'Link' },
     'react-native': { Button: 'Button', Text: 'Text', TextInput: 'Input', View: 'View' },
-    '../speaking/PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', practiceStyles: {} },
+    '../speaking/PracticeUI': ui,
     '../hooks/useLessonBackNavigation': { useLessonBackNavigation: before => async () => { await before(); } },
     '../components/ScreenShell': { ScreenShell: 'ScreenShell' },
     '../lessons/spanish/useSpeakingRecording': { useSpeakingRecording: () => capture },
@@ -101,7 +111,12 @@ test('random Tatoeba prompt shows English and attribution only; reviewer gets pa
   assert.doesNotMatch(h.text(), /YOUR SPEAKING NOTEBOOK|Set your intention|Speak freely or try a translation/);
   assert.ok(h.nodes().some(node => node.props?.title === 'New Session'));
   assert.ok(!h.nodes().some(node => node.props?.title === 'Cancel / reset attempt'));
+  const freestyle = h.nodes().find(node => node.props?.title === 'Freestyle');
+  assert.equal(freestyle.props.accessibilityRole, 'radio');
+  assert.equal(freestyle.props.accessibilityState.selected, true);
   await h.press('Sentence');
+  assert.equal(h.nodes().find(node => node.props?.title === 'Sentence').props.accessibilityState.selected, true);
+  assert.equal(h.nodes().find(node => node.props?.title === 'Start recording').props.disabled, true);
   await h.press('Use a random Tatoeba sentence');
   assert.equal(h.inputValue('English sentence to translate'), 'Hello!');
   assert.doesNotMatch(h.text(), /Hola\./);

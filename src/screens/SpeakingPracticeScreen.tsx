@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, type Href } from 'expo-router';
 import { TextInput, View } from 'react-native';
-import { PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from '../speaking/PracticeUI';
+import { PracticeHeader, PracticeLanguageSelector, PracticeModeSelector, PracticeNewSessionButton, PracticePanel, PracticeMicrophone, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from '../speaking/PracticeUI';
 import { useLessonBackNavigation } from '../hooks/useLessonBackNavigation';
 import { ScreenShell } from '../components/ScreenShell';
 import { useSpeakingRecording } from '../lessons/spanish/useSpeakingRecording';
@@ -123,31 +123,17 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   const ready = view === 'ready/freestyle' || view === 'ready/sentence';
   const showingResults = view === 'results' || view === 'follow-up-composition' || view === 'results-with-follow-up-history';
   return <ScreenShell><View style={styles.content}>
-    <Button title="‹ Back to lessons" accessibilityLabel="Back to lessons" onPress={backToLessons} />
-    <Text accessibilityRole="header">Speaking Practice</Text>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 16 }}>
-      <View style={{ gap: 8 }}>
-        <Text style={styles.note}>Target Language:</Text>
-        <Button title={`${language} ▾`} accessibilityLabel={`Target language: ${language}`} disabled={!ready} onPress={() => setDropdown(v => !v)} />
-        {dropdown && ready && <View>{(['Spanish', 'Italian'] as const).map(l => <Button key={l} title={l} onPress={() => { setLanguage(l); setTatoebaPrompt(undefined); setDropdown(false); }} />)}</View>}
-      </View>
-      <View style={{ gap: 8 }}>
-        <Text style={styles.note}>Mode:</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Button title="Freestyle" disabled={!ready || !translation} onPress={() => setTranslation(false)} />
-          <Button title="Sentence" disabled={!ready || translation} onPress={() => setTranslation(true)} />
-        </View>
-      </View>
-      <View style={{ marginLeft: 'auto' }}>
-        <Button title="New Session" disabled={phase === 'resetting' || phase === 'leaving'} onPress={() => { setDropdown(false); void reset(); }} />
-      </View>
-    </View>
-    <View style={styles.card}>
+    <PracticeHeader onBack={backToLessons}>
+      <PracticeLanguageSelector language={language} expanded={dropdown} disabled={!ready} onToggle={() => setDropdown(v => !v)}
+        onSelect={value => { setLanguage(value); setTatoebaPrompt(undefined); setDropdown(false); }} />
+      <PracticeModeSelector sentence={translation} disabled={!ready} onChange={setTranslation} />
+      <PracticeNewSessionButton disabled={phase === 'resetting' || phase === 'leaving'} onPress={() => { setDropdown(false); void reset(); }} />
+    </PracticeHeader>
+    <PracticePanel>
     {translation && ready && <><Text>Translate this English sentence into {language}.</Text><TextInput accessibilityLabel="English sentence to translate" value={english} onChangeText={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} editable={ready} maxLength={1000} multiline style={styles.input} /><Button title="Use a random Tatoeba sentence" disabled={!ready} onPress={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); }} />{tatoebaPrompt && tatoebaPrompt.english === english && <View><Text>This target translation is a reference and is hidden unless needed for feedback.</Text><Link style={styles.link} href={tatoebaPrompt.sourceUrl as Href} target="_blank" rel="noopener noreferrer">Source: Tatoeba sentence #{tatoebaPrompt.sourceId}</Link><Text>Text licensed under </Text><Link style={styles.link} href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noopener noreferrer">CC BY 2.0 FR</Link></View>}<Text>You can also enter your own English sentence. You will see only the English prompt before recording.</Text></>}
     {(ready || view === 'recording' || view === 'pending') && <View><Text style={styles.sectionTitle} accessibilityRole="header">Your recording</Text><Text style={styles.note}>Record up to 60 seconds; stop before the limit. Audio is uploaded for transcription when you stop. Assessment and GPT review may incur provider charges. Nothing is saved to history.</Text>
     <Text style={styles.note}>Start requests microphone permission; already-granted access may not prompt again. If denied, enable microphone access in browser or app settings. Web requires HTTPS or localhost.</Text>
-    {ready && <Button title="Start recording" disabled={translation && !english.trim()} onPress={start} />}
-    {phase === 'recording' && <Button title="Stop and transcribe" onPress={stop} />}
+    {(ready || view === 'recording') && <PracticeMicrophone recording={view === 'recording'} disabled={ready && translation && !english.trim()} onPress={view === 'recording' ? stop : start} />}
     <Text style={phase === 'recording' || phase === 'processing' || phase === 'starting' ? styles.status : styles.note} accessibilityLiveRegion="polite">{phase === 'recording' ? 'Recording. Stop before 60 seconds.' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : ''}</Text>
     </View>}
     {!!error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
@@ -155,6 +141,6 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     {state.stage === 'failed' && <Text style={styles.error} accessibilityRole="alert">{state.message}</Text>}
     {showingResults && state.stage === 'complete' && <View><Text style={styles.sectionTitle} accessibilityRole="header">Your feedback</Text><Text style={styles.note}>Azure estimates depend on locale ({state.feedback.assessment.locale}) and confirmed reference. They are fallible, not measures of accent legitimacy or overall proficiency. Tap, hover or focus a word for its estimate.</Text><View style={styles.words}>{state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}</View><View style={styles.inset}><Text>{state.feedback.prose}</Text></View>{state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text>{reviewInput?.context.translation?.pair && <Link style={styles.link} href={reviewInput.context.translation.pair.targetUrl as Href} target="_blank" rel="noopener noreferrer">Tatoeba target sentence source</Link>}</View>}{reviewInput && <FollowupPanel onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => { void reset(context); }} />}</View>}
     {state.stage === 'failed' && state.failedStage === 'transcription' && <Button title="Retry transcription" onPress={retryTranscription} />}
-    </View>
+    </PracticePanel>
   </View></ScreenShell>;
 }
