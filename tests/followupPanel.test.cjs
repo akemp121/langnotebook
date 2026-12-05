@@ -24,7 +24,12 @@ function mount(adapter) {
     render() { index = 0; const inner = FollowupPanel(props); tree = inner.type(inner.props); return h; },
     nodes() { return nodes(tree); },
     texts() { return h.nodes().filter(n => n.type === 'Text').map(n => n.props.children); },
-    question(value) { h.nodes().find(n => n.type === 'Input').props.onChangeText(value); h.render(); },
+    question(value) {
+      if (!h.nodes().some(n => n.type === 'Input')) {
+        h.nodes().find(n => n.type === 'Button' && n.props.title === 'Ask Question').props.onPress(); h.render();
+      }
+      h.nodes().find(n => n.type === 'Input').props.onChangeText(value); h.render();
+    },
     async press(title) { const b = h.nodes().find(n => n.type === 'Button' && n.props.title === title); assert.ok(b); assert.ok(!b.props.disabled); const pending = b.props.onPress(); h.render(); await pending; h.render(); },
     unmount() { cleanups.forEach(fn => fn?.()); },
     retried: () => retried,

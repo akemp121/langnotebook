@@ -13,7 +13,7 @@
 
 ### 1. Replace the current screen composition
 
-- [ ] **1.1** Refactor `src/screens/SpeakingPracticeScreen.tsx` to render these explicit states: ready/freestyle, ready/sentence, recording, transcript review, results, follow-up composition, and results with follow-up history.
+- [x] **1.1** Refactor `src/screens/SpeakingPracticeScreen.tsx` to render these explicit states: ready/freestyle, ready/sentence, recording, transcript review, results, follow-up composition, and results with follow-up history.
 - [ ] **1.2** Replace the current eyebrow, introductory copy, and separate setup/recording cards with the hierarchy shown in `init-practice.png`: back control, “Speaking Practice” title, language/mode/session controls, then one main state panel.
 - [ ] **1.3** Keep the existing back-to-lessons behavior. Preserve invalidation/cancellation of pending capture and provider work when leaving the screen.
 - [ ] **1.4** Reuse the existing recording, transcription, assessment, review, and follow-up logic. Do not change the feedback policy or service request semantics except where this plan explicitly calls for lifting the follow-up turn limit.
