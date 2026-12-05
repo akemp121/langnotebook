@@ -85,6 +85,13 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     if (session.state.stage === 'complete') setReviewInput({ nativeLanguage: 'English', context: practiceContext(), transcription, confirmedReference: reference.trim(), azure: session.state.feedback.assessment });
     setPhase('captured'); render();
   }
+  async function retryTranscription() {
+    const id = generation.current; setPhase('processing');
+    const pending = session.retryTranscription(); render(); await pending;
+    if (id !== generation.current) return;
+    if (session.state.stage === 'confirmation') { setReference(session.state.transcription); setOriginalTranscript(session.state.transcription); }
+    setPhase('captured'); render();
+  }
   const state = session.state;
   const ready = phase === 'ready';
   return <ScreenShell><View style={{ gap: 16 }}>
@@ -103,6 +110,6 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     {state.stage === 'failed' && <Text accessibilityRole="alert">{state.message}</Text>}
     {state.stage === 'complete' && <View style={{ gap: 12 }}><Text>Azure estimates depend on locale ({state.feedback.assessment.locale}) and confirmed reference. They are fallible, not measures of accent legitimacy or overall proficiency. Tap, hover or focus a word for its estimate.</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}</View><Text>{state.feedback.prose}</Text>{state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text>{reviewInput?.context.translation?.pair && <Link href={reviewInput.context.translation.pair.targetUrl as Href} target="_blank" rel="noopener noreferrer">Tatoeba target sentence source</Link>}</View>}{reviewInput && <FollowupPanel attempt={reviewInput} summary={state.feedback.prose} onRetry={context => { void reset(context); }} />}</View>}
     <Button title="Cancel / reset attempt" onPress={() => { void reset(); }} />
-    {state.stage === 'failed' && state.failedStage === 'transcription' && <Text>Reset and record again to retry transcription.</Text>}
+    {state.stage === 'failed' && state.failedStage === 'transcription' && <Button title="Retry transcription" onPress={retryTranscription} />}
   </View></ScreenShell>;
 }

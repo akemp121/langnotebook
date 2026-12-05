@@ -39,6 +39,7 @@ export class CombinedFeedbackSession {
   async start(audio: CachedPcmWav, context: PracticeContext) {
     this.reset();
     const generation = this.generation;
+    this.attempt = { audio, context: structuredClone(context), transcription: '' };
     this.state = { stage: 'transcription' };
     try {
       const { text } = await this.adapters.transcribe(audio);
@@ -47,6 +48,10 @@ export class CombinedFeedbackSession {
       this.attempt = { audio, context: structuredClone(context), transcription: text };
       this.state = { stage: 'confirmation', transcription: text };
     } catch { if (generation === this.generation) this.fail('transcription'); }
+  }
+  async retryTranscription() {
+    const attempt = this.attempt;
+    if (attempt && this.state.stage === 'failed' && this.state.failedStage === 'transcription') await this.start(attempt.audio, attempt.context);
   }
   async confirm(reference: string) {
     if (!this.attempt || !reference.trim() || !['confirmation', 'failed'].includes(this.state.stage)) return;

@@ -11,8 +11,15 @@ and https://developers.openai.com/api/reference/resources/responses/methods/crea
 - Transcription accepts only `es` or `it`; existing lesson adapter still defaults
   to `es`, and `createSpeakingApi` permits either language.
 - Assessment accepts Spanish/Italian locales only when explicitly in
-  `AZURE_SPEECH_SUPPORTED_LOCALES`. Do not add `it-IT` to a deployed allowlist until
-  the actual resource has been verified. No fallback locale is selected.
+  `AZURE_SPEECH_SUPPORTED_LOCALES`. The configured `westus2` resource was live-tested
+  with `it-IT` on 2026-12-04 using a 1.36-second synthesized Italian phrase: the
+  assessment route returned HTTP 200, Azure `Success`, and three parsed word results.
+  The local `.env` allowlist now includes `es-MX,it-IT`; deploy that allowlist only to
+  environments using a verified resource. No fallback locale is selected.
+- The current Azure short-audio Pronunciation Assessment REST endpoint supports at
+  most 30 seconds, even though our WAV upload/transcription contract permits up to
+  60 seconds. Recordings over 30 seconds therefore need continuous assessment or a
+  separately designed approach before the one-minute limit is fully supported.
 - Both upload endpoints enforce canonical WAV metadata and at most 60 seconds.
   Body bytes are counted while streaming, including without Content-Length:
   1,930,000 audio bytes plus 32,000 multipart overhead maximum.
@@ -61,8 +68,9 @@ controls and provider project budgets; do not claim this in-memory limiter is a
 production global budget. Set the HTTPS API origin and server secrets in hosting,
 not client bundles. Configure provider retention settings separately.
 
-No paid requests were made for 6f. Model entitlement, current per-request prices,
-resource-specific Italian support, retention settings and distributed hosting
-limits remain deployment/6i verification gates. Neither this implementation nor
-mocked tests verify those account-specific facts. Existing 30-second lesson capture
-is unchanged; standalone 60-second capture and client reviewer integration are 6h.
+Two short synthesized Italian audio requests were sent to the configured Azure Speech
+resource for locale and route verification; no user recording was sent. OpenAI model entitlement,
+current per-request prices, provider retention settings and distributed hosting
+limits remain deployment/6i verification gates. Neither this test nor mocked tests
+verify those account-specific facts. Existing 30-second lesson capture is unchanged;
+standalone 60-second capture and client reviewer integration are 6h.
