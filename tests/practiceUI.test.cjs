@@ -6,7 +6,7 @@ const theme = { fonts: { body: 'Roboto-Regular', heading: 'Michroma-Regular' }, 
 const m = { exports: {} };
 const code = ts.transpileModule(fs.readFileSync('src/speaking/PracticeUI.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
 new Function('require', 'exports', code)(id => id === 'react-native' ? { Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: value => value } } : id === '../styles/theme' ? theme : require(id), m.exports);
-const { practiceStyles: styles, PracticeButton, PracticeModeSelector } = m.exports;
+const { practiceStyles: styles, PracticeButton, PracticeModeSelector, PracticeHeader, PracticeLanguageSelector, PracticeNewSessionButton, PracticePanel } = m.exports;
 const flatten = values => Object.assign({}, ...values.filter(Boolean));
 
 test('practice visual system uses a white narrow column, geometric headings and borderless gray panel', () => {
@@ -19,6 +19,33 @@ test('practice visual system uses a white narrow column, geometric headings and 
   assert.equal(styles.card.borderRadius, 12);
   assert.equal(styles.card.borderWidth, undefined);
   assert.equal(styles.inset.backgroundColor, undefined);
+});
+
+test('desktop header and panel share the compact column with controls below the title and session at the right', () => {
+  const language = PracticeLanguageSelector({ language: 'Spanish', expanded: false, disabled: false, onToggle() {}, onSelect() {} });
+  const mode = PracticeModeSelector({ sentence: false, disabled: false, onChange() {} });
+  const session = PracticeNewSessionButton({ disabled: false, onPress() {} });
+  const controls = [language, mode, session];
+  const header = PracticeHeader({ onBack() {}, children: controls });
+  const [back, title, row] = header.props.children;
+  assert.equal(back.props.accessibilityLabel, 'Back to lessons');
+  assert.equal(title.props.children, 'Speaking Practice');
+  assert.equal(row.props.children, controls);
+  assert.equal(row.props.style, styles.controls);
+  assert.equal(styles.header.width, '100%');
+  assert.equal(styles.controls.width, '100%');
+  assert.equal(styles.controls.flexDirection, 'row');
+  assert.equal(styles.controls.alignItems, 'flex-end');
+  assert.equal(styles.controls.columnGap, 24);
+  assert.equal(session.props.style.marginLeft, 'auto');
+  assert.equal(session.props.style.flexShrink, 0);
+  assert.equal(session.props.style.alignSelf, 'flex-end');
+  assert.equal(styles.controlGroup.alignItems, 'flex-start');
+  assert.equal(styles.lightButton.alignSelf, 'flex-start');
+  const panel = PracticePanel({ children: 'Attempt' });
+  assert.equal(panel.props.style.width, '100%');
+  assert.equal(styles.content.maxWidth, 640);
+  assert.equal(styles.content.alignSelf, 'center');
 });
 
 test('primary, inactive and back controls have distinct treatments and touch-sized targets', () => {
