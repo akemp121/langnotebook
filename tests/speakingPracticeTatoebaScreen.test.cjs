@@ -58,7 +58,7 @@ function mount(adapters, captureOverrides = {}) {
   const capture = { async start() {}, async stop() { return audio; }, async cancel() {}, ...captureOverrides };
   const ui = loadTs('src/speaking/PracticeUI.tsx', {
     'react/jsx-runtime': jsxRuntime,
-    'react-native': { Text: 'Text', View: 'View', Pressable: 'Pressable', StyleSheet: { create: value => value } },
+    'react-native': { useWindowDimensions: () => ({ width: 390, fontScale: 1 }), Text: 'Text', View: 'View', Pressable: 'Pressable', StyleSheet: { create: value => value } },
     '../components/DarkButton': { DarkButton: ({ label, ...props }) => element('Button', { ...props, title: label }) },
     '../styles/theme': { fonts: {}, palette: {}, radii: {}, spacing: {} },
   });

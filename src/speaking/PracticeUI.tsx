@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text as NativeText, View, Pressable, type TextProps, type ButtonProps, StyleSheet } from 'react-native';
+import { Text as NativeText, View, Pressable, type TextProps, type ButtonProps, StyleSheet, useWindowDimensions } from 'react-native';
 import { fonts, palette, radii, spacing } from '../styles/theme';
 
 /** Preserve native accessibility/live-region props while applying notebook typography. */
@@ -18,10 +18,12 @@ export function PracticeButton({ title, variant = 'primary', accessibilityLabel,
 type Language = 'Spanish' | 'Italian';
 
 export function PracticeHeader({ onBack, children }: { onBack: () => void; children: ReactNode }) {
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 600 || fontScale > 1.3;
   return <View style={practiceStyles.header}>
     <PracticeButton variant="back" title="‹ Back to lessons" accessibilityLabel="Back to lessons" onPress={onBack} />
-    <PracticeText accessibilityRole="header">Speaking Practice</PracticeText>
-    <View style={practiceStyles.controls}>{children}</View>
+    <PracticeText accessibilityRole="header" style={compact && practiceStyles.compactTitle}>Speaking Practice</PracticeText>
+    <View style={[practiceStyles.controls, compact && practiceStyles.compactControls]}>{children}</View>
   </View>;
 }
 
@@ -57,7 +59,8 @@ export function PracticeNewSessionButton({ disabled, onPress }: { disabled: bool
 }
 
 export function PracticePanel({ children }: { children: ReactNode }) {
-  return <View style={practiceStyles.card}>{children}</View>;
+  const { width } = useWindowDimensions();
+  return <View style={[practiceStyles.card, width < 600 && practiceStyles.compactCard]}>{children}</View>;
 }
 
 export function PracticeMicrophone({ recording, disabled, onPress }: { recording: boolean; disabled: boolean; onPress: () => void }) {
@@ -71,12 +74,15 @@ export function PracticeMicrophone({ recording, disabled, onPress }: { recording
 export const practiceStyles = StyleSheet.create({
   header: { width: '100%', gap: spacing.lg },
   controls: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: spacing.lg, rowGap: spacing.md },
-  controlGroup: { gap: spacing.sm, alignItems: 'flex-start' },
-  segments: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#efefef', borderRadius: radii.md },
-  segment: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.md },
+  compactControls: { flexDirection: 'column', alignItems: 'stretch' },
+  compactTitle: { fontSize: 22, lineHeight: 34 },
+  compactCard: { paddingHorizontal: spacing.md, paddingVertical: spacing.lg },
+  controlGroup: { gap: spacing.sm, alignItems: 'flex-start', minWidth: 0, maxWidth: '100%' },
+  segments: { maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#efefef', borderRadius: radii.md },
+  segment: { maxWidth: '100%', minWidth: 44, minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.md },
   selectedSegment: { backgroundColor: '#646464' },
   selectedLabel: { color: '#fff' },
-  sessionControl: { marginLeft: 'auto', flexShrink: 0, alignSelf: 'flex-end' },
+  sessionControl: { maxWidth: '100%', marginLeft: 'auto', flexShrink: 0, alignSelf: 'flex-end' },
   controlPressed: { opacity: 0.75 },
   controlDisabled: { opacity: 0.5 },
   microphone: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#646464', alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
@@ -86,14 +92,14 @@ export const practiceStyles = StyleSheet.create({
   micCradle: { position: 'absolute', top: 10, width: 18, height: 13, borderWidth: 2, borderTopWidth: 0, borderColor: '#fff', borderBottomLeftRadius: 9, borderBottomRightRadius: 9 },
   micStem: { width: 2, height: 6, marginTop: 4, backgroundColor: '#fff' },
   content: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.md, paddingVertical: spacing.md, backgroundColor: '#fff' },
-  body: { fontFamily: fonts.body, color: palette.text, fontSize: 16, lineHeight: 25, flexShrink: 1 },
+  body: { minWidth: 0, maxWidth: '100%', fontFamily: fonts.body, color: palette.text, fontSize: 16, lineHeight: 25, flexShrink: 1 },
   title: { fontFamily: fonts.heading, color: '#0a0a0a', fontSize: 28, lineHeight: 40 },
   sectionTitle: { fontFamily: fonts.heading, color: '#0a0a0a', fontSize: 18, lineHeight: 28, textAlign: 'center', marginBottom: spacing.md },
   eyebrow: { fontFamily: fonts.body, color: palette.mutedText, fontSize: 13, lineHeight: 20, letterSpacing: 1 },
   card: { width: '100%', backgroundColor: '#efefef', borderRadius: 12, paddingHorizontal: spacing.lg, paddingVertical: 40, gap: spacing.md },
   inset: { paddingVertical: spacing.md, gap: spacing.sm },
-  input: { fontFamily: fonts.body, fontSize: 16, lineHeight: 25, color: palette.text, backgroundColor: palette.background, borderColor: palette.border, borderWidth: 1, borderRadius: radii.md, padding: spacing.md, minHeight: 104, textAlignVertical: 'top' },
-  button: { alignSelf: 'center', minHeight: 44, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: '#646464', alignItems: 'center', justifyContent: 'center' },
+  input: { width: '100%', minWidth: 0, maxWidth: '100%', fontFamily: fonts.body, fontSize: 16, lineHeight: 25, color: palette.text, backgroundColor: palette.background, borderColor: palette.border, borderWidth: 1, borderRadius: radii.md, padding: spacing.md, minHeight: 104, textAlignVertical: 'top' },
+  button: { maxWidth: '100%', minWidth: 44, alignSelf: 'center', minHeight: 44, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: '#646464', alignItems: 'center', justifyContent: 'center' },
   buttonLabel: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   lightButton: { backgroundColor: '#efefef', alignSelf: 'flex-start' },
   lightLabel: { color: '#111' },
