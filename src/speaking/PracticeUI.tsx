@@ -76,8 +76,8 @@ export function PracticeNewSessionButton({ disabled, onPress }: { disabled: bool
   return <View style={practiceStyles.sessionControl}><PracticeButton title="New Session" disabled={disabled} onPress={onPress} /></View>;
 }
 
-export function PracticeSentencePrompt({ value, editing, onChange, onEdit, onDone }: {
-  value: string; editing: boolean; onChange: (value: string) => void; onEdit: () => void; onDone: () => void;
+export function PracticeSentencePrompt({ value, editing, onChange, onEdit, onDone, onRefresh }: {
+  value: string; editing: boolean; onChange: (value: string) => void; onEdit: () => void; onDone: () => void; onRefresh: () => void;
 }) {
   return <View style={practiceStyles.promptGroup}>
     <PracticeText accessibilityRole="header" style={practiceStyles.promptHeading}>Prompt</PracticeText>
@@ -91,6 +91,11 @@ export function PracticeSentencePrompt({ value, editing, onChange, onEdit, onDon
         <PracticeText style={practiceStyles.promptText}>{value || 'Enter an English sentence'}</PracticeText>
         <PracticeText style={practiceStyles.editHint}>✎ Edit</PracticeText>
       </PracticeControl>}
+      <PracticeControl accessibilityRole="button" accessibilityLabel="Use a random Tatoeba sentence"
+        accessibilityHint="Replace the English prompt with a random sentence" onPress={onRefresh}
+        style={({ pressed }) => [practiceStyles.promptRefresh, pressed && practiceStyles.controlPressed]}>
+        <PracticeText accessible={false} style={practiceStyles.refreshGlyph}>↻</PracticeText>
+      </PracticeControl>
     </View>
   </View>;
 }
@@ -146,11 +151,13 @@ export const practiceStyles = StyleSheet.create({
   note: { fontFamily: fonts.body, color: palette.mutedText, fontSize: 14, lineHeight: 22 },
   promptGroup: { width: '100%', gap: spacing.sm },
   promptHeading: { fontFamily: fonts.heading, color: '#0a0a0a', fontSize: 18, lineHeight: 28 },
-  promptRow: { backgroundColor: '#efefef', borderRadius: 12, padding: spacing.md },
-  promptEditControl: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, minHeight: 44, maxWidth: '100%' },
+  promptRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: '#efefef', borderRadius: 12, padding: spacing.md },
+  promptRefresh: { flexShrink: 0, alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 12, backgroundColor: '#646464', alignItems: 'center', justifyContent: 'center' },
+  refreshGlyph: { color: '#fff', fontSize: 26, lineHeight: 32 },
+  promptEditControl: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, minHeight: 44, maxWidth: '100%' },
   promptText: { color: palette.mutedText, flexShrink: 1 },
   editHint: { color: palette.mutedText, fontSize: 12, lineHeight: 20 },
-  promptEditor: { gap: spacing.sm, width: '100%' },
+  promptEditor: { flex: 1, minWidth: 0, gap: spacing.sm },
   promptInput: { minHeight: 80 },
   readyPanel: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   readyPrompt: { fontFamily: fonts.heading, color: '#0a0a0a', fontSize: 18, lineHeight: 28, textAlign: 'center' },

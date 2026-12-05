@@ -14,7 +14,7 @@ function loadTs(path, mocks = {}) {
 const pairs = loadTs('src/speaking/tatoebaPairs.ts');
 const feedback = loadTs('src/speaking/combinedFeedback.ts');
 
-function mount(adapters, captureOverrides = {}) {
+function mount(adapters, captureOverrides = {}, pickPrompt = language => pairs.getTatoebaPrompts(language)[0]) {
   const slots = []; let hookIndex = 0; let tree;
   const element = (type, props) => {
     if (typeof type === 'function') return type(props);
@@ -77,7 +77,7 @@ function mount(adapters, captureOverrides = {}) {
     '../speaking/combinedFeedback': feedback,
     '../speaking/FollowupPanel': { FollowupPanel: 'FollowupPanel' },
     '../speaking/WordFeedback': { WordFeedback: 'WordFeedback' },
-    '../speaking/tatoebaPairs': { ...pairs, pickRandomTatoebaPrompt: language => pairs.getTatoebaPrompts(language)[0] },
+    '../speaking/tatoebaPairs': { ...pairs, pickRandomTatoebaPrompt: pickPrompt },
   };
   const { SpeakingPracticeScreen } = loadTs('src/screens/SpeakingPracticeScreen.tsx', mocks);
   const nodeList = node => !node || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodeList) : [node, ...nodeList(node.props?.children)];
@@ -162,6 +162,37 @@ test('random Tatoeba prompt shows English and attribution only; reviewer gets pa
   assert.equal(reviewed.context.translation.pair.sourceUrl, sourceLink.props.href);
   assert.match(h.text(), /Example:\s+Hola\./);
   assert.ok(h.nodes().some(node => node.type === 'Link' && node.props.href === 'https://tatoeba.org/en/sentences/show/431975'));
+  h.unmount();
+});
+
+test('prompt-row refresh replaces edited text using the selected language and updates reviewer context', async () => {
+  const languages = [];
+  let reviewed;
+  const prompt = pairs.getTatoebaPrompts('Italian')[1];
+  const h = mount({
+    transcribe: async () => ({ text: 'ciao' }),
+    assess: async () => ({ provider: 'azure-speech', locale: 'it-IT', scores: {}, words: [] }),
+    review: async input => { reviewed = input; return { prose: 'Good job!', misunderstanding: false }; },
+  }, {}, language => { languages.push(language); return prompt; });
+  await h.press('Target language: Spanish'); await h.press('Italian');
+  await h.press('Sentence'); await h.press('Edit English sentence');
+  await h.input('English sentence to translate', 'Replace this draft.');
+  const nodes = h.nodes();
+  const refresh = nodes.find(node => node.props?.title === 'Use a random Tatoeba sentence');
+  const row = nodes.find(node => node.type === 'View' && Array.isArray(node.props.children) && node.props.children.includes(refresh));
+  assert.ok(row, 'refresh is a direct child of the prompt row');
+  assert.equal(row.props.children.at(-1), refresh);
+  await h.press('Use a random Tatoeba sentence');
+  assert.deepEqual(languages, ['Italian']);
+  assert.equal(h.inputValue('English sentence to translate'), undefined);
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prompt.english));
+  assert.doesNotMatch(h.text(), /Replace this draft/);
+  await h.press('Start recording');
+  assert.ok(!h.nodes().some(node => node.props?.title === 'Use a random Tatoeba sentence'));
+  await h.press('Stop and transcribe'); await h.press('Check pronunciation and wording');
+  assert.equal(reviewed.context.targetLanguage, 'Italian');
+  assert.equal(reviewed.context.translation.english, prompt.english);
+  assert.equal(reviewed.context.translation.pair.target, prompt.target);
   h.unmount();
 });
 
