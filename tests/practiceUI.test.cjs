@@ -4,11 +4,59 @@ const fs = require('node:fs');
 const ts = require('typescript');
 const theme = { fonts: { body: 'Roboto-Regular', heading: 'Michroma-Regular' }, palette: { text: '#303030' }, radii: {}, spacing: { xs: 6, sm: 10, md: 16, lg: 24 } };
 let viewport = { width: 1024, fontScale: 1 };
+let focused = false;
+let platform = 'web';
+const announcements = [];
 const m = { exports: {} };
 const code = ts.transpileModule(fs.readFileSync('src/speaking/PracticeUI.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-new Function('require', 'exports', code)(id => id === 'react-native' ? { useWindowDimensions: () => viewport, Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: value => value } } : id === '../styles/theme' ? theme : require(id), m.exports);
-const { practiceStyles: styles, PracticeButton, PracticeModeSelector, PracticeHeader, PracticeLanguageSelector, PracticeNewSessionButton, PracticePanel } = m.exports;
-const flatten = values => Object.assign({}, ...values.filter(Boolean));
+new Function('require', 'exports', code)(id => id === 'react' ? { useState: () => [focused, value => { focused = value; }], useEffect: effect => effect() } : id === 'react-native' ? { Platform: { get OS() { return platform; } }, AccessibilityInfo: { announceForAccessibility: text => announcements.push(text) }, useWindowDimensions: () => viewport, Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: value => value } } : id === '../styles/theme' ? theme : require(id), m.exports);
+const { practiceStyles: styles, PracticeButton, PracticeModeSelector, PracticeHeader, PracticeLanguageSelector, PracticeNewSessionButton, PracticePanel, PracticeControl, PracticeStatus } = m.exports;
+const flatten = values => Object.assign({}, ...values.flat(Infinity).filter(Boolean));
+
+test('ScreenShell retains safe-area containment and a vertically scrollable full-height page', () => {
+  const shell = { exports: {} };
+  const source = ts.transpileModule(fs.readFileSync('src/components/ScreenShell.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  new Function('require', 'exports', source)(id => ({
+    'react-native': { ScrollView: 'ScrollView', View: 'View', StyleSheet: { create: value => value } },
+    'react-native-safe-area-context': { SafeAreaView: 'SafeAreaView' },
+    '@/hooks/useResponsiveWidth': { useResponsiveWidth: () => 320 },
+    '@/styles/theme': theme,
+  })[id] ?? require(id), shell.exports);
+  const tree = shell.exports.ScreenShell({ children: 'Practice' });
+  assert.equal(tree.type, 'SafeAreaView');
+  assert.equal(tree.props.style.flex, 1);
+  const scroll = tree.props.children;
+  assert.equal(scroll.type, 'ScrollView');
+  assert.equal(flatten(scroll.props.contentContainerStyle).flexGrow, 1);
+  assert.equal(scroll.props.horizontal, undefined);
+  assert.equal(scroll.props.children.props.children, 'Practice');
+});
+
+test('controls expose focus feedback, expanded language state, and checked modes', () => {
+  const props = { accessibilityRole: 'button', style: styles.button };
+  const control = PracticeControl(props);
+  control.props.onFocus({});
+  assert.equal(flatten(PracticeControl(props).props.style({ pressed: false })).outlineWidth, 3);
+  control.props.onBlur({});
+  assert.equal(flatten(PracticeControl(props).props.style({ pressed: false })).outlineWidth, undefined);
+  const language = PracticeLanguageSelector({ language: 'Italian', expanded: true, disabled: false, onToggle() {}, onSelect() {} });
+  assert.equal(language.props.children[1].props.accessibilityState.expanded, true);
+  const modes = PracticeModeSelector({ sentence: true, disabled: false, onChange() {} });
+  assert.equal(modes.props.children[1].props.children[1].props.accessibilityState.checked, true);
+});
+
+test('status changes use live regions on web/Android and explicit announcements on iOS', () => {
+  for (const os of ['web', 'android', 'ios']) {
+    platform = os; announcements.length = 0;
+    const status = PracticeStatus({ children: 'Recording...' });
+    assert.equal(status.props.accessibilityLiveRegion, 'polite');
+    assert.deepEqual(announcements, os === 'ios' ? ['Recording...'] : []);
+    const error = PracticeStatus({ children: 'Capture failed', error: true });
+    assert.equal(error.props.accessibilityRole, 'alert');
+    assert.equal(error.props.accessibilityLiveRegion, 'assertive');
+  }
+  platform = 'web';
+});
 
 test('practice visual system uses a white narrow column, geometric headings and borderless gray panel', () => {
   assert.equal(styles.content.backgroundColor, '#fff');

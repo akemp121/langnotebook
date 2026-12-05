@@ -1,19 +1,37 @@
-import type { ReactNode } from 'react';
-import { Text as NativeText, View, Pressable, type TextProps, type ButtonProps, StyleSheet, useWindowDimensions } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Text as NativeText, View, Pressable, type TextProps, type ButtonProps, type PressableProps, AccessibilityInfo, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { fonts, palette, radii, spacing } from '../styles/theme';
 
 /** Preserve native accessibility/live-region props while applying notebook typography. */
 export function PracticeText({ style, ...props }: TextProps) {
   return <NativeText {...props} style={[practiceStyles.body, props.accessibilityRole === 'header' && practiceStyles.title, style]} />;
 }
-export function PracticeButton({ title, variant = 'primary', accessibilityLabel, disabled, ...props }: Pick<ButtonProps, 'title' | 'onPress' | 'disabled' | 'accessibilityLabel'> & { variant?: 'primary' | 'secondary' | 'back' }) {
+/** Focus ring does not change layout or replace the platform's keyboard behavior. */
+export function PracticeControl({ style, onFocus, onBlur, ...props }: PressableProps) {
+  const [focused, setFocused] = useState(false);
+  return <Pressable {...props}
+    onFocus={event => { setFocused(true); onFocus?.(event); }}
+    onBlur={event => { setFocused(false); onBlur?.(event); }}
+    style={state => [typeof style === 'function' ? style(state) : style, focused && !props.disabled && practiceStyles.focusedControl]} />;
+}
+
+/** Android/web use live regions; iOS needs an explicit announcement. */
+export function PracticeStatus({ children, error = false, style }: { children: string; error?: boolean; style?: TextProps['style'] }) {
+  useEffect(() => {
+    if (Platform.OS === 'ios' && children) AccessibilityInfo.announceForAccessibility(children);
+  }, [children]);
+  return <PracticeText accessibilityRole={error ? 'alert' : 'text'} accessibilityLiveRegion={error ? 'assertive' : 'polite'}
+    style={[error ? practiceStyles.error : practiceStyles.status, style]}>{children}</PracticeText>;
+}
+
+export function PracticeButton({ title, variant = 'primary', accessibilityLabel, disabled, ...props }: Pick<ButtonProps, 'title' | 'onPress' | 'disabled' | 'accessibilityLabel'> & Pick<PressableProps, 'accessibilityState' | 'accessibilityHint'> & { variant?: 'primary' | 'secondary' | 'back' }) {
   const light = variant !== 'primary';
-  return <Pressable {...props} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title}
-    disabled={disabled} accessibilityState={{ disabled: !!disabled }}
+  return <PracticeControl {...props} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title}
+    disabled={disabled} accessibilityState={{ ...props.accessibilityState, disabled: !!disabled }}
     style={({ pressed }) => [practiceStyles.button, light && practiceStyles.lightButton, variant === 'back' && practiceStyles.backButton,
       disabled && practiceStyles.controlDisabled, pressed && !disabled && practiceStyles.controlPressed]}>
     <PracticeText style={[practiceStyles.buttonLabel, light ? practiceStyles.lightLabel : practiceStyles.selectedLabel, variant === 'back' && practiceStyles.backLabel]}>{variant === 'back' ? '‹' : title}</PracticeText>
-  </Pressable>;
+  </PracticeControl>;
 }
 type Language = 'Spanish' | 'Italian';
 
@@ -32,9 +50,9 @@ export function PracticeLanguageSelector({ language, expanded, disabled, onToggl
 }) {
   return <View style={practiceStyles.controlGroup}>
     <PracticeText style={practiceStyles.note}>Target Language:</PracticeText>
-    <PracticeButton variant="secondary" title={`${language} ▾`} accessibilityLabel={`Target language: ${language}`} disabled={disabled} onPress={onToggle} />
+    <PracticeButton variant="secondary" title={`${language} ▾`} accessibilityLabel={`Target language: ${language}`} accessibilityState={{ expanded: expanded && !disabled }} accessibilityHint="Show or hide available languages" disabled={disabled} onPress={onToggle} />
     {expanded && !disabled && <View style={practiceStyles.controlGroup}>{(['Spanish', 'Italian'] as const).map(value =>
-      <PracticeButton variant="secondary" key={value} title={value} onPress={() => onSelect(value)} />)}</View>}
+      <PracticeButton variant="secondary" key={value} title={value} accessibilityState={{ selected: value === language }} onPress={() => onSelect(value)} />)}</View>}
   </View>;
 }
 
@@ -45,11 +63,11 @@ export function PracticeModeSelector({ sentence, disabled, onChange }: {
     <PracticeText style={practiceStyles.note}>Mode:</PracticeText>
     <View accessibilityRole="radiogroup" accessibilityLabel="Practice mode" style={practiceStyles.segments}>
       {([{ label: 'Freestyle', value: false }, { label: 'Sentence', value: true }] as const).map(mode =>
-        <Pressable key={mode.label} accessibilityRole="radio" accessibilityState={{ selected: sentence === mode.value, disabled }}
+        <PracticeControl key={mode.label} accessibilityLabel={mode.label} accessibilityRole="radio" accessibilityState={{ checked: sentence === mode.value, selected: sentence === mode.value, disabled }}
           disabled={disabled} onPress={() => onChange(mode.value)}
           style={({ pressed }) => [practiceStyles.segment, sentence === mode.value && practiceStyles.selectedSegment, pressed && practiceStyles.controlPressed]}>
           <PracticeText style={[practiceStyles.buttonLabel, sentence === mode.value ? practiceStyles.selectedLabel : practiceStyles.lightLabel]}>{mode.label}</PracticeText>
-        </Pressable>)}
+        </PracticeControl>)}
     </View>
   </View>;
 }
@@ -64,11 +82,11 @@ export function PracticePanel({ children }: { children: ReactNode }) {
 }
 
 export function PracticeMicrophone({ recording, disabled, onPress }: { recording: boolean; disabled: boolean; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={recording ? 'Stop and transcribe' : 'Start recording'}
+  return <PracticeControl accessibilityRole="button" accessibilityLabel={recording ? 'Stop and transcribe' : 'Start recording'}
     disabled={disabled} accessibilityState={{ disabled }} onPress={onPress}
     style={({ pressed }) => [practiceStyles.microphone, disabled && practiceStyles.controlDisabled, pressed && practiceStyles.controlPressed]}>
     {recording ? <View style={practiceStyles.stopGlyph} /> : <View style={practiceStyles.micGlyph}><View style={practiceStyles.micCapsule} /><View style={practiceStyles.micCradle} /><View style={practiceStyles.micStem} /></View>}
-  </Pressable>;
+  </PracticeControl>;
 }
 
 export const practiceStyles = StyleSheet.create({
@@ -83,6 +101,7 @@ export const practiceStyles = StyleSheet.create({
   selectedSegment: { backgroundColor: '#646464' },
   selectedLabel: { color: '#fff' },
   sessionControl: { maxWidth: '100%', marginLeft: 'auto', flexShrink: 0, alignSelf: 'flex-end' },
+  focusedControl: { outlineWidth: 3, outlineColor: '#111', outlineOffset: 3, outlineStyle: 'solid' },
   controlPressed: { opacity: 0.75 },
   controlDisabled: { opacity: 0.5 },
   microphone: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#646464', alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },

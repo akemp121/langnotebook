@@ -16,10 +16,10 @@ function mount(adapter) {
     useReducer(fn, initial) { const i = index++; if (!(i in states)) states[i] = initial; return [states[i], () => { states[i] = fn(states[i]); }]; },
     useEffect(effect) { const i = index++; if (!(i in states)) { states[i] = true; cleanups.push(effect()); } },
   };
-  const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', practiceStyles: {} }, './followupSession': session });
+  const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', PracticeStatus: props => ({ type: 'Text', props: { ...props, accessibilityLiveRegion: props.error ? 'assertive' : 'polite', accessibilityRole: props.error ? 'alert' : 'text' } }), practiceStyles: {} }, './followupSession': session });
   let retried;
   const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, onRetry: context => { retried = context; } };
-  function nodes(n) { return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
+  function nodes(n) { if (n && typeof n.type === 'function') return nodes(n.type(n.props)); return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
   const h = {
     render() { index = 0; const inner = FollowupPanel(props); tree = inner.type(inner.props); return h; },
     nodes() { return nodes(tree); },
@@ -47,7 +47,7 @@ test('repeated follow-ups show each answer once below the input, associated with
       assert.equal(h.texts().filter(t => t === `Question ${j}`).length, 1);
       const card = nodes.find(n => n.type === 'View' && Array.isArray(n.props.children) && n.props.children.some(child => child?.props?.children === `Answer ${j}`));
       assert.ok(card); assert.ok(nodes.indexOf(card) > input);
-      assert.equal(card.props.children.at(-1).props.accessibilityLiveRegion, 'polite');
+      assert.equal(nodes.find(n => n.type === 'Text' && n.props.children === `Answer ${j}`).props.accessibilityLiveRegion, 'polite');
     }
     assert.ok(!h.texts().some(t => typeof t === 'string' && /GPT:?/.test(t)));
   }

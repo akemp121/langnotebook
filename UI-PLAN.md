@@ -24,7 +24,7 @@
 - [x] **2.2** Match the visual treatment shown in `init-practice.png`, `init-practice-sentence.png`, `practice-transcription.png`, and `pratcice-results.png`: white page, centered narrow content column, geometric heading, muted gray rounded panel, dark selected/primary buttons, and light inactive controls.
 - [x] **2.3** At desktop widths, center the content in a compact column similar to the approximately 640 px-wide panel in the supplied screenshots. Place language and mode controls beneath the heading and align `New Session` at the right of that control row.
 - [x] **2.4** At phone widths, use the available width, wrap or stack the control row as needed, and prevent horizontal overflow. Keep controls touch-sized and keep the main panel and its text readable without desktop-only fixed widths.
-- [ ] **2.5** Preserve `ScreenShell` safe-area and page-scroll behavior. Add accessible labels, roles, focus states, and live announcements for controls and status changes.
+- [x] **2.5** Preserve `ScreenShell` safe-area and page-scroll behavior. Add accessible labels, roles, focus states, and live announcements for controls and status changes.
 
 ### 3. Implement ready, prompt-editing, and recording states
 
