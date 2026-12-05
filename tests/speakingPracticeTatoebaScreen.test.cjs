@@ -97,7 +97,11 @@ test('random Tatoeba prompt shows English and attribution only; reviewer gets pa
     review: async input => { reviewed = input; return { prose: 'The meaning differs in a way that could confuse someone.', misunderstanding: true }; },
   };
   const h = mount(adapters);
-  await h.press('Mode: freestyle');
+  assert.match(h.text(), /Speaking Practice/);
+  assert.doesNotMatch(h.text(), /YOUR SPEAKING NOTEBOOK|Set your intention|Speak freely or try a translation/);
+  assert.ok(h.nodes().some(node => node.props?.title === 'New Session'));
+  assert.ok(!h.nodes().some(node => node.props?.title === 'Cancel / reset attempt'));
+  await h.press('Sentence');
   await h.press('Use a random Tatoeba sentence');
   assert.equal(h.inputValue('English sentence to translate'), 'Hello!');
   assert.doesNotMatch(h.text(), /Hola\./);
@@ -123,7 +127,7 @@ test('editing a random prompt removes its Tatoeba reference before review', asyn
     assess: async (_audio, reference) => ({ provider: 'azure-speech', locale: 'es-MX', referenceText: reference, scores: {}, words: [] }),
     review: async input => { reviewed = input; return { prose: 'Good job!', misunderstanding: false }; },
   });
-  await h.press('Mode: freestyle'); await h.press('Use a random Tatoeba sentence');
+  await h.press('Sentence'); await h.press('Use a random Tatoeba sentence');
   await h.input('English sentence to translate', 'A different prompt.');
   assert.doesNotMatch(h.text(), /Tatoeba sentence #/);
   await h.press('Start recording'); await h.press('Stop and transcribe'); await h.press('Check pronunciation and wording');
