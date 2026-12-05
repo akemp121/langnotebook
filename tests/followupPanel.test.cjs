@@ -1,0 +1,67 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+function load(file, imports) {
+  const m = { exports: {} };
+  const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  new Function('require', 'exports', code)(id => imports[id] ?? require(id), m.exports);
+  return m.exports;
+}
+const session = load('src/speaking/followupSession.ts', {});
+function mount(adapter) {
+  const states = []; const cleanups = []; let index = 0; let tree;
+  const react = {
+    useState(initial) { const i = index++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial; return [states[i], v => { states[i] = v; }]; },
+    useReducer(fn, initial) { const i = index++; if (!(i in states)) states[i] = initial; return [states[i], () => { states[i] = fn(states[i]); }]; },
+    useEffect(effect) { const i = index++; if (!(i in states)) { states[i] = true; cleanups.push(effect()); } },
+  };
+  const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', practiceStyles: {} }, './followupSession': session });
+  let retried;
+  const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, onRetry: context => { retried = context; } };
+  function nodes(n) { return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
+  const h = {
+    render() { index = 0; const inner = FollowupPanel(props); tree = inner.type(inner.props); return h; },
+    nodes() { return nodes(tree); },
+    texts() { return h.nodes().filter(n => n.type === 'Text').map(n => n.props.children); },
+    question(value) { h.nodes().find(n => n.type === 'Input').props.onChangeText(value); h.render(); },
+    async press(title) { const b = h.nodes().find(n => n.type === 'Button' && n.props.title === title); assert.ok(b); assert.ok(!b.props.disabled); const pending = b.props.onPress(); h.render(); await pending; h.render(); },
+    unmount() { cleanups.forEach(fn => fn?.()); },
+    retried: () => retried,
+  };
+  return h.render();
+}
+test('repeated follow-ups show each answer once below the input, associated with its question', async () => {
+  let count = 0;
+  const h = mount(async () => ({ prose: `Answer ${++count}`, misunderstanding: false }));
+  for (let i = 1; i <= 3; i++) {
+    h.question(`Question ${i}`); await h.press('Ask follow-up');
+    const nodes = h.nodes(); const input = nodes.findIndex(n => n.type === 'Input');
+    for (let j = 1; j <= i; j++) {
+      assert.equal(h.texts().filter(t => t === `Answer ${j}`).length, 1);
+      assert.equal(h.texts().filter(t => t === `Question ${j}`).length, 1);
+      const card = nodes.find(n => n.type === 'View' && Array.isArray(n.props.children) && n.props.children.some(child => child?.props?.children === `Answer ${j}`));
+      assert.ok(card); assert.ok(nodes.indexOf(card) > input);
+      assert.equal(card.props.children.at(-1).props.accessibilityLiveRegion, 'polite');
+    }
+    assert.ok(!h.texts().some(t => typeof t === 'string' && /GPT:?/.test(t)));
+  }
+  await h.press('Retry original prompt'); assert.deepEqual(h.retried(), { targetLanguage: 'Italian' });
+  assert.ok(!h.texts().some(t => typeof t === 'string' && /^Answer /.test(t)));
+  h.unmount();
+});
+test('pending and error preserve prior answers without duplicates and allow question retry', async () => {
+  let next; let fail = false;
+  const h = mount(async () => { if (fail) throw Error(); return new Promise(resolve => { next = resolve; }); });
+  h.question('First'); const first = h.press('Ask follow-up');
+  assert.ok(h.texts().includes('Getting a follow-up answer.'));
+  next({ prose: 'First answer', misunderstanding: false }); await first;
+  fail = true; h.question('Second'); await h.press('Ask follow-up');
+  assert.equal(h.texts().filter(t => t === 'First answer').length, 1);
+  assert.ok(h.nodes().some(n => n.props.accessibilityRole === 'alert'));
+  assert.equal(h.nodes().find(n => n.type === 'Input').props.value, 'Second');
+  fail = false; const retry = h.press('Ask follow-up'); next({ prose: 'Second answer', misunderstanding: false }); await retry;
+  assert.equal(h.texts().filter(t => t === 'Second answer').length, 1);
+  assert.equal(h.texts().filter(t => t === 'First answer').length, 1);
+  h.unmount();
+});

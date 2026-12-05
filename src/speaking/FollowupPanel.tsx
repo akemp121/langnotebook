@@ -30,11 +30,11 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
   }
   return <View style={{ gap: 16 }}>
     <Text accessibilityRole="header" style={styles.sectionTitle}>Keep the conversation going</Text><Text style={styles.note}>Ask about a word, a phrase, or the feedback on this attempt.</Text>
-    {current?.turns.map((turn, i) => <View key={i} style={styles.inset}><Text style={styles.note}>YOU</Text><Text>{turn.question}</Text><Text style={styles.note}>GPT</Text><Text>{turn.answer}</Text></View>)}
     <TextInput accessibilityLabel="Follow-up question about this attempt" placeholder="Ask a follow-up question" multiline maxLength={2000} value={question} onChangeText={setQuestion} editable={!current?.busy} style={styles.input} />
     <Button title={current?.busy ? 'Asking…' : 'Ask follow-up'} disabled={!question.trim() || !current || current.busy || current.turns.length >= 12} onPress={ask} />
     {current?.error && <Text style={styles.error} accessibilityRole="alert">{current.error}</Text>}
-    <Text accessibilityLiveRegion="polite">{current?.busy ? 'Getting a follow-up answer.' : current?.turns.at(-1)?.answer}</Text>
+    <Text accessibilityLiveRegion="polite">{current?.busy ? 'Getting a follow-up answer.' : ''}</Text>
+    {current.turns.map((turn, i) => <View key={i} style={styles.inset}><Text style={styles.note}>Your question</Text><Text>{turn.question}</Text><Text accessibilityLiveRegion="polite">{turn.answer}</Text></View>)}
     {current && current.turns.length >= 12 && <Text>Follow-up limit reached. Retry the original prompt for a new attempt.</Text>}
     <Button title="Retry original prompt" onPress={() => { const context = current.retry(); setQuestion(''); render(); if (context) onRetry(context); }} />
     <Text style={styles.note}>This conversation is temporary and clears when you leave or retry.</Text>
