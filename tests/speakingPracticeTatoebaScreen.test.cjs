@@ -334,6 +334,49 @@ function assertNoAttribution(h) {
   assert.doesNotMatch(h.text(), /Tatoeba|CC BY|licensed under|creativecommons|https?:\/\//i);
 }
 
+for (const language of ['Spanish', 'Italian']) {
+  for (const customPrompt of [false, true]) {
+    for (const approved of [false, true]) {
+      test(`${language} ${customPrompt ? 'custom' : 'paired'} prompt: ${approved ? 'approved' : 'unapproved'} example has no attribution or source links`, async () => {
+        const prompt = pairs.getTatoebaPrompts(language)[0];
+        const prose = 'Reviewer feedback remains unchanged.\nThis is the second line.';
+        let finishReview; let input;
+        const h = mount({
+          transcribe: async () => ({ text: 'Recorded words' }),
+          assess: async () => ({ words: [], locale: language === 'Spanish' ? 'es-MX' : 'it-IT' }),
+          review: value => { input = value; return new Promise(resolve => { finishReview = resolve; }); },
+        });
+        if (language === 'Italian') { await h.press('Target language: Spanish'); await h.press('Italian'); }
+        await h.press('Sentence'); await h.press('Use a random Tatoeba sentence');
+        if (customPrompt) {
+          await h.press('Edit English sentence');
+          await h.input('English sentence to translate', 'A custom English prompt.');
+          await h.press('Done editing');
+        }
+        assert.equal(h.text().includes(prompt.target), false);
+        assertNoAttribution(h);
+        await h.press('Start recording'); await h.press('Stop and transcribe');
+        assert.equal(h.text().includes(prompt.target), false);
+        const pending = h.press('Get Feedback');
+        await Promise.resolve(); h.render();
+        assert.equal(typeof finishReview, 'function');
+        assert.equal(h.text().includes(prompt.target), false, 'example stays hidden while review is pending');
+        assertNoAttribution(h);
+        finishReview({ prose, misunderstanding: approved }); await pending;
+        assert.equal(input.context.targetLanguage, language);
+        assert.equal(!!input.context.translation.pair, !customPrompt);
+        const examples = h.nodes().filter(node => node.type === 'Text' && Array.isArray(node.props.children) && node.props.children[0] === 'Example: ');
+        assert.equal(examples.length, approved && !customPrompt ? 1 : 0);
+        if (examples.length) assert.equal(examples[0].props.children[1], prompt.target);
+        else assert.equal(h.text().includes(prompt.target), false);
+        assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prose));
+        assertNoAttribution(h);
+        h.unmount();
+      });
+    }
+  }
+}
+
 test('random prompt hides attribution while reviewer retains the pair and approved canonical example', async () => {
   let reviewed;
   const adapters = {
