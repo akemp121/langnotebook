@@ -39,7 +39,7 @@
 ### 4. Implement transcript review and results panels
 
 - [x] **4.1** Render the post-transcription state shown in `practice-transcription.png`: a “Transcription” heading, editable transcript, `Get Feedback` action, and `Re-Record` action.
-- [ ] **4.2** Wire `Get Feedback` to the existing transcript-confirmation and assessment/review flow. Wire `Re-Record` to discard the current recording/transcript and return to the recording-ready state without changing the selected setup.
+- [x] **4.2** Wire `Get Feedback` to the existing transcript-confirmation and assessment/review flow. Wire `Re-Record` to discard the current recording/transcript and return to the recording-ready state without changing the selected setup.
 - [ ] **4.3** Render results in the main panel as shown in `pratcice-results.png`: “Results” heading, word-level score colors, and the existing GPT-generated feedback prose unchanged.
 - [ ] **4.4** Preserve the current conditional canonical-example behavior when review approves it, but do not render Tatoeba attribution or source links.
 - [ ] **4.5** Remove technical/provider-facing explanatory copy from the redesigned screen, including Azure terminology and implementation caveats. Do not rewrite or post-process the GPT-generated prose or follow-up answers.

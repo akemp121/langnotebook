@@ -192,6 +192,70 @@ test('transcript review presents editable words and feedback/re-record actions',
   h.unmount();
 });
 
+for (const mode of ['Freestyle', 'Sentence']) {
+  for (const previousStage of ['confirmation', 'assessment-failure', 'review-failure']) {
+    test(`${mode}: Re-Record from ${previousStage} discards audio and Get Feedback uses only the new attempt`, async () => {
+      const recordings = [{ uri: 'discarded.wav' }, { uri: 'replacement.wav' }];
+      const calls = [];
+      let recording = 0; let reviewed; let release;
+      const h = mount({
+        transcribe: async audio => { calls.push(['transcribe', audio]); return { text: `Original words ${recording}` }; },
+        assess: async (audio, reference) => {
+          calls.push(['assess', audio, reference]);
+          if (recording === 1 && previousStage === 'assessment-failure') throw Error('failed');
+          return { words: [], locale: 'it-IT', referenceText: reference };
+        },
+        review: async input => {
+          calls.push(['review', input]);
+          if (recording === 1 && previousStage === 'review-failure') throw Error('failed');
+          reviewed = input; return { prose: 'Fresh feedback', misunderstanding: false };
+        },
+      }, {
+        start: async () => { recording++; },
+        stop: async () => recordings[recording - 1],
+        cancel: () => { calls.push(['release']); return new Promise(resolve => { release = resolve; }); },
+      });
+      await h.press('Target language: Spanish'); await h.press('Italian');
+      const prompt = pairs.getTatoebaPrompts('Italian')[0];
+      if (mode === 'Sentence') { await h.press('Sentence'); await h.press('Use a random Tatoeba sentence'); }
+      await h.press('Start recording'); await h.press('Stop and transcribe');
+      await h.input('Confirmed transcript', 'Discard these edits');
+      if (previousStage !== 'confirmation') {
+        await h.press('Get Feedback');
+        assert.ok(h.nodes().some(node => node.props?.accessibilityRole === 'alert'));
+      }
+      const rerecord = h.press('Re-Record'); h.render();
+      assert.deepEqual(calls.at(-1), ['release']);
+      assert.equal(h.inputValue('Confirmed transcript'), undefined);
+      assert.ok(!h.nodes().some(node => node.props?.title === 'Start recording'));
+      release(); await rerecord;
+      assert.ok(h.nodes().some(node => node.props?.title === 'Target language: Italian'));
+      assert.equal(h.nodes().find(node => node.props?.title === mode).props.accessibilityState.checked, true);
+      if (mode === 'Sentence') assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prompt.english));
+      assert.ok(!h.nodes().some(node => node.props?.accessibilityRole === 'alert'));
+      const firstAttemptCalls = calls.length;
+      await h.press('Start recording'); await h.press('Stop and transcribe');
+      assert.equal(h.inputValue('Confirmed transcript'), 'Original words 2');
+      assert.equal(calls.length, firstAttemptCalls + 1, 'assessment waits for explicit confirmation');
+      await h.input('Confirmed transcript', '  Confirmed new words  ');
+      await h.press('Get Feedback');
+      assert.deepEqual(calls.slice(firstAttemptCalls).map(call => call[0]), ['transcribe', 'assess', 'review']);
+      assert.equal(calls[firstAttemptCalls][1], recordings[1]);
+      assert.equal(calls[firstAttemptCalls + 1][1], recordings[1]);
+      assert.equal(calls[firstAttemptCalls + 1][2], 'Confirmed new words');
+      assert.equal(reviewed.transcription, 'Original words 2');
+      assert.equal(reviewed.confirmedReference, 'Confirmed new words');
+      assert.equal(reviewed.context.targetLanguage, 'Italian');
+      if (mode === 'Sentence') {
+        assert.equal(reviewed.context.translation.english, prompt.english);
+        assert.equal(reviewed.context.translation.pair.target, prompt.target);
+      } else assert.equal(reviewed.context.translation, undefined);
+      assert.match(h.text(), /Fresh feedback/);
+      h.unmount();
+    });
+  }
+}
+
 for (const failedStage of ['start', 'stop']) {
   test(`${failedStage} capture errors occupy the status above the microphone and clear on retry`, async () => {
     let failing = true;
