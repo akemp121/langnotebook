@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
-import { PracticeStatus, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from './PracticeUI';
+import { PracticeFollowupHistory, PracticeStatus, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from './PracticeUI';
 import type { PracticeContext, ReviewerInput } from './combinedFeedback';
 import { FollowupSession, followupApi, type FollowupAdapter } from './followupSession';
 
@@ -51,7 +51,7 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     </View>}
     {current?.error && <PracticeStatus error>{current.error}</PracticeStatus>}
     <PracticeStatus>{current?.busy ? 'Getting a follow-up answer.' : ''}</PracticeStatus>
-    {current.turns.map((turn, i) => <View key={i} style={styles.followupExchange}>
+    {current.turns.length > 0 && <PracticeFollowupHistory>{current.turns.map((turn, i) => <View key={i} style={styles.followupExchange}>
       <View style={styles.followupResponseRow}>
         <Text style={styles.followupSpeaker}>You:</Text>
         <Text style={styles.followupResponse}>{turn.question}</Text>
@@ -60,7 +60,7 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
         <Text style={styles.followupSpeaker}>Agent:</Text>
         <PracticeStatus style={styles.followupResponse}>{turn.answer}</PracticeStatus>
       </View>
-    </View>)}
+    </View>)}</PracticeFollowupHistory>}
   </View> : null;
   return <View style={styles.resultsWithActions}>
     {renderPanel ? renderPanel(content) : content}

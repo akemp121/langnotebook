@@ -9,8 +9,8 @@ let platform = 'web';
 const announcements = [];
 const m = { exports: {} };
 const code = ts.transpileModule(fs.readFileSync('src/speaking/PracticeUI.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-new Function('require', 'exports', code)(id => id === 'react' ? { useState: () => [focused, value => { focused = value; }], useEffect: effect => effect() } : id === 'react-native' ? { Platform: { get OS() { return platform; } }, AccessibilityInfo: { announceForAccessibility: text => announcements.push(text) }, useWindowDimensions: () => viewport, Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: value => value } } : id === '../styles/theme' ? theme : require(id), m.exports);
-const { practiceStyles: styles, PracticeButton, PracticeModeSelector, PracticeHeader, PracticeLanguageSelector, PracticeNewSessionButton, PracticePanel, PracticeControl, PracticeStatus } = m.exports;
+new Function('require', 'exports', code)(id => id === 'react' ? { useState: () => [focused, value => { focused = value; }], useEffect: effect => effect() } : id === 'react-native' ? { Platform: { get OS() { return platform; } }, AccessibilityInfo: { announceForAccessibility: text => announcements.push(text) }, useWindowDimensions: () => ({ height: 800, ...viewport }), ScrollView: 'ScrollView', Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: value => value } } : id === '../styles/theme' ? theme : require(id), m.exports);
+const { practiceStyles: styles, PracticeButton, PracticeModeSelector, PracticeHeader, PracticeLanguageSelector, PracticeNewSessionButton, PracticePanel, PracticeControl, PracticeStatus, PracticeFollowupHistory } = m.exports;
 const flatten = values => Object.assign({}, ...values.flat(Infinity).filter(Boolean));
 
 test('ScreenShell retains safe-area containment and a vertically scrollable full-height page', () => {
@@ -30,6 +30,26 @@ test('ScreenShell retains safe-area containment and a vertically scrollable full
   assert.equal(flatten(scroll.props.contentContainerStyle).flexGrow, 1);
   assert.equal(scroll.props.horizontal, undefined);
   assert.equal(scroll.props.children.props.children, 'Practice');
+});
+
+test('follow-up history is independently scrollable and bounded across viewport sizes', () => {
+  try {
+    const children = Array.from({ length: 20 }, (_, i) => `Exchange ${i}`);
+    for (const [height, expectedMax] of [[320, 160], [640, 256], [800, 320], [1200, 360]]) {
+      viewport = { width: 320, height, fontScale: 1 };
+      const history = PracticeFollowupHistory({ children });
+      assert.equal(history.type, 'ScrollView');
+      assert.equal(flatten(history.props.style).maxHeight, expectedMax);
+      assert.equal(flatten(history.props.style).height, undefined, 'short histories do not reserve fixed height');
+      assert.equal(history.props.nestedScrollEnabled, true);
+      assert.equal(history.props.focusable, true);
+      assert.equal(history.props.accessibilityLabel, 'Follow-up history');
+      assert.equal(history.props.keyboardShouldPersistTaps, 'handled');
+      assert.equal(history.props.showsVerticalScrollIndicator, true);
+      assert.equal(history.props.horizontal, undefined);
+      assert.equal(history.props.children, children, 'all exchanges remain reachable');
+    }
+  } finally { viewport = { width: 1024, fontScale: 1 }; }
 });
 
 test('controls expose focus feedback, expanded language state, and checked modes', () => {

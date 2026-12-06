@@ -22,7 +22,7 @@ function mount(adapter, renderPanel, onViewChange) {
       }
     },
   };
-  const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', PracticeStatus: props => ({ type: 'Text', props: { ...props, accessibilityLiveRegion: props.error ? 'assertive' : 'polite', accessibilityRole: props.error ? 'alert' : 'text' } }), practiceStyles: {} }, './followupSession': session });
+  const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeFollowupHistory: 'History', PracticeButton: 'Button', PracticeText: 'Text', PracticeStatus: props => ({ type: 'Text', props: { ...props, accessibilityLiveRegion: props.error ? 'assertive' : 'polite', accessibilityRole: props.error ? 'alert' : 'text' } }), practiceStyles: {} }, './followupSession': session });
   let retried;
   const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, renderPanel, onViewChange, onRetry: context => { retried = context; } };
   function nodes(n) { if (n && typeof n.type === 'function') return nodes(n.type(n.props)); return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
@@ -276,6 +276,12 @@ test('ongoing exchanges retain every ordered pair through repeated later failure
     assert.ok(h.nodes().some(node => node.props?.title === 'Retry'));
   }
   assert.equal(requests.length, 20);
+  const historyArea = h.nodes().find(node => node.type === 'History');
+  assert.ok(historyArea);
+  assert.equal(h.nodes(historyArea).filter(node => node.type === 'Text' && /^Answer \d+$/.test(node.props.children)).length, 16);
+  await h.press('Ask Question');
+  assert.ok(!h.nodes(h.nodes().find(node => node.type === 'History')).some(node => node.type === 'Input'));
+  assert.ok(h.nodes().some(node => node.type === 'Input'));
   assert.ok(!h.texts().some(text => typeof text === 'string' && /limit reached/i.test(text)));
   h.unmount();
 });

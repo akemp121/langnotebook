@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Text as NativeText, TextInput, View, Pressable, type TextProps, type ButtonProps, type PressableProps, AccessibilityInfo, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text as NativeText, TextInput, View, ScrollView, Pressable, type TextProps, type ButtonProps, type PressableProps, AccessibilityInfo, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { fonts, palette, radii, spacing } from '../styles/theme';
 
 /** Preserve native accessibility/live-region props while applying notebook typography. */
@@ -116,6 +116,17 @@ export function PracticeTranscriptReview({ value, busy, onChange, onConfirm, onR
   </View>;
 }
 
+export function PracticeFollowupHistory({ children }: { children: ReactNode }) {
+  const { height } = useWindowDimensions();
+  // Bound only history, not the surrounding panel, composer, or page.
+  const maxHeight = Math.min(360, Math.max(160, height * 0.4));
+  return <ScrollView accessibilityLabel="Follow-up history" focusable nestedScrollEnabled
+    keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator
+    style={[practiceStyles.followupHistory, { maxHeight }]} contentContainerStyle={practiceStyles.followupHistoryContent}>
+    {children}
+  </ScrollView>;
+}
+
 export function PracticeResults({ words, prose, children }: { words: ReactNode; prose: string; children?: ReactNode }) {
   return <View style={practiceStyles.results}>
     <PracticeText accessibilityRole="header" style={practiceStyles.sectionTitle}>Results</PracticeText>
@@ -174,6 +185,8 @@ export const practiceStyles = StyleSheet.create({
   backButton: { alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 22, paddingHorizontal: 0, paddingVertical: 0, marginBottom: spacing.sm },
   backLabel: { fontSize: 30, lineHeight: 36 },
   note: { fontFamily: fonts.body, color: palette.mutedText, fontSize: 14, lineHeight: 22 },
+  followupHistory: { width: '100%', flexGrow: 0, flexShrink: 1 },
+  followupHistoryContent: { gap: spacing.lg, padding: spacing.xs },
   followupExchange: { width: '100%', gap: spacing.md },
   followupResponseRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-start', gap: spacing.xs, maxWidth: '100%' },
   followupSpeaker: { fontWeight: '600', color: palette.mutedText },
