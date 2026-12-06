@@ -34,7 +34,7 @@
 - [x] **3.4** Keep sentence text and selected target-language context in the existing `PracticeContext` passed to the reviewer. Do not render Tatoeba attribution, source links, or license text on this screen.
 - [x] **3.5** Make the microphone action start capture from either ready state and stop capture while recording. While capture is active, show `Recording...` above the microphone control; stopping proceeds to transcription.
 - [x] **3.6** Show start/stop/capture errors in that same status location above the microphone control. Keep controls disabled or relabeled during pending work to prevent duplicate submissions.
-- [ ] **3.7** Make `New Session` invoke the existing reset flow, clear the attempt, transcript, result, and follow-up exchange/composer state, and return to ready-to-record while retaining language, mode, and prompt.
+- [x] **3.7** Make `New Session` invoke the existing reset flow, clear the attempt, transcript, result, and follow-up exchange/composer state, and return to ready-to-record while retaining language, mode, and prompt.
 
 ### 4. Implement transcript review and results panels
 

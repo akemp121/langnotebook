@@ -55,6 +55,28 @@ test('repeated follow-ups show each answer once below the input, associated with
   assert.ok(!h.texts().some(t => typeof t === 'string' && /^Answer /.test(t)));
   h.unmount();
 });
+test('unmounting for a new session discards answered history, composer draft and late answers', async () => {
+  let finish;
+  let count = 0;
+  const adapter = async () => ++count === 1 ? { prose: 'Old answer', misunderstanding: false } : new Promise(resolve => { finish = resolve; });
+  const old = mount(adapter);
+  old.question('Old question'); await old.press('Ask follow-up');
+  old.question('Pending question');
+  const pending = old.press('Ask follow-up');
+  old.unmount();
+  const fresh = mount(adapter);
+  finish({ prose: 'Late answer', misunderstanding: false }); await pending;
+  assert.ok(!fresh.texts().some(text => ['Old answer', 'Old question', 'Pending question', 'Late answer'].includes(text)));
+  assert.ok(!fresh.nodes().some(node => node.type === 'Input'));
+  await fresh.press('Ask Question');
+  assert.equal(fresh.nodes().find(node => node.type === 'Input').props.value, '');
+  fresh.question('Unsent draft'); fresh.unmount();
+  const next = mount(adapter);
+  await next.press('Ask Question');
+  assert.equal(next.nodes().find(node => node.type === 'Input').props.value, '');
+  next.unmount();
+});
+
 test('pending and error preserve prior answers without duplicates and allow question retry', async () => {
   let next; let fail = false;
   const h = mount(async () => { if (fail) throw Error(); return new Promise(resolve => { next = resolve; }); });

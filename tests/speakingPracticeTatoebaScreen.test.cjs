@@ -361,6 +361,61 @@ test('screen reuses the audio pipeline and hands unchanged review context and pr
   h.unmount();
 });
 
+for (const stage of ['recording', 'transcript', 'results', 'follow-up-composition', 'results-with-follow-up-history']) {
+  test(`New Session clears ${stage} and keeps language, sentence mode, and prompt`, async () => {
+    let cancellations = 0;
+    let transcriptions = 0;
+    const h = mount({
+      transcribe: async () => ({ text: `Transcript ${++transcriptions}` }),
+      assess: async () => ({ words: [], locale: 'it-IT' }),
+      review: async () => ({ prose: 'Previous feedback', misunderstanding: false }),
+    }, { cancel: async () => { cancellations++; } });
+    await h.press('Target language: Spanish'); await h.press('Italian');
+    await h.press('Sentence'); await h.press('Edit English sentence');
+    await h.input('English sentence to translate', 'Keep this custom sentence.');
+    await h.press('Done editing'); await h.press('Start recording');
+    if (stage !== 'recording') await h.press('Stop and transcribe');
+    if (!['recording', 'transcript'].includes(stage)) {
+      await h.press('Check pronunciation and wording');
+      const panel = h.nodes().find(node => node.type === 'FollowupPanel');
+      assert.ok(panel);
+      if (stage.startsWith('follow-up') || stage.endsWith('history')) { panel.props.onViewChange(stage); h.render(); }
+    }
+    const reset = h.press('New Session'); h.render();
+    assert.ok(!h.nodes().some(node => node.type === 'FollowupPanel'));
+    assert.equal(h.inputValue('Confirmed transcript'), undefined);
+    assert.doesNotMatch(h.text(), /Previous feedback|Transcript 1|Recording\.\.\./);
+    assert.equal(h.nodes().find(node => node.props?.title === 'New Session').props.disabled, true);
+    await reset;
+    assert.equal(cancellations, 1);
+    assert.ok(h.nodes().some(node => node.props?.title === 'Target language: Italian'));
+    assert.equal(h.nodes().find(node => node.props?.title === 'Sentence').props.accessibilityState.checked, true);
+    assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'Keep this custom sentence.'));
+    assert.equal(h.nodes().find(node => node.props?.title === 'Start recording').props.disabled, false);
+    await h.press('Start recording'); await h.press('Stop and transcribe');
+    assert.equal(h.inputValue('Confirmed transcript'), `Transcript ${transcriptions}`);
+    assert.ok(!h.nodes().some(node => node.type === 'FollowupPanel'));
+    h.unmount();
+  });
+}
+
+test('New Session retains freestyle and ignores transcription completing after reset', async () => {
+  let finish;
+  const h = mount({ transcribe: () => new Promise(resolve => { finish = resolve; }) });
+  await h.press('Start recording');
+  const pending = h.press('Stop and transcribe');
+  await Promise.resolve(); h.render();
+  assert.equal(typeof finish, 'function');
+  await h.press('New Session');
+  assert.match(h.text(), /Start speaking…/);
+  assert.equal(h.nodes().find(node => node.props?.title === 'Freestyle').props.accessibilityState.checked, true);
+  finish({ text: 'Stale transcription' }); await pending;
+  assert.equal(h.inputValue('Confirmed transcript'), undefined);
+  assert.doesNotMatch(h.text(), /Stale transcription/);
+  assert.ok(h.nodes().some(node => node.props?.title === 'Start recording'));
+  h.unmount();
+});
+
 for (const pendingStage of ['start', 'stop', 'transcription', 'assessment', 'review']) {
   test(`back invalidates pending ${pendingStage} before capture cleanup finishes`, async () => {
     let resolveWork; let resolveCleanup;

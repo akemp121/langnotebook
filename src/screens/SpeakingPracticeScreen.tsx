@@ -63,6 +63,9 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   }, [session]);
   useEffect(() => invalidateAttempt, [invalidateAttempt]);
   async function reset(context?: PracticeContext) {
+    // Dropping reviewInput unmounts FollowupPanel, discarding its session and draft.
+    // With no retry context, leave the selected language, mode, and prompt untouched.
+    setDropdown(false);
     setEditingPrompt(false);
     setResultsView('results');
     invalidateAttempt(); setReference(''); setOriginalTranscript(''); setReviewInput(undefined); setError(''); setPhase('resetting'); render();
@@ -143,7 +146,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       <PracticeLanguageSelector language={language} expanded={dropdown} disabled={!ready} onToggle={() => setDropdown(v => !v)}
         onSelect={value => { setLanguage(value); setTatoebaPrompt(undefined); setDropdown(false); }} />
       <PracticeModeSelector sentence={translation} disabled={!ready} onChange={value => { setEditingPrompt(false); setTranslation(value); }} />
-      <PracticeNewSessionButton disabled={phase === 'resetting' || phase === 'leaving'} onPress={() => { setDropdown(false); void reset(); }} />
+      <PracticeNewSessionButton disabled={phase === 'resetting' || phase === 'leaving'} onPress={() => reset()} />
     </PracticeHeader>
     {view === 'ready/sentence' && <PracticeSentencePrompt value={english} editing={editingPrompt}
       onEdit={() => setEditingPrompt(true)} onDone={() => setEditingPrompt(false)}
