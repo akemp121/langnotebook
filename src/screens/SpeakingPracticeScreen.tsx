@@ -163,7 +163,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     {state.stage === 'failed' && <PracticeStatus error>{state.message}</PracticeStatus>}
     {showingResults && state.stage === 'complete' && <PracticeResults prose={state.feedback.prose}
       words={state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}>
-      {state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text></View>}{reviewInput && <FollowupPanel onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => { void reset(context); }} />}</PracticeResults>}
+      {state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text></View>}{reviewInput && <FollowupPanel onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => reset(context)} />}</PracticeResults>}
     {state.stage === 'failed' && state.failedStage === 'transcription' && <Button title="Retry transcription" disabled={phase === 'processing'} onPress={retryTranscription} />}
     </PracticePanel>
   </View></ScreenShell>;

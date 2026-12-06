@@ -9,7 +9,7 @@ export function FollowupPanel(props: PanelProps) {
   return <AttemptFollowupPanel key={JSON.stringify([props.attempt, props.summary])} {...props} />;
 }
 type PanelProps = {
-  attempt: ReviewerInput; summary: string; onRetry: (context: PracticeContext) => void; adapter?: FollowupAdapter;
+  attempt: ReviewerInput; summary: string; onRetry: (context: PracticeContext) => void | Promise<void>; adapter?: FollowupAdapter;
   onViewChange?: (view: 'results' | 'follow-up-composition' | 'results-with-follow-up-history') => void;
 };
 function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi, onViewChange }: PanelProps) {
@@ -40,6 +40,6 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     <PracticeStatus>{current?.busy ? 'Getting a follow-up answer.' : ''}</PracticeStatus>
     {current.turns.map((turn, i) => <View key={i} style={styles.inset}><Text style={styles.note}>Your question</Text><Text>{turn.question}</Text><PracticeStatus style={styles.body}>{turn.answer}</PracticeStatus></View>)}
     {current && current.turns.length >= 12 && <Text>Follow-up limit reached. Retry the original prompt for a new attempt.</Text>}
-    <Button title="Retry original prompt" onPress={() => { const context = current.retry(); setQuestion(''); render(); if (context) onRetry(context); }} />
+    <Button title="Retry" onPress={async () => { const context = current.retry(); setQuestion(''); setComposing(false); render(); if (context) await onRetry(context); }} />
   </View>;
 }

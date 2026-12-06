@@ -516,9 +516,13 @@ test('screen reuses the audio pipeline and hands unchanged review context and pr
   const followup = h.nodes().find(node => node.type === 'FollowupPanel');
   assert.deepEqual(followup.props.attempt, reviewerInput);
   assert.equal(followup.props.summary, prose);
-  followup.props.onRetry(reviewerInput.context);
   // Retry uses the same reset flow and retains the original setup.
-  await Promise.resolve(); h.render();
+  await followup.props.onRetry(reviewerInput.context); h.render();
+  assert.equal(h.inputValue('Confirmed transcript'), undefined);
+  assert.ok(!h.nodes().some(node => node.type === 'FollowupPanel'));
+  assert.ok(!h.nodes().some(node => node.type === 'Text' && node.props.children === prose));
+  assert.equal(h.nodes().find(node => node.props?.title === 'Sentence').props.accessibilityState.checked, true);
+  assert.ok(h.nodes().some(node => node.props?.title === 'Target language: Spanish'));
   assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prompt.english));
   assert.equal(h.inputValue('English sentence to translate'), undefined);
   assert.ok(h.nodes().some(node => node.props?.title === 'Start recording'));

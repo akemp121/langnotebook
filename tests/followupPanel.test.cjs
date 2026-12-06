@@ -51,10 +51,35 @@ test('repeated follow-ups show each answer once below the input, associated with
     }
     assert.ok(!h.texts().some(t => typeof t === 'string' && /GPT:?/.test(t)));
   }
-  await h.press('Retry original prompt'); assert.deepEqual(h.retried(), { targetLanguage: 'Italian' });
+  await h.press('Retry'); assert.deepEqual(h.retried(), { targetLanguage: 'Italian' });
   assert.ok(!h.texts().some(t => typeof t === 'string' && /^Answer /.test(t)));
   h.unmount();
 });
+test('Retry is available before any question and clears an open draft', async () => {
+  const h = mount(async () => ({ prose: 'Unused', misunderstanding: false }));
+  assert.ok(h.nodes().some(node => node.type === 'Button' && node.props.title === 'Retry'));
+  h.question('Discard this draft');
+  await h.press('Retry');
+  assert.deepEqual(h.retried(), { targetLanguage: 'Italian' });
+  assert.ok(!h.nodes().some(node => node.type === 'Input'));
+  await h.press('Ask Question');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.value, '');
+  h.unmount();
+});
+
+test('Retry clears pending follow-up history and ignores the late answer', async () => {
+  let finish;
+  const h = mount(() => new Promise(resolve => { finish = resolve; }));
+  h.question('Pending question');
+  const pending = h.press('Ask follow-up');
+  await h.press('Retry');
+  assert.deepEqual(h.retried(), { targetLanguage: 'Italian' });
+  finish({ prose: 'Late answer', misunderstanding: false }); await pending;
+  assert.ok(!h.texts().includes('Late answer'));
+  assert.ok(!h.nodes().some(node => node.type === 'Input'));
+  h.unmount();
+});
+
 test('unmounting for a new session discards answered history, composer draft and late answers', async () => {
   let finish;
   let count = 0;

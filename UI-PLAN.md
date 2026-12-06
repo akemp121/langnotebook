@@ -44,7 +44,7 @@
 - [x] **4.4** Preserve the current conditional canonical-example behavior when review approves it, but do not render Tatoeba attribution or source links.
 - [x] **4.5** Remove technical/provider-facing explanatory copy from the redesigned screen, including Azure terminology and implementation caveats. Do not rewrite or post-process the GPT-generated prose or follow-up answers.
 - [x] **4.6** Change the word popup text in `src/speaking/WordFeedback.tsx` (and related tests) to `Score: <value>`. Keep the existing score colors, popup positioning, dismissal, and tap/hover/focus access across native and web.
-- [ ] **4.7** Keep `Retry` available in the results state, as shown in `pratcice-results.png`; wire it to the existing reset/retry behavior.
+- [x] **4.7** Keep `Retry` available in the results state, as shown in `pratcice-results.png`; wire it to the existing reset/retry behavior.
 
 ### 5. Implement the inline follow-up composer and history
 
