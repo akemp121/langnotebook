@@ -72,6 +72,17 @@ test('ready prompt and microphone are centered without a fixed panel height or e
   assert.equal(emptyStyle.paddingVertical, 0);
 });
 
+test('results styling centers wrapping words and readable feedback without fixed heights', () => {
+  assert.equal(styles.results.width, '100%');
+  assert.equal(styles.results.height, undefined);
+  assert.equal(styles.words.flexWrap, 'wrap');
+  assert.equal(styles.words.justifyContent, 'center');
+  assert.equal(styles.feedbackProse.textAlign, 'center');
+  assert.equal(styles.feedbackProse.fontSize, 16);
+  assert.equal(styles.feedbackProse.lineHeight, 24);
+  assert.equal(styles.feedbackProse.numberOfLines, undefined);
+});
+
 test('practice visual system uses a white narrow column, geometric headings and borderless gray panel', () => {
   assert.equal(styles.content.backgroundColor, '#fff');
   assert.equal(styles.content.maxWidth, 640);

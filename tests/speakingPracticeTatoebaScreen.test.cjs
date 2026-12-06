@@ -280,6 +280,37 @@ for (const failedStage of ['start', 'stop']) {
   });
 }
 
+test('results panel renders scored words in order and preserves reviewer prose and follow-up summary', async () => {
+  const words = [
+    { word: 'Creo', accuracyScore: 95 },
+    { word: 'tenemos', accuracyScore: 40 },
+    { word: 'actividad', accuracyScore: 65 },
+    { word: 'ahora' },
+  ];
+  const prose = 'The sentence flows very well.\n\nKeep practicing “tenemos” and “actividad”.';
+  const h = mount({
+    transcribe: async () => ({ text: 'Creo tenemos actividad ahora' }),
+    assess: async () => ({ words, locale: 'es-MX' }),
+    review: async () => ({ prose, misunderstanding: false }),
+  });
+  await h.press('Start recording'); await h.press('Stop and transcribe');
+  assert.ok(!h.nodes().some(node => node.type === 'Text' && node.props.children === 'Results'));
+  await h.press('Get Feedback');
+  const nodes = h.nodes();
+  const heading = nodes.find(node => node.type === 'Text' && node.props.children === 'Results');
+  assert.equal(heading.props.accessibilityRole, 'header');
+  const scored = nodes.filter(node => node.type === 'WordFeedback');
+  assert.equal(scored.length, words.length);
+  scored.forEach((node, index) => assert.equal(node.props.word, words[index]));
+  const feedback = nodes.find(node => node.type === 'Text' && node.props.children === prose);
+  assert.ok(feedback);
+  assert.ok(nodes.indexOf(heading) < nodes.indexOf(scored[0]));
+  assert.ok(nodes.indexOf(scored.at(-1)) < nodes.indexOf(feedback));
+  assert.doesNotMatch(h.text(), /Your feedback|Azure estimates depend|Example:/);
+  assert.equal(nodes.find(node => node.type === 'FollowupPanel').props.summary, prose);
+  h.unmount();
+});
+
 test('rapid feedback confirmation submits assessment and review only once', async () => {
   let assessments = 0; let reviews = 0; let resolveAssessment;
   const h = mount({

@@ -116,6 +116,15 @@ export function PracticeTranscriptReview({ value, busy, onChange, onConfirm, onR
   </View>;
 }
 
+export function PracticeResults({ words, prose, children }: { words: ReactNode; prose: string; children?: ReactNode }) {
+  return <View style={practiceStyles.results}>
+    <PracticeText accessibilityRole="header" style={practiceStyles.sectionTitle}>Results</PracticeText>
+    <View style={practiceStyles.words}>{words}</View>
+    <PracticeText style={practiceStyles.feedbackProse}>{prose}</PracticeText>
+    {children}
+  </View>;
+}
+
 export function PracticePanel({ children }: { children: ReactNode }) {
   const { width } = useWindowDimensions();
   return <View style={[practiceStyles.card, width < 600 && practiceStyles.compactCard]}>{children}</View>;
@@ -165,6 +174,8 @@ export const practiceStyles = StyleSheet.create({
   backButton: { alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 22, paddingHorizontal: 0, paddingVertical: 0, marginBottom: spacing.sm },
   backLabel: { fontSize: 30, lineHeight: 36 },
   note: { fontFamily: fonts.body, color: palette.mutedText, fontSize: 14, lineHeight: 22 },
+  results: { width: '100%', gap: spacing.md },
+  feedbackProse: { color: palette.mutedText, textAlign: 'center', fontSize: 16, lineHeight: 24 },
   transcriptReview: { width: '100%', alignItems: 'center', gap: spacing.sm },
   transcriptInput: { minHeight: 48, paddingVertical: spacing.sm, paddingHorizontal: 0, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0, textAlign: 'center', fontWeight: '600' },
   transcriptActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, maxWidth: '100%' },
