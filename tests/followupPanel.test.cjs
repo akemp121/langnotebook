@@ -45,7 +45,7 @@ test('normal results show light Ask Question and dark Retry actions below the pa
   const retry = nodes.find(node => node.props?.title === 'Retry');
   assert.equal(ask.props.variant, 'secondary');
   assert.equal(retry.props.variant, undefined);
-  const row = nodes.find(node => node.type === 'View' && Array.isArray(node.props.children) && node.props.children.includes(ask) && node.props.children.includes(retry));
+  const row = nodes.find(node => node.type === 'View' && node.props.children?.props?.children?.includes(ask));
   assert.ok(row);
   const wrapper = nodes.find(node => node.type === 'View' && node.props.children?.[0] === panel);
   assert.equal(wrapper.props.children[1], row);
@@ -54,7 +54,18 @@ test('normal results show light Ask Question and dark Retry actions below the pa
   await h.press('Ask Question');
   const composingPanel = h.nodes().find(node => node.type === 'Panel');
   assert.ok(composingPanel.props.children, 'composer is rendered in the panel slot');
-  assert.ok(h.nodes().some(node => node.type === 'Input'));
+  const input = h.nodes().find(node => node.type === 'Input');
+  assert.ok(input);
+  assert.equal(input.props.autoFocus, true);
+  assert.equal(input.props.multiline, true);
+  assert.equal(input.props.maxLength, 2000);
+  assert.ok(h.texts().includes('Follow-Up'));
+  assert.equal(h.nodes().find(node => node.props?.title === 'Send').props.disabled, true);
+  h.question('   ');
+  assert.equal(h.nodes().find(node => node.props?.title === 'Send').props.disabled, true);
+  h.question('Explain this');
+  assert.equal(h.nodes().find(node => node.props?.title === 'Send').props.disabled, false);
+  assert.equal(h.nodes().find(node => node.props?.title === 'Cancel').props.variant, 'secondary');
   h.unmount();
 });
 
@@ -62,7 +73,7 @@ test('repeated follow-ups show each answer once below the input, associated with
   let count = 0;
   const h = mount(async () => ({ prose: `Answer ${++count}`, misunderstanding: false }));
   for (let i = 1; i <= 3; i++) {
-    h.question(`Question ${i}`); await h.press('Ask follow-up');
+    h.question(`Question ${i}`); await h.press('Send');
     const nodes = h.nodes(); const input = nodes.findIndex(n => n.type === 'Input');
     for (let j = 1; j <= i; j++) {
       assert.equal(h.texts().filter(t => t === `Answer ${j}`).length, 1);
@@ -81,6 +92,7 @@ test('Retry is available before any question and clears an open draft', async ()
   const h = mount(async () => ({ prose: 'Unused', misunderstanding: false }));
   assert.ok(h.nodes().some(node => node.type === 'Button' && node.props.title === 'Retry'));
   h.question('Discard this draft');
+  await h.press('Cancel');
   await h.press('Retry');
   assert.deepEqual(h.retried(), { targetLanguage: 'Italian' });
   assert.ok(!h.nodes().some(node => node.type === 'Input'));
@@ -89,15 +101,19 @@ test('Retry is available before any question and clears an open draft', async ()
   h.unmount();
 });
 
-test('Retry clears pending follow-up history and ignores the late answer', async () => {
+test('pending send disables the composer and actions until answered, then Retry clears history', async () => {
   let finish;
   const h = mount(() => new Promise(resolve => { finish = resolve; }));
   h.question('Pending question');
-  const pending = h.press('Ask follow-up');
+  const pending = h.press('Send');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.editable, false);
+  assert.equal(h.nodes().find(node => node.props?.title === 'Sending…').props.disabled, true);
+  assert.equal(h.nodes().find(node => node.props?.title === 'Cancel').props.disabled, true);
+  assert.ok(!h.nodes().some(node => node.props?.title === 'Retry'));
+  finish({ prose: 'Answer', misunderstanding: false }); await pending;
   await h.press('Retry');
   assert.deepEqual(h.retried(), { targetLanguage: 'Italian' });
-  finish({ prose: 'Late answer', misunderstanding: false }); await pending;
-  assert.ok(!h.texts().includes('Late answer'));
+  assert.ok(!h.texts().includes('Answer'));
   assert.ok(!h.nodes().some(node => node.type === 'Input'));
   h.unmount();
 });
@@ -107,9 +123,9 @@ test('unmounting for a new session discards answered history, composer draft and
   let count = 0;
   const adapter = async () => ++count === 1 ? { prose: 'Old answer', misunderstanding: false } : new Promise(resolve => { finish = resolve; });
   const old = mount(adapter);
-  old.question('Old question'); await old.press('Ask follow-up');
+  old.question('Old question'); await old.press('Send');
   old.question('Pending question');
-  const pending = old.press('Ask follow-up');
+  const pending = old.press('Send');
   old.unmount();
   const fresh = mount(adapter);
   finish({ prose: 'Late answer', misunderstanding: false }); await pending;
@@ -127,7 +143,7 @@ test('unmounting for a new session discards answered history, composer draft and
 test('follow-up answers are displayed verbatim without implementation caveats', async () => {
   const answer = '  Keep this exact answer.\n\nAzure is part of the generated answer, not UI copy.\n  ';
   const h = mount(async () => ({ prose: answer, misunderstanding: false }));
-  h.question('Explain this feedback'); await h.press('Ask follow-up');
+  h.question('Explain this feedback'); await h.press('Send');
   assert.ok(h.texts().includes(answer));
   assert.ok(!h.texts().some(text => typeof text === 'string' && /This conversation is temporary/.test(text)));
   h.unmount();
@@ -136,14 +152,14 @@ test('follow-up answers are displayed verbatim without implementation caveats', 
 test('pending and error preserve prior answers without duplicates and allow question retry', async () => {
   let next; let fail = false;
   const h = mount(async () => { if (fail) throw Error(); return new Promise(resolve => { next = resolve; }); });
-  h.question('First'); const first = h.press('Ask follow-up');
+  h.question('First'); const first = h.press('Send');
   assert.ok(h.texts().includes('Getting a follow-up answer.'));
   next({ prose: 'First answer', misunderstanding: false }); await first;
-  fail = true; h.question('Second'); await h.press('Ask follow-up');
+  fail = true; h.question('Second'); await h.press('Send');
   assert.equal(h.texts().filter(t => t === 'First answer').length, 1);
   assert.ok(h.nodes().some(n => n.props.accessibilityRole === 'alert'));
   assert.equal(h.nodes().find(n => n.type === 'Input').props.value, 'Second');
-  fail = false; const retry = h.press('Ask follow-up'); next({ prose: 'Second answer', misunderstanding: false }); await retry;
+  fail = false; const retry = h.press('Send'); next({ prose: 'Second answer', misunderstanding: false }); await retry;
   assert.equal(h.texts().filter(t => t === 'Second answer').length, 1);
   assert.equal(h.texts().filter(t => t === 'First answer').length, 1);
   h.unmount();

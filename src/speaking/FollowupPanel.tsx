@@ -31,10 +31,16 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     if (active.turns.length === 0 && !active.error) return;
     if (!active.error) { setQuestion(''); setComposing(false); } render();
   }
-  const content = (composing || current.turns.length > 0 || current.error) ? <View style={{ gap: 16 }}>
-    {composing && <><Text accessibilityRole="header" style={styles.sectionTitle}>Keep the conversation going</Text><Text style={styles.note}>Ask about a word, a phrase, or the feedback on this attempt.</Text><TextInput accessibilityLabel="Follow-up question about this attempt" placeholder="Ask a follow-up question" multiline maxLength={2000} value={question} onChangeText={setQuestion} editable={!current?.busy} style={styles.input} />
-    <Button title={current?.busy ? 'Asking…' : 'Ask follow-up'} disabled={!question.trim() || !current || current.busy || current.turns.length >= 12} onPress={ask} />
-    <Button title="Cancel" disabled={current.busy} onPress={() => { setQuestion(''); setComposing(false); }} /></>}
+  const content = (composing || current.turns.length > 0 || current.error) ? <View style={styles.followupContent}>
+    {composing && <View style={styles.followupComposer}>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Follow-Up</Text>
+      <View style={styles.followupQuestionRow}>
+        <Text style={styles.followupYou}>You:</Text>
+        <TextInput accessibilityLabel="Follow-up question about this attempt" placeholder="Type your question here…"
+          autoFocus multiline maxLength={2000} value={question} onChangeText={setQuestion}
+          editable={!current.busy} style={[styles.input, styles.followupInput]} />
+      </View>
+    </View>}
     {current?.error && <PracticeStatus error>{current.error}</PracticeStatus>}
     <PracticeStatus>{current?.busy ? 'Getting a follow-up answer.' : ''}</PracticeStatus>
     {current.turns.map((turn, i) => <View key={i} style={styles.inset}><Text style={styles.note}>Your question</Text><Text>{turn.question}</Text><PracticeStatus style={styles.body}>{turn.answer}</PracticeStatus></View>)}
@@ -43,8 +49,13 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
   return <View style={styles.resultsWithActions}>
     {renderPanel ? renderPanel(content) : content}
     <View style={styles.resultsActions}>
-      {!composing && <Button title="Ask Question" variant="secondary" onPress={() => setComposing(true)} />}
-      <Button title="Retry" onPress={async () => { const context = current.retry(); setQuestion(''); setComposing(false); render(); if (context) await onRetry(context); }} />
+      {composing ? <>
+        <Button title="Cancel" variant="secondary" disabled={current.busy} onPress={() => { setQuestion(''); setComposing(false); }} />
+        <Button title={current.busy ? 'Sending…' : 'Send'} disabled={!question.trim() || current.busy || current.turns.length >= 12} onPress={ask} />
+      </> : <>
+        <Button title="Ask Question" variant="secondary" onPress={() => setComposing(true)} />
+        <Button title="Retry" onPress={async () => { const context = current.retry(); setQuestion(''); setComposing(false); render(); if (context) await onRetry(context); }} />
+      </>}
     </View>
   </View>;
 }

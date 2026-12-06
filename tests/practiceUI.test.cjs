@@ -73,6 +73,11 @@ test('ready prompt and microphone are centered without a fixed panel height or e
 });
 
 test('results styling centers wrapping words and readable feedback without fixed heights', () => {
+  assert.equal(styles.followupComposer.width, '100%');
+  assert.equal(styles.followupQuestionRow.flexDirection, 'row');
+  assert.equal(styles.followupInput.flex, 1);
+  assert.equal(styles.followupInput.minWidth, 0);
+  assert.equal(styles.followupInput.backgroundColor, 'transparent');
   assert.equal(styles.resultsWithActions.width, '100%');
   assert.equal(styles.resultsActions.justifyContent, 'flex-end');
   assert.equal(styles.resultsActions.flexDirection, 'row');
