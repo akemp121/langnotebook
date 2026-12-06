@@ -516,7 +516,9 @@ test('screen reuses the audio pipeline and hands unchanged review context and pr
   const followup = h.nodes().find(node => node.type === 'FollowupPanel');
   assert.deepEqual(followup.props.attempt, reviewerInput);
   assert.equal(followup.props.summary, prose);
-  // Retry uses the same reset flow and retains the original setup.
+  // The answered state must use the same retry/reset path as initial results.
+  followup.props.onViewChange('results-with-follow-up-history'); h.render();
+  assert.ok(h.nodes().some(node => node.type === 'FollowupPanel'));
   await followup.props.onRetry(reviewerInput.context); h.render();
   assert.equal(h.inputValue('Confirmed transcript'), undefined);
   assert.ok(!h.nodes().some(node => node.type === 'FollowupPanel'));

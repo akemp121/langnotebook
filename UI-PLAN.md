@@ -55,7 +55,7 @@
 - [x] **5.5** Keep `Ask Question` available after an answer so the user can continue the conversation. Render every submitted question/answer pair in order and retain earlier pairs when a later request fails.
 - [x] **5.6** Remove the 12-turn cap and cap-specific UI from `src/speaking/FollowupPanel.tsx`, `src/speaking/followupSession.ts`, and the follow-up validation in `src/server/reviewHandler.ts`. Retain request-size and per-field safety validation, and show existing service errors without losing prior history.
 - [x] **5.7** Constrain the follow-up history area when needed and make that area vertically scrollable so long exchanges remain reachable without expanding the entire page indefinitely. Keep the page itself scrollable on phones.
-- [ ] **5.8** Keep `Retry` in the answered state shown in `practice-follow-up-response.png`; it starts a fresh attempt using the existing retry behavior.
+- [x] **5.8** Keep `Retry` in the answered state shown in `practice-follow-up-response.png`; it starts a fresh attempt using the existing retry behavior.
 
 ### 6. Update tests and verify the implementation
 

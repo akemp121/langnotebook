@@ -9,7 +9,7 @@ function load(file, imports) {
   return m.exports;
 }
 const session = load('src/speaking/followupSession.ts', {});
-function mount(adapter, renderPanel, onViewChange) {
+function mount(adapter, renderPanel, onViewChange, attempt = { context: { targetLanguage: 'Italian' } }) {
   const states = []; const cleanups = []; let index = 0; let tree;
   const react = {
     useState(initial) { const i = index++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial; return [states[i], v => { states[i] = v; }]; },
@@ -24,7 +24,7 @@ function mount(adapter, renderPanel, onViewChange) {
   };
   const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeFollowupHistory: 'History', PracticeButton: 'Button', PracticeText: 'Text', PracticeStatus: props => ({ type: 'Text', props: { ...props, accessibilityLiveRegion: props.error ? 'assertive' : 'polite', accessibilityRole: props.error ? 'alert' : 'text' } }), practiceStyles: {} }, './followupSession': session });
   let retried;
-  const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, renderPanel, onViewChange, onRetry: context => { retried = context; } };
+  const props = { attempt, summary: 'Good job!', adapter, renderPanel, onViewChange, onRetry: context => { retried = context; } };
   function nodes(n) { if (n && typeof n.type === 'function') return nodes(n.type(n.props)); return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
   const h = {
     render() { index = 0; const inner = FollowupPanel(props); tree = inner.type(inner.props); return h; },
@@ -175,6 +175,36 @@ test('repeated follow-ups show each answer once below the input, associated with
   assert.ok(!h.texts().some(t => typeof t === 'string' && /^Answer /.test(t)));
   h.unmount();
 });
+for (const context of [
+  { targetLanguage: 'Spanish' },
+  { targetLanguage: 'Italian', translation: { english: 'Hello!', pair: { target: 'Ciao!', sourceUrl: 'source', targetUrl: 'target', attribution: 'credit' } } },
+]) {
+  test(`Retry beneath answered results clears long history and returns the original ${context.translation ? 'sentence' : 'freestyle'} setup`, async () => {
+    let count = 0; const views = [];
+    const h = mount(async () => ({ prose: `Answer ${++count}`, misunderstanding: false }),
+      content => ({ type: 'Panel', props: { children: content } }), view => views.push(view),
+      { context, transcription: 'Original words', confirmedReference: 'Edited words', azure: { words: [] } });
+    for (let i = 1; i <= 15; i++) { h.question(`Question ${i}`); await h.press('Send'); }
+    assert.equal(views.at(-1), 'results-with-follow-up-history');
+    const nodes = h.nodes();
+    const panel = nodes.find(node => node.type === 'Panel');
+    const retry = nodes.find(node => node.props?.title === 'Retry');
+    assert.ok(retry); assert.ok(!retry.props.disabled);
+    assert.ok(nodes.some(node => node.props?.title === 'Ask Question'));
+    assert.ok(!h.nodes(panel).includes(retry), 'Retry remains outside the scrollable results panel');
+    assert.ok(nodes.indexOf(panel) < nodes.indexOf(retry));
+    await h.press('Retry');
+    assert.deepEqual(h.retried(), context);
+    assert.notEqual(h.retried(), context, 'retry returns an independent setup snapshot');
+    assert.equal(views.at(-1), 'results');
+    assert.equal(h.nodes().find(node => node.type === 'Panel').props.children, null);
+    assert.ok(!h.nodes().some(node => node.type === 'History' || node.type === 'Input'));
+    assert.ok(!h.texts().some(text => typeof text === 'string' && /^(Question|Answer) \d+$/.test(text)));
+    assert.equal(count, 15, 'retry itself makes no follow-up request');
+    h.unmount();
+  });
+}
+
 test('Retry is available before any question and clears an open draft', async () => {
   const h = mount(async () => ({ prose: 'Unused', misunderstanding: false }));
   assert.ok(h.nodes().some(node => node.type === 'Button' && node.props.title === 'Retry'));
