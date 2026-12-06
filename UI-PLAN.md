@@ -59,7 +59,7 @@
 
 ### 6. Update tests and verify the implementation
 
-- [ ] **6.1** Update `tests/speakingPracticeTatoebaScreen.test.cjs` for the new prompt presentation, editable/random Tatoeba prompt behavior, hidden attribution, and `New Session`/re-record reset behavior.
+- [x] **6.1** Update `tests/speakingPracticeTatoebaScreen.test.cjs` for the new prompt presentation, editable/random Tatoeba prompt behavior, hidden attribution, and `New Session`/re-record reset behavior.
 - [ ] **6.2** Update `tests/followupPanel.test.cjs` and `tests/followupSession.test.cjs` for inline composition, Cancel discarding the draft, Send preserving the question/answer sequence, repeated exchanges beyond 12 turns, errors retaining prior exchanges, and retry behavior.
 - [ ] **6.3** Update `tests/wordPopup.test.cjs` to assert the `Score: <value>` label while retaining native/web dismissal and positioning coverage.
 - [ ] **6.4** Run the relevant tests: `node --test tests/speakingPracticeTatoebaScreen.test.cjs tests/followupPanel.test.cjs tests/followupSession.test.cjs tests/wordPopup.test.cjs tests/practiceBackNavigation.test.cjs`.

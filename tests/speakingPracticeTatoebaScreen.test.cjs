@@ -430,6 +430,71 @@ test('random prompt hides attribution while reviewer retains the pair and approv
   h.unmount();
 });
 
+for (const language of ['Spanish', 'Italian']) {
+  for (const action of ['New Session', 'Re-Record']) {
+    test(`${action} retains the displayed random ${language} prompt and its reviewer pair without attribution`, async () => {
+      const prompts = pairs.getTatoebaPrompts(language);
+      const pickLanguages = []; const assessments = []; let reviewed; let captures = 0; let cancellations = 0;
+      const recordings = [{ uri: 'discarded.wav' }, { uri: 'retained.wav' }];
+      const h = mount({
+        transcribe: async () => ({ text: `Transcript ${captures}` }),
+        assess: async (audio, reference) => {
+          assessments.push({ audio, reference });
+          return { words: [], locale: language === 'Spanish' ? 'es-MX' : 'it-IT' };
+        },
+        review: async input => { reviewed = input; return { prose: 'Fresh review', misunderstanding: false }; },
+      }, {
+        start: async () => { captures++; }, stop: async () => recordings[captures - 1],
+        cancel: async () => { cancellations++; },
+      }, selectedLanguage => { pickLanguages.push(selectedLanguage); return prompts[pickLanguages.length - 1]; });
+      if (language === 'Italian') { await h.press('Target language: Spanish'); await h.press('Italian'); }
+      await h.press('Sentence');
+      for (const prompt of prompts.slice(0, 2)) {
+        await h.press('Use a random Tatoeba sentence');
+        assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prompt.english));
+        assert.equal(h.inputValue('English sentence to translate'), undefined);
+        assertNoAttribution(h);
+      }
+      const prompt = prompts[1];
+      assert.deepEqual(pickLanguages, [language, language]);
+      await h.press('Start recording'); await h.press('Stop and transcribe');
+      await h.input('Confirmed transcript', 'Discard these old transcript edits');
+      await h.press(action);
+      assert.equal(cancellations, 1);
+      assert.equal(h.inputValue('Confirmed transcript'), undefined);
+      assert.equal(h.nodes().find(node => node.props?.title === 'Sentence').props.accessibilityState.checked, true);
+      assert.ok(h.nodes().some(node => node.props?.title === `Target language: ${language}`));
+      assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === prompt.english));
+      assert.equal(pickLanguages.length, 2, 'reset must not randomize the retained prompt');
+      assertNoAttribution(h);
+      await h.press('Start recording'); await h.press('Stop and transcribe');
+      assert.equal(h.inputValue('Confirmed transcript'), 'Transcript 2');
+      await h.input('Confirmed transcript', 'New confirmed words'); await h.press('Get Feedback');
+      assert.deepEqual(assessments, [{ audio: recordings[1], reference: 'New confirmed words' }]);
+      assert.equal(reviewed.transcription, 'Transcript 2');
+      assert.deepEqual(reviewed.context, { targetLanguage: language, translation: { english: prompt.english, pair: {
+        target: prompt.target, sourceUrl: prompt.sourceUrl, targetUrl: prompt.targetUrl, attribution: prompt.attribution,
+      } } });
+      assertNoAttribution(h);
+      h.unmount();
+    });
+  }
+}
+
+test('New Session closes inline prompt editing while retaining the edited custom sentence', async () => {
+  const h = mount({});
+  await h.press('Sentence'); await h.press('Use a random Tatoeba sentence');
+  await h.press('Edit English sentence'); await h.input('English sentence to translate', 'Keep this edited prompt.');
+  await h.press('New Session');
+  assert.equal(h.inputValue('English sentence to translate'), undefined);
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'Keep this edited prompt.'));
+  assert.equal(h.nodes().find(node => node.props?.title === 'Start recording').props.disabled, false);
+  assertNoAttribution(h);
+  await h.press('Edit English sentence');
+  assert.equal(h.inputValue('English sentence to translate'), 'Keep this edited prompt.');
+  h.unmount();
+});
+
 test('prompt-row refresh replaces edited text using the selected language and updates reviewer context', async () => {
   const languages = [];
   let reviewed;
