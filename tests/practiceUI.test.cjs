@@ -6,10 +6,11 @@ const theme = { fonts: { body: 'Roboto-Regular', heading: 'Michroma-Regular' }, 
 let viewport = { width: 1024, fontScale: 1 };
 let focused = false;
 let platform = 'web';
+let actionSheet;
 const announcements = [];
 const m = { exports: {} };
 const code = ts.transpileModule(fs.readFileSync('src/speaking/PracticeUI.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-new Function('require', 'exports', code)(id => id === 'react' ? { useState: () => [focused, value => { focused = value; }], useEffect: effect => effect() } : id === 'react-native' ? { Platform: { get OS() { return platform; } }, AccessibilityInfo: { announceForAccessibility: text => announcements.push(text) }, useWindowDimensions: () => ({ height: 800, ...viewport }), ScrollView: 'ScrollView', Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: value => value } } : id === '../styles/theme' ? theme : require(id), m.exports);
+new Function('require', 'exports', code)(id => id === '@react-native-picker/picker' ? { Picker: Object.assign(() => null, { Item: 'PickerItem' }) } : id === 'react' ? { useState: () => [focused, value => { focused = value; }], useEffect: effect => effect() } : id === 'react-native' ? { ActionSheetIOS: { showActionSheetWithOptions: (options, select) => { actionSheet = { options, select }; } }, Platform: { get OS() { return platform; } }, AccessibilityInfo: { announceForAccessibility: text => announcements.push(text) }, useWindowDimensions: () => ({ height: 800, ...viewport }), ScrollView: 'ScrollView', Pressable: 'Pressable', View: 'View', Text: 'Text', StyleSheet: { create: value => value } } : id === '../styles/theme' ? theme : require(id), m.exports);
 const { practiceStyles: styles, PracticeButton, PracticeModeSelector, PracticeHeader, PracticeLanguageSelector, PracticeNewSessionButton, PracticePanel, PracticeControl, PracticeStatus, PracticeFollowupHistory } = m.exports;
 const flatten = values => Object.assign({}, ...values.flat(Infinity).filter(Boolean));
 
@@ -52,7 +53,22 @@ test('follow-up history is independently scrollable and bounded across viewport 
   } finally { viewport = { width: 1024, fontScale: 1 }; }
 });
 
-test('controls expose focus feedback, expanded language state, and checked modes', () => {
+test('iOS presents one native language sheet; selecting or cancelling does not add inline buttons', () => {
+  const selected = [];
+  try {
+    platform = 'ios';
+    const selector = PracticeLanguageSelector({ language: 'Spanish', disabled: false, onSelect: value => selected.push(value) });
+    const trigger = selector.props.children[1];
+    trigger.props.onPress();
+    assert.deepEqual(actionSheet.options.options, ['Spanish', 'Italian', 'Cancel']);
+    assert.equal(actionSheet.options.cancelButtonIndex, 2);
+    actionSheet.select(2); assert.deepEqual(selected, []);
+    trigger.props.onPress(); actionSheet.select(1); assert.deepEqual(selected, ['Italian']);
+    assert.equal(selector.props.children.length, 2);
+  } finally { platform = 'web'; }
+});
+
+test('controls expose focus feedback, selected language state, and checked modes', () => {
   const props = { accessibilityRole: 'button', style: styles.button };
   const control = PracticeControl(props);
   control.props.onFocus({});
@@ -60,7 +76,8 @@ test('controls expose focus feedback, expanded language state, and checked modes
   control.props.onBlur({});
   assert.equal(flatten(PracticeControl(props).props.style({ pressed: false })).outlineWidth, undefined);
   const language = PracticeLanguageSelector({ language: 'Italian', expanded: true, disabled: false, onToggle() {}, onSelect() {} });
-  assert.equal(language.props.children[1].props.accessibilityState.expanded, true);
+  assert.equal(language.props.children[1].props.selectedValue, 'Italian');
+  assert.deepEqual(language.props.children[1].props.children.map(item => item.props.value), ['Spanish', 'Italian']);
   const modes = PracticeModeSelector({ sentence: true, disabled: false, onChange() {} });
   assert.equal(modes.props.children[1].props.children[1].props.accessibilityState.checked, true);
 });
@@ -186,7 +203,7 @@ test('setup controls share an explicit common height on desktop and wrapped phon
   const trigger = language.props.children[1];
   for (const width of [320, 390, 1024]) {
     viewport = { width, fontScale: 1 };
-    const selectStyle = flatten(PracticeButton(trigger.props).props.style({ pressed: false }));
+    const selectStyle = trigger.props.style;
     const sessionStyle = flatten(PracticeButton(session.props.children.props).props.style({ pressed: false }));
     assert.equal(selectStyle.height, 48);
     assert.equal(sessionStyle.height, selectStyle.height);

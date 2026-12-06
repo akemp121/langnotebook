@@ -17,7 +17,6 @@ type ResultsView = Extract<PracticeView, 'results' | 'follow-up-composition' | '
 
 export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapters } = {}) {
   const [language, setLanguage] = useState<'Spanish' | 'Italian'>('Spanish');
-  const [dropdown, setDropdown] = useState(false);
   const [translation, setTranslation] = useState(false);
   const [english, setEnglish] = useState('');
   const [editingPrompt, setEditingPrompt] = useState(false);
@@ -65,7 +64,6 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   async function reset(context?: PracticeContext) {
     // Dropping reviewInput unmounts FollowupPanel, discarding its session and draft.
     // With no retry context, leave the selected language, mode, and prompt untouched.
-    setDropdown(false);
     setEditingPrompt(false);
     setResultsView('results');
     invalidateAttempt(); setReference(''); setOriginalTranscript(''); setReviewInput(undefined); setError(''); setPhase('resetting'); render();
@@ -143,8 +141,8 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
   const showingResults = view === 'results' || view === 'follow-up-composition' || view === 'results-with-follow-up-history';
   return <ScreenShell><View style={styles.content}>
     <PracticeHeader onBack={backToLessons}>
-      <PracticeLanguageSelector language={language} expanded={dropdown} disabled={!ready} onToggle={() => setDropdown(v => !v)}
-        onSelect={value => { setLanguage(value); setTatoebaPrompt(undefined); setDropdown(false); }} />
+      <PracticeLanguageSelector language={language} disabled={!ready}
+        onSelect={value => { setLanguage(value); setTatoebaPrompt(undefined); }} />
       <PracticeModeSelector sentence={translation} disabled={!ready} onChange={value => { setEditingPrompt(false); setTranslation(value); }} />
       <PracticeNewSessionButton disabled={phase === 'resetting' || phase === 'leaving'} onPress={() => reset()} />
     </PracticeHeader>

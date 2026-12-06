@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Text as NativeText, TextInput, View, ScrollView, Pressable, type TextProps, type ButtonProps, type PressableProps, AccessibilityInfo, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text as NativeText, TextInput, View, ScrollView, Pressable, type TextProps, type ButtonProps, type PressableProps, AccessibilityInfo, ActionSheetIOS, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 import { fonts, palette, radii, spacing } from '../styles/theme';
 
 /** Preserve native accessibility/live-region props while applying notebook typography. */
@@ -47,14 +48,22 @@ export function PracticeHeader({ onBack, children }: { onBack: () => void; child
   </View>;
 }
 
-export function PracticeLanguageSelector({ language, expanded, disabled, onToggle, onSelect }: {
-  language: Language; expanded: boolean; disabled: boolean; onToggle: () => void; onSelect: (language: Language) => void;
+export function PracticeLanguageSelector({ language, disabled, onSelect }: {
+  language: Language; disabled: boolean; onSelect: (language: Language) => void;
 }) {
   return <View style={practiceStyles.controlGroup}>
     <PracticeText style={practiceStyles.note}>Target Language:</PracticeText>
-    <PracticeButton setup variant="secondary" title={`${language} ▾`} accessibilityLabel={`Target language: ${language}`} accessibilityState={{ expanded: expanded && !disabled }} accessibilityHint="Show or hide available languages" disabled={disabled} onPress={onToggle} />
-    {expanded && !disabled && <View style={practiceStyles.controlGroup}>{(['Spanish', 'Italian'] as const).map(value =>
-      <PracticeButton variant="secondary" key={value} title={value} accessibilityState={{ selected: value === language }} onPress={() => onSelect(value)} />)}</View>}
+    {Platform.OS === 'ios' ? <PracticeButton setup variant="secondary" title={`${language} ▾`}
+      accessibilityLabel={`Target language: ${language}`} disabled={disabled}
+      onPress={() => ActionSheetIOS.showActionSheetWithOptions({ options: ['Spanish', 'Italian', 'Cancel'], cancelButtonIndex: 2, title: 'Target Language' }, index => {
+        if (index === 0 || index === 1) onSelect(index === 0 ? 'Spanish' : 'Italian');
+      })} /> : <Picker accessibilityLabel={`Target language: ${language}`} selectedValue={language}
+      enabled={!disabled} mode="dropdown" onValueChange={value => {
+        if (value === 'Spanish' || value === 'Italian') onSelect(value);
+      }} style={practiceStyles.languagePicker}>
+      <Picker.Item label="Spanish" value="Spanish" />
+      <Picker.Item label="Italian" value="Italian" />
+    </Picker>}
   </View>;
 }
 
@@ -158,6 +167,7 @@ export const practiceStyles = StyleSheet.create({
   compactTitle: { fontSize: 22, lineHeight: 34 },
   compactCard: { paddingHorizontal: spacing.md, paddingVertical: spacing.lg },
   controlGroup: { gap: spacing.sm, alignItems: 'flex-start', minWidth: 0, maxWidth: '100%' },
+  languagePicker: { height: SETUP_CONTROL_HEIGHT, width: 110, maxWidth: '100%', backgroundColor: '#efefef', color: '#111', borderWidth: 0, borderRadius: 12, fontFamily: fonts.body, fontSize: 14 },
   setupControl: { height: SETUP_CONTROL_HEIGHT, minHeight: SETUP_CONTROL_HEIGHT, paddingVertical: 0 },
   segments: { height: SETUP_CONTROL_HEIGHT, maxWidth: '100%', flexDirection: 'row', flexWrap: 'nowrap', backgroundColor: '#efefef', borderRadius: radii.md },
   segment: { height: SETUP_CONTROL_HEIGHT, maxWidth: '100%', minWidth: 44, minHeight: SETUP_CONTROL_HEIGHT, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.md },

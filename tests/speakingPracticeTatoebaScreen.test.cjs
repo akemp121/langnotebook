@@ -15,9 +15,10 @@ const pairs = loadTs('src/speaking/tatoebaPairs.ts');
 const feedback = loadTs('src/speaking/combinedFeedback.ts');
 
 function mount(adapters, captureOverrides = {}, pickPrompt = language => pairs.getTatoebaPrompts(language)[0]) {
-  const slots = []; let hookIndex = 0; let tree;
+  const slots = []; let hookIndex = 0; let tree; let menuOpen = false;
   const element = (type, props) => {
     if (typeof type === 'function') return type(props);
+    if (type === 'Picker') return { type, props: { ...props, title: props.accessibilityLabel } };
     if (type === 'Pressable') return { type: 'Button', props: { ...props, title: props.accessibilityLabel ?? props.children?.props?.children } };
     return { type, props: props ?? {} };
   };
@@ -57,6 +58,7 @@ function mount(adapters, captureOverrides = {}, pickPrompt = language => pairs.g
   const audio = { uri: 'private-attempt.wav' };
   const capture = { async start() {}, async stop() { return audio; }, async cancel() {}, ...captureOverrides };
   const ui = loadTs('src/speaking/PracticeUI.tsx', {
+    '@react-native-picker/picker': { Picker: Object.assign(props => element('Picker', props), { Item: 'PickerItem' }) },
     react: { useState: value => [value, () => {}], useEffect() {} },
     'react/jsx-runtime': jsxRuntime,
     'react-native': { Platform: { OS: 'web' }, useWindowDimensions: () => ({ width: 390, fontScale: 1 }), TextInput: 'Input', Text: 'Text', View: 'View', Pressable: 'Pressable', StyleSheet: { create: value => value } },
@@ -86,10 +88,14 @@ function mount(adapters, captureOverrides = {}, pickPrompt = language => pairs.g
     nodes() { return nodeList(tree); },
     text() { return h.nodes().filter(node => node.type === 'Text').map(node => node.props.children).flat().filter(value => typeof value === 'string').join(' '); },
     async press(title) {
+      const picker = h.nodes().find(node => node.type === 'Picker');
+      if (picker && title === picker.props.accessibilityLabel) { assert.notEqual(picker.props.enabled, false); menuOpen = true; return; }
+      if (menuOpen && ['Spanish', 'Italian'].includes(title)) { picker.props.onValueChange(title); menuOpen = false; h.render(); return; }
       const button = h.nodes().find(node => node.type === 'Button' && node.props.title === title);
       assert.ok(button, `button not found: ${title}`); assert.notEqual(button.props.disabled, true);
       await button.props.onPress(); h.render();
     },
+    menuOpen: () => menuOpen,
     inputValue(label) { return h.nodes().find(node => node.type === 'Input' && node.props.accessibilityLabel === label)?.props.value; },
     async input(label, value) {
       const input = h.nodes().find(node => node.type === 'Input' && node.props.accessibilityLabel === label);
@@ -99,6 +105,23 @@ function mount(adapters, captureOverrides = {}, pickPrompt = language => pairs.g
   };
   return h.render();
 }
+
+test('language selection uses one platform picker and dismisses its menu after selection', async () => {
+  const h = mount({});
+  assert.equal(h.nodes().filter(node => node.type === 'Picker').length, 1);
+  assert.ok(!h.nodes().some(node => node.type === 'Button' && ['Spanish', 'Italian'].includes(node.props.title)));
+  await h.press('Target language: Spanish');
+  assert.equal(h.menuOpen(), true);
+  await h.press('Italian');
+  assert.equal(h.menuOpen(), false);
+  assert.equal(h.nodes().find(node => node.type === 'Picker').props.selectedValue, 'Italian');
+  await h.press('Target language: Italian'); await h.press('Spanish');
+  assert.equal(h.menuOpen(), false);
+  assert.equal(h.nodes().find(node => node.type === 'Picker').props.selectedValue, 'Spanish');
+  await h.press('Start recording');
+  assert.equal(h.nodes().find(node => node.type === 'Picker').props.enabled, false);
+  h.unmount();
+});
 
 test('freestyle ready shows only the speaking prompt and one enabled microphone action', async () => {
   let starts = 0;
