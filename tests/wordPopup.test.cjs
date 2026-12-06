@@ -40,4 +40,65 @@ test('dismissal ignores a late anchor measurement and permits reopening',()=>{
  assert.deepEqual(tree.props.children[1].props.anchor,{x:30,y:40,width:60,height:44});
 });
 
+test('native popup displays Score: 50, repositions measured content and dismisses via every control',()=>{
+ let height=120;let dismissed=0;
+ const {ScorePopup}=load('src/speaking/ScorePopup.tsx',{
+  react:{useState:()=>[height,value=>{height=value;}]},
+  'react-native':{Modal:'Modal',View:'View',Text:'Text',Pressable:'Pressable',ScrollView:'ScrollView',useWindowDimensions:()=>({width:320,height:640})},
+  './scorePopupPosition':{scorePopupPosition},
+  '../styles/theme':{fonts:{body:'body'},palette:{button:'#333',buttonText:'#fff'},radii:{sm:12},spacing:{md:16}},
+ });
+ const props={anchor:{x:290,y:600,width:60,height:44},label:'Score: 50',dismiss:()=>{dismissed++;}};
+ let tree=ScorePopup(props);
+ assert.equal(tree.type,'Modal');assert.equal(tree.props.visible,true);assert.equal(tree.props.transparent,true);
+ const [backdrop,content]=tree.props.children.props.children;
+ assert.equal(content.type,'ScrollView');assert.equal(content.props.accessibilityViewIsModal,true);
+ assert.equal(content.props.children[0].props.children,'Score: 50');
+ assert.equal(content.props.children[0].props.accessibilityLiveRegion,'polite');
+ content.props.onContentSizeChange(240,180);tree=ScorePopup(props);
+ const position=tree.props.children.props.children[1].props.style;
+ assert.ok(position.top<600);assert.ok(position.left>=8);assert.ok(position.left+position.width<=312);
+ assert.ok(position.top+180<=632);
+ tree.props.onRequestClose();backdrop.props.onPress();content.props.children[1].props.onPress();
+ assert.equal(dismissed,3);
+});
+
+test('web popup displays the score in a portal and handles dismissal events and cleanup',()=>{
+ const saved={window:global.window,document:global.document,ResizeObserver:global.ResizeObserver};
+ const listeners=new Map();const cleanups=[];const inside={};const outside={};let disconnected=false;let measured;let observer;
+ const node={contains:target=>target===inside,offsetWidth:220,offsetHeight:110};
+ const emit=(type,event={})=>{for(const fn of [...(listeners.get(type)??[])])fn(event);};
+ try{
+  global.document={body:{}};
+  global.window={innerWidth:320,innerHeight:640,
+   dispatchEvent:event=>emit(event.type,event),
+   addEventListener:(type,fn)=>{if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},
+   removeEventListener:(type,fn)=>listeners.get(type)?.delete(fn),
+  };
+  global.ResizeObserver=class{constructor(callback){observer=callback;}observe(value){assert.equal(value,node);}disconnect(){disconnected=true;}};
+  let dismissed=0;
+  const {ScorePopup}=load('src/speaking/ScorePopup.web.tsx',{
+   react:{useRef:()=>({current:node}),useState:()=>[{width:240,height:96},value=>{measured=value;}],useEffect:effect=>cleanups.push(effect()),useLayoutEffect:effect=>cleanups.push(effect())},
+   'react-dom':{createPortal:(element,target)=>({element,target})},'./scorePopupPosition':{scorePopupPosition},
+   '../styles/theme':{fonts:{body:'body'},palette:{button:'#333',buttonText:'#fff'},radii:{sm:12},spacing:{md:16}},
+  });
+  const portal=ScorePopup({anchor:{x:290,y:600,width:60,height:44},label:'Score: 50',dismiss:()=>{dismissed++;}});
+  assert.equal(portal.target,document.body);
+  const popup=portal.element;assert.equal(popup.props.children[0],'Score: 50');
+  assert.equal(popup.props.role,'status');assert.equal(popup.props['aria-live'],'polite');
+  assert.equal(popup.props.style.position,'fixed');assert.equal(popup.props.style.overflowY,'auto');
+  assert.ok(popup.props.style.left>=8);assert.ok(popup.props.style.left+popup.props.style.width<=312);assert.ok(popup.props.style.top<600);
+  observer();assert.deepEqual(measured,{width:220,height:110});
+  emit('keydown',{key:'Enter'});emit('pointerdown',{target:inside});emit('scroll',{target:inside});assert.equal(dismissed,0);
+  let prevented=false;emit('keydown',{key:'Escape',preventDefault:()=>{prevented=true;}});assert.equal(prevented,true);
+  emit('pointerdown',{target:outside});emit('scroll',{target:outside});emit('resize');emit('word-estimate-open');popup.props.children[1].props.onClick();
+  assert.equal(dismissed,6);
+  cleanups.forEach(cleanup=>cleanup?.());assert.equal(disconnected,true);
+  for(const handlers of listeners.values())assert.equal(handlers.size,0);
+  emit('resize');assert.equal(dismissed,6);
+ }finally{
+  for(const [key,value]of Object.entries(saved)){if(value===undefined)delete global[key];else global[key]=value;}
+ }
+});
+
 test('web portal and native modal escape clipping and expose dismissal',()=>{const web=fs.readFileSync('src/speaking/ScorePopup.web.tsx','utf8'),native=fs.readFileSync('src/speaking/ScorePopup.tsx','utf8');assert.match(web,/createPortal/);assert.match(web,/document.body/);assert.match(web,/e.key === 'Escape'/);assert.match(web,/pointerdown/);assert.match(web,/ResizeObserver/);assert.match(native,/<Modal/);assert.match(native,/onRequestClose=\{dismiss\}/);assert.match(native,/ScrollView/);});
