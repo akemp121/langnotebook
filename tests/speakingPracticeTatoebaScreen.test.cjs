@@ -165,6 +165,33 @@ for (const mode of ['Freestyle', 'Sentence']) {
   });
 }
 
+test('transcript review presents editable words and feedback/re-record actions', async () => {
+  let cancellations = 0;
+  const h = mount({ transcribe: async () => ({ text: 'Original transcript' }) }, {
+    cancel: async () => { cancellations++; },
+  });
+  await h.press('Sentence'); await h.press('Edit English sentence');
+  await h.input('English sentence to translate', 'Retain this prompt.'); await h.press('Done editing');
+  await h.press('Start recording'); await h.press('Stop and transcribe');
+  const nodes = h.nodes();
+  assert.ok(nodes.some(node => node.type === 'Text' && node.props.children === 'Transcription' && node.props.accessibilityRole === 'header'));
+  assert.doesNotMatch(h.text(), /Review your words|Confirm or correct the transcript for Azure/);
+  const input = nodes.find(node => node.type === 'Input' && node.props.accessibilityLabel === 'Confirmed transcript');
+  assert.equal(input.props.editable, true);
+  assert.equal(input.props.multiline, true);
+  assert.equal(input.props.maxLength, 1000);
+  await h.input('Confirmed transcript', '   ');
+  assert.equal(h.nodes().find(node => node.props?.title === 'Get Feedback').props.disabled, true);
+  await h.input('Confirmed transcript', 'Edited transcript');
+  assert.equal(h.nodes().find(node => node.props?.title === 'Get Feedback').props.disabled, false);
+  await h.press('Re-Record');
+  assert.equal(cancellations, 1);
+  assert.equal(h.inputValue('Confirmed transcript'), undefined);
+  assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'Retain this prompt.'));
+  assert.ok(h.nodes().some(node => node.props?.title === 'Start recording'));
+  h.unmount();
+});
+
 for (const failedStage of ['start', 'stop']) {
   test(`${failedStage} capture errors occupy the status above the microphone and clear on retry`, async () => {
     let failing = true;
@@ -197,11 +224,11 @@ test('rapid feedback confirmation submits assessment and review only once', asyn
     review: async () => { reviews++; return { prose: 'Good job!', misunderstanding: false }; },
   });
   await h.press('Start recording'); await h.press('Stop and transcribe');
-  const button = h.nodes().find(node => node.props?.title === 'Check pronunciation and wording');
+  const button = h.nodes().find(node => node.props?.title === 'Get Feedback');
   const pending = button.props.onPress();
   await button.props.onPress(); h.render();
   assert.equal(assessments, 1);
-  assert.ok(!h.nodes().some(node => node.props?.title === 'Check pronunciation and wording' && !node.props.disabled));
+  assert.ok(!h.nodes().some(node => node.props?.title === 'Get Feedback' && !node.props.disabled));
   resolveAssessment({ words: [], locale: 'es-MX' }); await pending; h.render();
   assert.equal(assessments, 1); assert.equal(reviews, 1);
   h.unmount();
@@ -246,7 +273,7 @@ test('random prompt hides attribution while reviewer retains the pair and approv
   assertNoAttribution(h);
   await h.press('Stop and transcribe');
   assertNoAttribution(h);
-  await h.press('Check pronunciation and wording');
+  await h.press('Get Feedback');
   assert.equal(reviewed.context.targetLanguage, 'Spanish');
   assert.equal(reviewed.context.translation.english, 'Hello!');
   assert.equal(reviewed.context.translation.pair.target, 'Hola.');
@@ -289,7 +316,7 @@ test('prompt-row refresh replaces edited text using the selected language and up
   assert.doesNotMatch(h.text(), /Replace this draft/);
   await h.press('Start recording');
   assert.ok(!h.nodes().some(node => node.props?.title === 'Use a random Tatoeba sentence'));
-  await h.press('Stop and transcribe'); await h.press('Check pronunciation and wording');
+  await h.press('Stop and transcribe'); await h.press('Get Feedback');
   assert.equal(reviewed.context.targetLanguage, 'Italian');
   assert.equal(reviewed.context.translation.english, prompt.english);
   assert.equal(reviewed.context.translation.pair.target, prompt.target);
@@ -309,7 +336,7 @@ test('editing a random prompt removes its Tatoeba reference before review', asyn
   await h.press('Done editing');
   assert.ok(h.nodes().some(node => node.type === 'Text' && node.props.children === 'A different prompt.'));
   assertNoAttribution(h);
-  await h.press('Start recording'); await h.press('Stop and transcribe'); await h.press('Check pronunciation and wording');
+  await h.press('Start recording'); await h.press('Stop and transcribe'); await h.press('Get Feedback');
   assert.equal(reviewed.context.translation.english, 'A different prompt.');
   assert.equal(reviewed.context.translation.pair, undefined);
   h.unmount();
@@ -335,7 +362,7 @@ test('screen reuses the audio pipeline and hands unchanged review context and pr
   await h.press('Stop and transcribe');
   assert.deepEqual(calls, ['transcribe']);
   await h.input('Confirmed transcript', '  Hola corregido  ');
-  await h.press('Check pronunciation and wording');
+  await h.press('Get Feedback');
   assert.deepEqual(calls, ['transcribe', 'assess', 'review']);
   const prompt = pairs.getTatoebaPrompts('Spanish')[0];
   assert.deepEqual(reviewerInput, {
@@ -376,7 +403,7 @@ for (const stage of ['recording', 'transcript', 'results', 'follow-up-compositio
     await h.press('Done editing'); await h.press('Start recording');
     if (stage !== 'recording') await h.press('Stop and transcribe');
     if (!['recording', 'transcript'].includes(stage)) {
-      await h.press('Check pronunciation and wording');
+      await h.press('Get Feedback');
       const panel = h.nodes().find(node => node.type === 'FollowupPanel');
       assert.ok(panel);
       if (stage.startsWith('follow-up') || stage.endsWith('history')) { panel.props.onViewChange(stage); h.render(); }
@@ -443,7 +470,7 @@ for (const pendingStage of ['start', 'stop', 'transcription', 'assessment', 'rev
       pending = pressWithoutWaiting('Stop and transcribe');
       if (pendingStage === 'assessment' || pendingStage === 'review') {
         await pending; h.render();
-        pending = pressWithoutWaiting('Check pronunciation and wording');
+        pending = pressWithoutWaiting('Get Feedback');
         await Promise.resolve();
       }
     }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
-import { PracticeSentencePrompt, PracticeStatus, PracticeHeader, PracticeLanguageSelector, PracticeModeSelector, PracticeNewSessionButton, PracticePanel, PracticeMicrophone, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from '../speaking/PracticeUI';
+import { View } from 'react-native';
+import { PracticeTranscriptReview, PracticeSentencePrompt, PracticeStatus, PracticeHeader, PracticeLanguageSelector, PracticeModeSelector, PracticeNewSessionButton, PracticePanel, PracticeMicrophone, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from '../speaking/PracticeUI';
 import { useLessonBackNavigation } from '../hooks/useLessonBackNavigation';
 import { ScreenShell } from '../components/ScreenShell';
 import { useSpeakingRecording } from '../lessons/spanish/useSpeakingRecording';
@@ -158,7 +158,8 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       {ready && <Text style={styles.readyPrompt} accessibilityRole="header">Start speaking…</Text>}
       <PracticeMicrophone recording={view === 'recording'} disabled={ready && translation && !english.trim()} onPress={view === 'recording' ? stop : start} />
     </View>}
-    {view === 'transcript-review' && <View><Text style={styles.sectionTitle} accessibilityRole="header">Review your words</Text><Text>Confirm or correct the transcript for Azure. Edits do not change what was recorded.</Text><TextInput accessibilityLabel="Confirmed transcript" value={reference} onChangeText={setReference} multiline maxLength={1000} style={styles.input} /><Button title="Check pronunciation and wording" disabled={!reference.trim() || phase === 'processing'} onPress={confirm} /></View>}
+    {view === 'transcript-review' && <PracticeTranscriptReview value={reference} onChange={setReference}
+      busy={phase === 'processing'} onConfirm={confirm} onRerecord={() => reset()} />}
     {state.stage === 'failed' && <PracticeStatus error>{state.message}</PracticeStatus>}
     {showingResults && state.stage === 'complete' && <View><Text style={styles.sectionTitle} accessibilityRole="header">Your feedback</Text><Text style={styles.note}>Azure estimates depend on locale ({state.feedback.assessment.locale}) and confirmed reference. They are fallible, not measures of accent legitimacy or overall proficiency. Tap, hover or focus a word for its estimate.</Text><View style={styles.words}>{state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}</View><View style={styles.inset}><Text>{state.feedback.prose}</Text></View>{state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text></View>}{reviewInput && <FollowupPanel onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => { void reset(context); }} />}</View>}
     {state.stage === 'failed' && state.failedStage === 'transcription' && <Button title="Retry transcription" disabled={phase === 'processing'} onPress={retryTranscription} />}
