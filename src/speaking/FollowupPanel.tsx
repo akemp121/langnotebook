@@ -31,6 +31,14 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     if (active.turns.length === 0 && !active.error) return;
     if (!active.error) { setQuestion(''); setComposing(false); } render();
   }
+  function cancelComposition() {
+    if (current.busy) return;
+    // Discard only the unsent draft/error; keep the assessment and answered turns.
+    current.dismissError();
+    setQuestion('');
+    setComposing(false);
+    render();
+  }
   const content = (composing || current.turns.length > 0 || current.error) ? <View style={styles.followupContent}>
     {composing && <View style={styles.followupComposer}>
       <Text accessibilityRole="header" style={styles.sectionTitle}>Follow-Up</Text>
@@ -50,7 +58,7 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     {renderPanel ? renderPanel(content) : content}
     <View style={styles.resultsActions}>
       {composing ? <>
-        <Button title="Cancel" variant="secondary" disabled={current.busy} onPress={() => { setQuestion(''); setComposing(false); }} />
+        <Button title="Cancel" variant="secondary" disabled={current.busy} onPress={cancelComposition} />
         <Button title={current.busy ? 'Sending…' : 'Send'} disabled={!question.trim() || current.busy || current.turns.length >= 12} onPress={ask} />
       </> : <>
         <Button title="Ask Question" variant="secondary" onPress={() => setComposing(true)} />

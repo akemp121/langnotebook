@@ -9,16 +9,22 @@ function load(file, imports) {
   return m.exports;
 }
 const session = load('src/speaking/followupSession.ts', {});
-function mount(adapter, renderPanel) {
+function mount(adapter, renderPanel, onViewChange) {
   const states = []; const cleanups = []; let index = 0; let tree;
   const react = {
     useState(initial) { const i = index++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial; return [states[i], v => { states[i] = v; }]; },
     useReducer(fn, initial) { const i = index++; if (!(i in states)) states[i] = initial; return [states[i], () => { states[i] = fn(states[i]); }]; },
-    useEffect(effect) { const i = index++; if (!(i in states)) { states[i] = true; cleanups.push(effect()); } },
+    useEffect(effect, deps) {
+      const i = index++;
+      if (!(i in states) || deps.some((dep, j) => dep !== states[i].deps[j])) {
+        states[i]?.cleanup?.();
+        const cleanup = effect(); states[i] = { deps, cleanup }; cleanups.push(cleanup);
+      }
+    },
   };
   const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', PracticeStatus: props => ({ type: 'Text', props: { ...props, accessibilityLiveRegion: props.error ? 'assertive' : 'polite', accessibilityRole: props.error ? 'alert' : 'text' } }), practiceStyles: {} }, './followupSession': session });
   let retried;
-  const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, renderPanel, onRetry: context => { retried = context; } };
+  const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, renderPanel, onViewChange, onRetry: context => { retried = context; } };
   function nodes(n) { if (n && typeof n.type === 'function') return nodes(n.type(n.props)); return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
   const h = {
     render() { index = 0; const inner = FollowupPanel(props); tree = inner.type(inner.props); return h; },
@@ -66,6 +72,58 @@ test('normal results show light Ask Question and dark Retry actions below the pa
   h.question('Explain this');
   assert.equal(h.nodes().find(node => node.props?.title === 'Send').props.disabled, false);
   assert.equal(h.nodes().find(node => node.props?.title === 'Cancel').props.variant, 'secondary');
+  h.unmount();
+});
+
+test('Cancel closes composition, discards the draft and restores normal results without a request', async () => {
+  const requests = []; const views = [];
+  const h = mount(async request => { requests.push(request); return { prose: 'Answer', misunderstanding: false }; },
+    content => ({ type: 'Panel', props: { children: content } }), view => views.push(view));
+  for (const draft of ['', '   ', 'Discard this unsent question']) {
+    await h.press('Ask Question');
+    h.question(draft);
+    assert.equal(views.at(-1), 'follow-up-composition');
+    await h.press('Cancel');
+    assert.equal(views.at(-1), 'results');
+    assert.ok(!h.nodes().some(node => node.type === 'Input'));
+    assert.ok(!h.nodes().some(node => node.props?.title === 'Send'));
+    assert.equal(h.nodes().find(node => node.type === 'Panel').props.children, null);
+    assert.ok(h.nodes().some(node => node.props?.title === 'Ask Question'));
+    assert.ok(h.nodes().some(node => node.props?.title === 'Retry'));
+    assert.deepEqual(requests, []);
+  }
+  await h.press('Ask Question');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.value, '');
+  h.question('The only submitted question'); await h.press('Send');
+  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[0].messages, []);
+  assert.equal(requests[0].question, 'The only submitted question');
+  h.unmount();
+});
+
+test('Cancel after a failed send clears the error/draft but retains earlier answered turns', async () => {
+  const requests = []; let fail = false; const views = [];
+  const h = mount(async request => {
+    requests.push(request);
+    if (fail) throw Error('failed');
+    return { prose: 'Earlier answer', misunderstanding: false };
+  }, undefined, view => views.push(view));
+  h.question('Earlier question'); await h.press('Send');
+  h.question('Discarded draft'); await h.press('Cancel');
+  assert.equal(views.at(-1), 'results-with-follow-up-history');
+  assert.ok(h.texts().includes('Earlier question')); assert.ok(h.texts().includes('Earlier answer'));
+  assert.equal(requests.length, 1);
+  fail = true; h.question('Failed question'); await h.press('Send');
+  assert.ok(h.nodes().some(node => node.props?.accessibilityRole === 'alert'));
+  await h.press('Cancel');
+  assert.ok(!h.nodes().some(node => node.props?.accessibilityRole === 'alert'));
+  assert.equal(views.at(-1), 'results-with-follow-up-history');
+  assert.ok(h.texts().includes('Earlier answer'));
+  await h.press('Ask Question');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.value, '');
+  fail = false; h.question('Fresh question'); await h.press('Send');
+  assert.deepEqual(requests.at(-1).messages, [{ question: 'Earlier question', answer: 'Earlier answer' }]);
+  assert.equal(requests.at(-1).question, 'Fresh question');
   h.unmount();
 });
 

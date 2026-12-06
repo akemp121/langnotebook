@@ -12,6 +12,7 @@ export class FollowupSession {
   constructor(private adapter: FollowupAdapter) {}
   begin(attempt: ReviewerInput, summary: string) { this.reset(); this.attempt = structuredClone(attempt); this.summary = summary; }
   reset() { this.generation++; this.turns = []; this.busy = false; this.error = undefined; this.attempt = undefined; this.summary = ''; }
+  dismissError() { if (!this.busy) this.error = undefined; }
   /** Clear all attempt data while retaining only a fresh copy of the original prompt. */
   retry(): PracticeContext | undefined { const context = this.attempt && structuredClone(this.attempt.context); this.reset(); return context; }
   async ask(question: string) {
