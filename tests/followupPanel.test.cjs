@@ -316,6 +316,39 @@ test('ongoing exchanges retain every ordered pair through repeated later failure
   h.unmount();
 });
 
+test('rapid Send and stale Cancel cannot close a pending composer or lose an earlier answer', async () => {
+  const requests = []; let finish; const views = [];
+  const h = mount(async request => {
+    requests.push(request);
+    return requests.length === 1 ? { prose: 'First answer', misunderstanding: false }
+      : new Promise(resolve => { finish = resolve; });
+  }, content => ({ type: 'Panel', props: { children: content } }), view => views.push(view));
+  h.question('First question'); await h.press('Send');
+  await h.press('Ask Question'); h.question('Second question');
+  const send = h.nodes().find(node => node.props?.title === 'Send');
+  const cancel = h.nodes().find(node => node.props?.title === 'Cancel');
+  const pending = h.press('Send');
+  await send.props.onPress();
+  cancel.props.onPress(); h.render();
+  assert.equal(requests.length, 2);
+  assert.equal(views.at(-1), 'follow-up-composition');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.value, 'Second question');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.editable, false);
+  assert.ok(h.texts().includes('First answer'));
+  assert.deepEqual(requests[1].messages, [{ question: 'First question', answer: 'First answer' }]);
+  finish({ prose: 'Second answer', misunderstanding: false }); await pending;
+  assert.equal(views.at(-1), 'results-with-follow-up-history');
+  for (const text of ['First question', 'First answer', 'Second question', 'Second answer']) {
+    assert.equal(h.texts().filter(value => value === text).length, 1);
+  }
+  await h.press('Ask Question');
+  assert.equal(h.nodes().find(node => node.type === 'Input').props.value, '');
+  await h.press('Cancel');
+  assert.equal(requests.length, 2);
+  assert.equal(views.at(-1), 'results-with-follow-up-history');
+  h.unmount();
+});
+
 test('pending and error preserve prior answers without duplicates and allow question retry', async () => {
   let next; let fail = false;
   const h = mount(async () => { if (fail) throw Error(); return new Promise(resolve => { next = resolve; }); });
