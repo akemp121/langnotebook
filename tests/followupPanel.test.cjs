@@ -236,6 +236,49 @@ test('follow-up answers are displayed verbatim without implementation caveats', 
   h.unmount();
 });
 
+test('ongoing exchanges retain every ordered pair through repeated later failures and retries', async () => {
+  const requests = []; const answered = []; let failure;
+  const h = mount(async request => {
+    requests.push(request);
+    if (failure === 'network') throw Error('private provider failure');
+    if (failure === 'blank') return { prose: '   ', misunderstanding: false };
+    return { prose: `Answer ${answered.length + 1}`, misunderstanding: false };
+  }, content => ({ type: 'Panel', props: { children: content } }));
+  const history = () => h.nodes(h.nodes().find(node => node.type === 'Panel'))
+    .filter(node => node.type === 'Text' && typeof node.props.children === 'string' && /^(Question|Answer) \d+$/.test(node.props.children))
+    .map(node => node.props.children);
+  for (let i = 1; i <= 6; i++) {
+    assert.ok(h.nodes().some(node => node.props?.title === 'Ask Question'));
+    await h.press('Ask Question');
+    assert.equal(h.nodes().find(node => node.type === 'Input').props.value, '');
+    h.question(`Question ${i}`);
+    const previous = answered.flatMap(turn => [turn.question, turn.answer]);
+    if (i === 3 || i === 5) {
+      for (failure of ['network', 'blank']) {
+        await h.press('Send');
+        assert.deepEqual(history(), previous);
+        assert.deepEqual(requests.at(-1).messages, answered);
+        assert.equal(h.nodes().find(node => node.type === 'Input').props.value, `Question ${i}`);
+        assert.ok(h.nodes().some(node => node.props?.accessibilityRole === 'alert'));
+        assert.equal(h.nodes().find(node => node.props?.title === 'Send').props.disabled, false);
+        assert.ok(!h.texts().includes('private provider failure'));
+      }
+    }
+    failure = undefined;
+    await h.press('Send');
+    assert.deepEqual(requests.at(-1).messages, answered);
+    assert.equal(requests.at(-1).question, `Question ${i}`);
+    answered.push({ question: `Question ${i}`, answer: `Answer ${i}` });
+    assert.deepEqual(history(), answered.flatMap(turn => [turn.question, turn.answer]));
+    assert.ok(!h.nodes().some(node => node.type === 'Input'));
+    assert.ok(!h.nodes().some(node => node.props?.accessibilityRole === 'alert'));
+    assert.ok(h.nodes().some(node => node.props?.title === 'Ask Question'));
+    assert.ok(h.nodes().some(node => node.props?.title === 'Retry'));
+  }
+  assert.equal(requests.length, 10);
+  h.unmount();
+});
+
 test('pending and error preserve prior answers without duplicates and allow question retry', async () => {
   let next; let fail = false;
   const h = mount(async () => { if (fail) throw Error(); return new Promise(resolve => { next = resolve; }); });
