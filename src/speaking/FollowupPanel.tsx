@@ -26,7 +26,7 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
   useEffect(() => { onViewChange?.(view); }, [onViewChange, view]);
   async function ask() {
     const active = current;
-    if (!active) return;
+    if (active.busy || !question.trim() || current.turns.length >= 12) return;
     const pending = active.ask(question); render(); await pending;
     if (active.turns.length === 0 && !active.error) return;
     if (!active.error) { setQuestion(''); setComposing(false); } render();
@@ -40,8 +40,8 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     render();
   }
   const content = (composing || current.turns.length > 0 || current.error) ? <View style={styles.followupContent}>
+    {(composing || current.turns.length > 0) && <Text accessibilityRole="header" style={styles.sectionTitle}>Follow-Up</Text>}
     {composing && <View style={styles.followupComposer}>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Follow-Up</Text>
       <View style={styles.followupQuestionRow}>
         <Text style={styles.followupYou}>You:</Text>
         <TextInput accessibilityLabel="Follow-up question about this attempt" placeholder="Type your question here…"
@@ -51,7 +51,16 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     </View>}
     {current?.error && <PracticeStatus error>{current.error}</PracticeStatus>}
     <PracticeStatus>{current?.busy ? 'Getting a follow-up answer.' : ''}</PracticeStatus>
-    {current.turns.map((turn, i) => <View key={i} style={styles.inset}><Text style={styles.note}>Your question</Text><Text>{turn.question}</Text><PracticeStatus style={styles.body}>{turn.answer}</PracticeStatus></View>)}
+    {current.turns.map((turn, i) => <View key={i} style={styles.followupExchange}>
+      <View style={styles.followupResponseRow}>
+        <Text style={styles.followupSpeaker}>You:</Text>
+        <Text style={styles.followupResponse}>{turn.question}</Text>
+      </View>
+      <View style={styles.followupResponseRow}>
+        <Text style={styles.followupSpeaker}>Agent:</Text>
+        <PracticeStatus style={styles.followupResponse}>{turn.answer}</PracticeStatus>
+      </View>
+    </View>)}
     {current && current.turns.length >= 12 && <Text>Follow-up limit reached. Retry the original prompt for a new attempt.</Text>}
   </View> : null;
   return <View style={styles.resultsWithActions}>

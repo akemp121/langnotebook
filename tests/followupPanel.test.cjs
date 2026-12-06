@@ -28,7 +28,7 @@ function mount(adapter, renderPanel, onViewChange) {
   function nodes(n) { if (n && typeof n.type === 'function') return nodes(n.type(n.props)); return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
   const h = {
     render() { index = 0; const inner = FollowupPanel(props); tree = inner.type(inner.props); return h; },
-    nodes() { return nodes(tree); },
+    nodes(root = tree) { return nodes(root); },
     texts() { return h.nodes().filter(n => n.type === 'Text').map(n => n.props.children); },
     question(value) {
       if (!h.nodes().some(n => n.type === 'Input')) {
@@ -124,6 +124,35 @@ test('Cancel after a failed send clears the error/draft but retains earlier answ
   fail = false; h.question('Fresh question'); await h.press('Send');
   assert.deepEqual(requests.at(-1).messages, [{ question: 'Earlier question', answer: 'Earlier answer' }]);
   assert.equal(requests.at(-1).question, 'Fresh question');
+  h.unmount();
+});
+
+test('Send uses the current attempt session and renders the question and verbatim answer inside results', async () => {
+  const requests = []; const views = []; let finish;
+  const answer = '  “Creo que” means “I believe that”.\n\nKeep this answer exactly.  ';
+  const h = mount(request => { requests.push(request); return new Promise(resolve => { finish = resolve; }); },
+    content => ({ type: 'Panel', props: { children: content } }), view => views.push(view));
+  await h.press('Ask Question'); h.question('  How is creo different?  ');
+  const send = h.nodes().find(node => node.props?.title === 'Send');
+  const pending = h.press('Send');
+  await send.props.onPress(); h.render();
+  assert.equal(requests.length, 1);
+  assert.deepEqual(requests[0], {
+    attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', messages: [], question: 'How is creo different?',
+  });
+  assert.equal(views.at(-1), 'follow-up-composition');
+  finish({ prose: answer, misunderstanding: false }); await pending;
+  const panel = h.nodes().find(node => node.type === 'Panel');
+  const inside = h.nodes(panel);
+  const texts = inside.filter(node => node.type === 'Text').map(node => node.props.children);
+  assert.ok(texts.includes('Follow-Up')); assert.ok(texts.includes('You:')); assert.ok(texts.includes('Agent:'));
+  assert.equal(texts.filter(text => text === 'How is creo different?').length, 1);
+  assert.equal(texts.filter(text => text === answer).length, 1);
+  assert.ok(texts.indexOf('How is creo different?') < texts.indexOf(answer));
+  assert.equal(views.at(-1), 'results-with-follow-up-history');
+  assert.ok(!h.nodes().some(node => node.type === 'Input'));
+  assert.ok(h.nodes().some(node => node.props?.title === 'Ask Question'));
+  assert.ok(h.nodes().some(node => node.props?.title === 'Retry'));
   h.unmount();
 });
 
