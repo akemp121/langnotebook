@@ -287,7 +287,7 @@ test('results panel renders scored words in order and preserves reviewer prose a
     { word: 'actividad', accuracyScore: 65 },
     { word: 'ahora' },
   ];
-  const prose = 'The sentence flows very well.\n\nKeep practicing “tenemos” and “actividad”.';
+  const prose = '  The sentence flows very well.\n\nKeep practicing “tenemos” and “actividad”.\n  ';
   const h = mount({
     transcribe: async () => ({ text: 'Creo tenemos actividad ahora' }),
     assess: async () => ({ words, locale: 'es-MX' }),
@@ -306,7 +306,7 @@ test('results panel renders scored words in order and preserves reviewer prose a
   assert.ok(feedback);
   assert.ok(nodes.indexOf(heading) < nodes.indexOf(scored[0]));
   assert.ok(nodes.indexOf(scored.at(-1)) < nodes.indexOf(feedback));
-  assert.doesNotMatch(h.text(), /Your feedback|Azure estimates depend|Example:/);
+  assert.doesNotMatch(h.text(), /Your feedback|Azure|GPT|provider|locale|fallible|Example:/);
   assert.equal(nodes.find(node => node.type === 'FollowupPanel').props.summary, prose);
   h.unmount();
 });

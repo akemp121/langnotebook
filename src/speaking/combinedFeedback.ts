@@ -66,7 +66,7 @@ export class CombinedFeedbackSession {
       const review = await this.adapters.review({ nativeLanguage: 'English', context, transcription, confirmedReference: reference.trim(), azure: assessment });
       if (generation !== this.generation) return;
       if (!review.prose?.trim() || typeof review.misunderstanding !== 'boolean') throw new Error('invalid-review');
-      this.state = { stage: 'complete', feedback: { assessment, prose: review.prose.trim(),
+      this.state = { stage: 'complete', feedback: { assessment, prose: review.prose,
         ...(review.misunderstanding && context.translation?.pair ? { canonicalExample: context.translation.pair.target } : {}) } };
     } catch { if (generation === this.generation) this.fail(stage); }
   }

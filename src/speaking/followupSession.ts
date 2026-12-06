@@ -22,7 +22,7 @@ export class FollowupSession {
       const review = await this.adapter({ attempt: structuredClone(this.attempt), summary: this.summary, messages: structuredClone(this.turns), question: question.trim() });
       if (generation !== this.generation) return;
       if (!review.prose?.trim()) throw Error();
-      this.turns = [...this.turns, { question: question.trim(), answer: review.prose.trim() }];
+      this.turns = [...this.turns, { question: question.trim(), answer: review.prose }];
     } catch { if (generation === this.generation) this.error = 'Follow-up service failed. Please retry.'; }
     finally { if (generation === this.generation) this.busy = false; }
   }

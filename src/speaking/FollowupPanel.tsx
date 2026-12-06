@@ -41,6 +41,5 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     {current.turns.map((turn, i) => <View key={i} style={styles.inset}><Text style={styles.note}>Your question</Text><Text>{turn.question}</Text><PracticeStatus style={styles.body}>{turn.answer}</PracticeStatus></View>)}
     {current && current.turns.length >= 12 && <Text>Follow-up limit reached. Retry the original prompt for a new attempt.</Text>}
     <Button title="Retry original prompt" onPress={() => { const context = current.retry(); setQuestion(''); render(); if (context) onRetry(context); }} />
-    <Text style={styles.note}>This conversation is temporary and clears when you leave or retry.</Text>
   </View>;
 }

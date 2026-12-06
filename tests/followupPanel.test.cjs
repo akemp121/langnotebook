@@ -77,6 +77,15 @@ test('unmounting for a new session discards answered history, composer draft and
   next.unmount();
 });
 
+test('follow-up answers are displayed verbatim without implementation caveats', async () => {
+  const answer = '  Keep this exact answer.\n\nAzure is part of the generated answer, not UI copy.\n  ';
+  const h = mount(async () => ({ prose: answer, misunderstanding: false }));
+  h.question('Explain this feedback'); await h.press('Ask follow-up');
+  assert.ok(h.texts().includes(answer));
+  assert.ok(!h.texts().some(text => typeof text === 'string' && /This conversation is temporary/.test(text)));
+  h.unmount();
+});
+
 test('pending and error preserve prior answers without duplicates and allow question retry', async () => {
   let next; let fail = false;
   const h = mount(async () => { if (fail) throw Error(); return new Promise(resolve => { next = resolve; }); });
