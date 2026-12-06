@@ -151,15 +151,16 @@ test('desktop header and panel share the compact column with controls below the 
   assert.equal(styles.content.alignSelf, 'center');
 });
 
-test('phone widths and enlarged text stack controls while preserving fluid panels and touch targets', () => {
+test('phone widths and enlarged text allow control-row wrapping without changing touch targets', () => {
   try {
     for (const width of [320, 375, 390, 599]) {
       viewport = { width, fontScale: 1 };
       const header = PracticeHeader({ onBack() {}, children: [] });
       const title = header.props.children[1];
       const controls = flatten(header.props.children[2].props.style);
-      assert.equal(controls.flexDirection, 'column');
-      assert.equal(controls.alignItems, 'stretch');
+      assert.equal(controls.flexDirection, 'row');
+      assert.equal(controls.flexWrap, 'wrap');
+      assert.equal(controls.alignItems, 'flex-end');
       assert.equal(controls.width, '100%');
       assert.equal(title.props.style, styles.compactTitle);
       const panel = flatten(PracticePanel({ children: 'Long readable content' }).props.style);
@@ -168,15 +169,33 @@ test('phone widths and enlarged text stack controls while preserving fluid panel
       assert.equal(panel.height, undefined);
     }
     viewport = { width: 1024, fontScale: 1.5 };
-    assert.equal(flatten(PracticeHeader({ onBack() {}, children: [] }).props.children[2].props.style).flexDirection, 'column');
+    assert.equal(flatten(PracticeHeader({ onBack() {}, children: [] }).props.children[2].props.style).flexDirection, 'row');
     assert.equal(styles.button.maxWidth, '100%');
     assert.equal(styles.segment.maxWidth, '100%');
-    assert.equal(styles.segments.flexWrap, 'wrap');
+    assert.equal(styles.segments.flexWrap, 'nowrap');
     assert.equal(styles.input.width, '100%');
     assert.equal(styles.input.minWidth, 0);
     assert.ok(styles.button.minHeight >= 44);
     assert.ok(styles.segment.minHeight >= 44);
   } finally { viewport = { width: 1024, fontScale: 1 }; }
+});
+
+test('setup controls share an explicit common height on desktop and wrapped phone rows', () => {
+  const language = PracticeLanguageSelector({ language: 'Spanish', expanded: false, disabled: false, onToggle() {}, onSelect() {} });
+  const session = PracticeNewSessionButton({ disabled: false, onPress() {} });
+  const trigger = language.props.children[1];
+  for (const width of [320, 390, 1024]) {
+    viewport = { width, fontScale: 1 };
+    const selectStyle = flatten(PracticeButton(trigger.props).props.style({ pressed: false }));
+    const sessionStyle = flatten(PracticeButton(session.props.children.props).props.style({ pressed: false }));
+    assert.equal(selectStyle.height, 48);
+    assert.equal(sessionStyle.height, selectStyle.height);
+    assert.equal(styles.segment.height, selectStyle.height);
+    assert.equal(styles.segments.height, selectStyle.height);
+    assert.equal(styles.controls.alignItems, 'flex-end');
+    assert.equal(styles.compactControls.flexWrap, 'wrap');
+  }
+  viewport = { width: 1024, fontScale: 1 };
 });
 
 test('primary, inactive and back controls have distinct treatments and touch-sized targets', () => {

@@ -175,7 +175,7 @@ test('transcript review presents editable words and feedback/re-record actions',
   await h.press('Start recording'); await h.press('Stop and transcribe');
   const nodes = h.nodes();
   assert.ok(nodes.some(node => node.type === 'Text' && node.props.children === 'Transcription' && node.props.accessibilityRole === 'header'));
-  assert.doesNotMatch(h.text(), /Review your words|Confirm or correct the transcript for Azure/);
+  assert.doesNotMatch(h.text(), /Review your words|Confirm or correct the transcript for Azure|Transcription ready for review/);
   const input = nodes.find(node => node.type === 'Input' && node.props.accessibilityLabel === 'Confirmed transcript');
   assert.equal(input.props.editable, true);
   assert.equal(input.props.multiline, true);
@@ -306,7 +306,7 @@ test('results panel renders scored words in order and preserves reviewer prose a
   assert.ok(feedback);
   assert.ok(nodes.indexOf(heading) < nodes.indexOf(scored[0]));
   assert.ok(nodes.indexOf(scored.at(-1)) < nodes.indexOf(feedback));
-  assert.doesNotMatch(h.text(), /Your feedback|Azure|GPT|provider|locale|fallible|Example:/);
+  assert.doesNotMatch(h.text(), /Your feedback|Azure|GPT|provider|locale|fallible|Example:|Feedback ready|Transcription ready for review/);
   assert.equal(nodes.find(node => node.type === 'FollowupPanel').props.summary, prose);
   h.unmount();
 });

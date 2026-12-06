@@ -153,7 +153,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       onRefresh={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); setEditingPrompt(false); }}
       onChange={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} />}
     {!showingResults && <PracticePanel>
-    <PracticeStatus error={!!error}>{error || (phase === 'recording' ? 'Recording...' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : view === 'transcript-review' ? 'Transcription ready for review.' : showingResults ? 'Feedback ready.' : '')}</PracticeStatus>
+    <PracticeStatus error={!!error}>{error || (phase === 'recording' ? 'Recording...' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : '')}</PracticeStatus>
     {(ready || view === 'recording') && <View style={styles.readyPanel}>
       {ready && <Text style={styles.readyPrompt} accessibilityRole="header">Start speaking…</Text>}
       <PracticeMicrophone recording={view === 'recording'} disabled={ready && translation && !english.trim()} onPress={view === 'recording' ? stop : start} />
@@ -166,7 +166,6 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     {showingResults && state.stage === 'complete' && reviewInput && <FollowupPanel
       onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => reset(context)}
       renderPanel={followup => <PracticePanel>
-        <PracticeStatus>Feedback ready.</PracticeStatus>
         <PracticeResults prose={state.feedback.prose}
           words={state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}>
           {state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text></View>}

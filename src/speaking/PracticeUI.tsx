@@ -24,11 +24,13 @@ export function PracticeStatus({ children, error = false, style }: { children: s
     style={[error ? practiceStyles.error : practiceStyles.status, style, !children && practiceStyles.emptyStatus]}>{children}</PracticeText>;
 }
 
-export function PracticeButton({ title, variant = 'primary', accessibilityLabel, disabled, ...props }: Pick<ButtonProps, 'title' | 'onPress' | 'disabled' | 'accessibilityLabel'> & Pick<PressableProps, 'accessibilityState' | 'accessibilityHint'> & { variant?: 'primary' | 'secondary' | 'back' }) {
+export const SETUP_CONTROL_HEIGHT = 48;
+
+export function PracticeButton({ title, variant = 'primary', setup = false, accessibilityLabel, disabled, ...props }: Pick<ButtonProps, 'title' | 'onPress' | 'disabled' | 'accessibilityLabel'> & Pick<PressableProps, 'accessibilityState' | 'accessibilityHint'> & { variant?: 'primary' | 'secondary' | 'back'; setup?: boolean }) {
   const light = variant !== 'primary';
   return <PracticeControl {...props} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? title}
     disabled={disabled} accessibilityState={{ ...props.accessibilityState, disabled: !!disabled }}
-    style={({ pressed }) => [practiceStyles.button, light && practiceStyles.lightButton, variant === 'back' && practiceStyles.backButton,
+    style={({ pressed }) => [practiceStyles.button, light && practiceStyles.lightButton, variant === 'back' && practiceStyles.backButton, setup && practiceStyles.setupControl,
       disabled && practiceStyles.controlDisabled, pressed && !disabled && practiceStyles.controlPressed]}>
     <PracticeText style={[practiceStyles.buttonLabel, light ? practiceStyles.lightLabel : practiceStyles.selectedLabel, variant === 'back' && practiceStyles.backLabel]}>{variant === 'back' ? '‹' : title}</PracticeText>
   </PracticeControl>;
@@ -50,7 +52,7 @@ export function PracticeLanguageSelector({ language, expanded, disabled, onToggl
 }) {
   return <View style={practiceStyles.controlGroup}>
     <PracticeText style={practiceStyles.note}>Target Language:</PracticeText>
-    <PracticeButton variant="secondary" title={`${language} ▾`} accessibilityLabel={`Target language: ${language}`} accessibilityState={{ expanded: expanded && !disabled }} accessibilityHint="Show or hide available languages" disabled={disabled} onPress={onToggle} />
+    <PracticeButton setup variant="secondary" title={`${language} ▾`} accessibilityLabel={`Target language: ${language}`} accessibilityState={{ expanded: expanded && !disabled }} accessibilityHint="Show or hide available languages" disabled={disabled} onPress={onToggle} />
     {expanded && !disabled && <View style={practiceStyles.controlGroup}>{(['Spanish', 'Italian'] as const).map(value =>
       <PracticeButton variant="secondary" key={value} title={value} accessibilityState={{ selected: value === language }} onPress={() => onSelect(value)} />)}</View>}
   </View>;
@@ -73,7 +75,7 @@ export function PracticeModeSelector({ sentence, disabled, onChange }: {
 }
 
 export function PracticeNewSessionButton({ disabled, onPress }: { disabled: boolean; onPress: () => void }) {
-  return <View style={practiceStyles.sessionControl}><PracticeButton title="New Session" disabled={disabled} onPress={onPress} /></View>;
+  return <View style={practiceStyles.sessionControl}><PracticeButton setup title="New Session" disabled={disabled} onPress={onPress} /></View>;
 }
 
 export function PracticeSentencePrompt({ value, editing, onChange, onEdit, onDone, onRefresh }: {
@@ -152,12 +154,13 @@ export function PracticeMicrophone({ recording, disabled, onPress }: { recording
 export const practiceStyles = StyleSheet.create({
   header: { width: '100%', gap: spacing.lg },
   controls: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: spacing.lg, rowGap: spacing.md },
-  compactControls: { flexDirection: 'column', alignItems: 'stretch' },
+  compactControls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: spacing.md, rowGap: spacing.md },
   compactTitle: { fontSize: 22, lineHeight: 34 },
   compactCard: { paddingHorizontal: spacing.md, paddingVertical: spacing.lg },
   controlGroup: { gap: spacing.sm, alignItems: 'flex-start', minWidth: 0, maxWidth: '100%' },
-  segments: { maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', backgroundColor: '#efefef', borderRadius: radii.md },
-  segment: { maxWidth: '100%', minWidth: 44, minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.md },
+  setupControl: { height: SETUP_CONTROL_HEIGHT, minHeight: SETUP_CONTROL_HEIGHT, paddingVertical: 0 },
+  segments: { height: SETUP_CONTROL_HEIGHT, maxWidth: '100%', flexDirection: 'row', flexWrap: 'nowrap', backgroundColor: '#efefef', borderRadius: radii.md },
+  segment: { height: SETUP_CONTROL_HEIGHT, maxWidth: '100%', minWidth: 44, minHeight: SETUP_CONTROL_HEIGHT, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: radii.md },
   selectedSegment: { backgroundColor: '#646464' },
   selectedLabel: { color: '#fff' },
   sessionControl: { maxWidth: '100%', marginLeft: 'auto', flexShrink: 0, alignSelf: 'flex-end' },
