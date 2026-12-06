@@ -48,7 +48,7 @@
 
 ### 5. Implement the inline follow-up composer and history
 
-- [ ] **5.1** In the normal results state, show `Ask Question` and `Retry` actions beneath the results panel, matching `pratcice-results.png`.
+- [x] **5.1** In the normal results state, show `Ask Question` and `Retry` actions beneath the results panel, matching `pratcice-results.png`.
 - [ ] **5.2** On `Ask Question`, show the follow-up composer within the results panel, matching `practice-follow-up.png`: a follow-up heading, editable question field, and `Cancel` / `Send` actions.
 - [ ] **5.3** On `Cancel`, close the composer and return to the normal results state shown in `pratcice-results.png`; discard the unsent draft and do not add an empty turn to history.
 - [ ] **5.4** On `Send`, call the existing follow-up adapter/session and show the submitted user question and returned answer inside the results panel, matching `practice-follow-up-response.png`.

@@ -9,7 +9,7 @@ function load(file, imports) {
   return m.exports;
 }
 const session = load('src/speaking/followupSession.ts', {});
-function mount(adapter) {
+function mount(adapter, renderPanel) {
   const states = []; const cleanups = []; let index = 0; let tree;
   const react = {
     useState(initial) { const i = index++; if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial; return [states[i], v => { states[i] = v; }]; },
@@ -18,7 +18,7 @@ function mount(adapter) {
   };
   const { FollowupPanel } = load('src/speaking/FollowupPanel.tsx', { react, 'react-native': { TextInput: 'Input', View: 'View' }, './PracticeUI': { PracticeButton: 'Button', PracticeText: 'Text', PracticeStatus: props => ({ type: 'Text', props: { ...props, accessibilityLiveRegion: props.error ? 'assertive' : 'polite', accessibilityRole: props.error ? 'alert' : 'text' } }), practiceStyles: {} }, './followupSession': session });
   let retried;
-  const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, onRetry: context => { retried = context; } };
+  const props = { attempt: { context: { targetLanguage: 'Italian' } }, summary: 'Good job!', adapter, renderPanel, onRetry: context => { retried = context; } };
   function nodes(n) { if (n && typeof n.type === 'function') return nodes(n.type(n.props)); return !n || typeof n !== 'object' ? [] : Array.isArray(n) ? n.flatMap(nodes) : [n, ...nodes(n.props?.children)]; }
   const h = {
     render() { index = 0; const inner = FollowupPanel(props); tree = inner.type(inner.props); return h; },
@@ -36,6 +36,28 @@ function mount(adapter) {
   };
   return h.render();
 }
+test('normal results show light Ask Question and dark Retry actions below the panel', async () => {
+  const h = mount(async () => ({ prose: 'Answer', misunderstanding: false }), content => ({ type: 'Panel', props: { children: content } }));
+  const nodes = h.nodes();
+  const panel = nodes.find(node => node.type === 'Panel');
+  assert.equal(panel.props.children, null);
+  const ask = nodes.find(node => node.props?.title === 'Ask Question');
+  const retry = nodes.find(node => node.props?.title === 'Retry');
+  assert.equal(ask.props.variant, 'secondary');
+  assert.equal(retry.props.variant, undefined);
+  const row = nodes.find(node => node.type === 'View' && Array.isArray(node.props.children) && node.props.children.includes(ask) && node.props.children.includes(retry));
+  assert.ok(row);
+  const wrapper = nodes.find(node => node.type === 'View' && node.props.children?.[0] === panel);
+  assert.equal(wrapper.props.children[1], row);
+  assert.ok(!h.nodes().some(node => node.type === 'Input'));
+  assert.ok(!h.texts().includes('Keep the conversation going'));
+  await h.press('Ask Question');
+  const composingPanel = h.nodes().find(node => node.type === 'Panel');
+  assert.ok(composingPanel.props.children, 'composer is rendered in the panel slot');
+  assert.ok(h.nodes().some(node => node.type === 'Input'));
+  h.unmount();
+});
+
 test('repeated follow-ups show each answer once below the input, associated with its question', async () => {
   let count = 0;
   const h = mount(async () => ({ prose: `Answer ${++count}`, misunderstanding: false }));

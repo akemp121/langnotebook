@@ -152,7 +152,7 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
       onEdit={() => setEditingPrompt(true)} onDone={() => setEditingPrompt(false)}
       onRefresh={() => { const prompt = pickRandomTatoebaPrompt(language); setTatoebaPrompt(prompt); setEnglish(prompt.english); setEditingPrompt(false); }}
       onChange={value => { setEnglish(value); if (tatoebaPrompt && value !== tatoebaPrompt.english) setTatoebaPrompt(undefined); }} />}
-    <PracticePanel>
+    {!showingResults && <PracticePanel>
     <PracticeStatus error={!!error}>{error || (phase === 'recording' ? 'Recording...' : phase === 'processing' ? 'Evaluating your attempt…' : phase === 'starting' ? 'Requesting microphone access…' : view === 'transcript-review' ? 'Transcription ready for review.' : showingResults ? 'Feedback ready.' : '')}</PracticeStatus>
     {(ready || view === 'recording') && <View style={styles.readyPanel}>
       {ready && <Text style={styles.readyPrompt} accessibilityRole="header">Start speaking…</Text>}
@@ -161,10 +161,17 @@ export function SpeakingPracticeScreen({ adapters }: { adapters?: FeedbackAdapte
     {view === 'transcript-review' && <PracticeTranscriptReview value={reference} onChange={setReference}
       busy={phase === 'processing'} onConfirm={confirm} onRerecord={() => reset()} />}
     {state.stage === 'failed' && <PracticeStatus error>{state.message}</PracticeStatus>}
-    {showingResults && state.stage === 'complete' && <PracticeResults prose={state.feedback.prose}
-      words={state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}>
-      {state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text></View>}{reviewInput && <FollowupPanel onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => reset(context)} />}</PracticeResults>}
     {state.stage === 'failed' && state.failedStage === 'transcription' && <Button title="Retry transcription" disabled={phase === 'processing'} onPress={retryTranscription} />}
-    </PracticePanel>
+    </PracticePanel>}
+    {showingResults && state.stage === 'complete' && reviewInput && <FollowupPanel
+      onViewChange={setResultsView} attempt={reviewInput} summary={state.feedback.prose} onRetry={context => reset(context)}
+      renderPanel={followup => <PracticePanel>
+        <PracticeStatus>Feedback ready.</PracticeStatus>
+        <PracticeResults prose={state.feedback.prose}
+          words={state.feedback.assessment.words.map((word, i) => <WordFeedback key={i} word={word} />)}>
+          {state.feedback.canonicalExample && <View><Text>Example: {state.feedback.canonicalExample}</Text></View>}
+          {followup}
+        </PracticeResults>
+      </PracticePanel>} />}
   </View></ScreenShell>;
 }

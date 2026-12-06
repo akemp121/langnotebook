@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useReducer, useState, type ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 import { PracticeStatus, PracticeButton as Button, PracticeText as Text, practiceStyles as styles } from './PracticeUI';
 import type { PracticeContext, ReviewerInput } from './combinedFeedback';
@@ -10,9 +10,10 @@ export function FollowupPanel(props: PanelProps) {
 }
 type PanelProps = {
   attempt: ReviewerInput; summary: string; onRetry: (context: PracticeContext) => void | Promise<void>; adapter?: FollowupAdapter;
+  renderPanel?: (followup: ReactNode) => ReactNode;
   onViewChange?: (view: 'results' | 'follow-up-composition' | 'results-with-follow-up-history') => void;
 };
-function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi, onViewChange }: PanelProps) {
+function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi, onViewChange, renderPanel }: PanelProps) {
   const [current] = useState(() => { const s = new FollowupSession(adapter); s.begin(attempt, summary); return s; });
   const [question, setQuestion] = useState('');
   const [composing, setComposing] = useState(false);
@@ -30,16 +31,20 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
     if (active.turns.length === 0 && !active.error) return;
     if (!active.error) { setQuestion(''); setComposing(false); } render();
   }
-  return <View style={{ gap: 16 }}>
-    <Text accessibilityRole="header" style={styles.sectionTitle}>Keep the conversation going</Text><Text style={styles.note}>Ask about a word, a phrase, or the feedback on this attempt.</Text>
-    {!composing && <Button title="Ask Question" onPress={() => setComposing(true)} />}
-    {composing && <><TextInput accessibilityLabel="Follow-up question about this attempt" placeholder="Ask a follow-up question" multiline maxLength={2000} value={question} onChangeText={setQuestion} editable={!current?.busy} style={styles.input} />
+  const content = (composing || current.turns.length > 0 || current.error) ? <View style={{ gap: 16 }}>
+    {composing && <><Text accessibilityRole="header" style={styles.sectionTitle}>Keep the conversation going</Text><Text style={styles.note}>Ask about a word, a phrase, or the feedback on this attempt.</Text><TextInput accessibilityLabel="Follow-up question about this attempt" placeholder="Ask a follow-up question" multiline maxLength={2000} value={question} onChangeText={setQuestion} editable={!current?.busy} style={styles.input} />
     <Button title={current?.busy ? 'Asking…' : 'Ask follow-up'} disabled={!question.trim() || !current || current.busy || current.turns.length >= 12} onPress={ask} />
     <Button title="Cancel" disabled={current.busy} onPress={() => { setQuestion(''); setComposing(false); }} /></>}
     {current?.error && <PracticeStatus error>{current.error}</PracticeStatus>}
     <PracticeStatus>{current?.busy ? 'Getting a follow-up answer.' : ''}</PracticeStatus>
     {current.turns.map((turn, i) => <View key={i} style={styles.inset}><Text style={styles.note}>Your question</Text><Text>{turn.question}</Text><PracticeStatus style={styles.body}>{turn.answer}</PracticeStatus></View>)}
     {current && current.turns.length >= 12 && <Text>Follow-up limit reached. Retry the original prompt for a new attempt.</Text>}
-    <Button title="Retry" onPress={async () => { const context = current.retry(); setQuestion(''); setComposing(false); render(); if (context) await onRetry(context); }} />
+  </View> : null;
+  return <View style={styles.resultsWithActions}>
+    {renderPanel ? renderPanel(content) : content}
+    <View style={styles.resultsActions}>
+      {!composing && <Button title="Ask Question" variant="secondary" onPress={() => setComposing(true)} />}
+      <Button title="Retry" onPress={async () => { const context = current.retry(); setQuestion(''); setComposing(false); render(); if (context) await onRetry(context); }} />
+    </View>
   </View>;
 }

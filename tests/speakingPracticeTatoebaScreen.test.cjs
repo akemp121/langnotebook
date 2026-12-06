@@ -75,7 +75,7 @@ function mount(adapters, captureOverrides = {}, pickPrompt = language => pairs.g
     '../lessons/spanish/speakingApi': { createSpeakingApi: () => ({ transcribe: async () => ({ text: '' }), assess: async () => ({}) }) },
     '../lessons/spanish/speakingPracticeContract': {},
     '../speaking/combinedFeedback': feedback,
-    '../speaking/FollowupPanel': { FollowupPanel: 'FollowupPanel' },
+    '../speaking/FollowupPanel': { FollowupPanel: props => element('View', { children: [props.renderPanel(null), element('FollowupPanel', props)] }) },
     '../speaking/WordFeedback': { WordFeedback: 'WordFeedback' },
     '../speaking/tatoebaPairs': { ...pairs, pickRandomTatoebaPrompt: pickPrompt },
   };

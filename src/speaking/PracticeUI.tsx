@@ -174,6 +174,8 @@ export const practiceStyles = StyleSheet.create({
   backButton: { alignSelf: 'flex-start', width: 44, height: 44, borderRadius: 22, paddingHorizontal: 0, paddingVertical: 0, marginBottom: spacing.sm },
   backLabel: { fontSize: 30, lineHeight: 36 },
   note: { fontFamily: fonts.body, color: palette.mutedText, fontSize: 14, lineHeight: 22 },
+  resultsWithActions: { width: '100%', gap: spacing.md },
+  resultsActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: spacing.sm, width: '100%' },
   results: { width: '100%', gap: spacing.md },
   feedbackProse: { color: palette.mutedText, textAlign: 'center', fontSize: 16, lineHeight: 24 },
   transcriptReview: { width: '100%', alignItems: 'center', gap: spacing.sm },
