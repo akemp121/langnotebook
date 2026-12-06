@@ -26,7 +26,7 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
   useEffect(() => { onViewChange?.(view); }, [onViewChange, view]);
   async function ask() {
     const active = current;
-    if (active.busy || !question.trim() || current.turns.length >= 12) return;
+    if (active.busy || !question.trim()) return;
     const pending = active.ask(question); render(); await pending;
     if (active.turns.length === 0 && !active.error) return;
     if (!active.error) { setQuestion(''); setComposing(false); } render();
@@ -61,14 +61,13 @@ function AttemptFollowupPanel({ attempt, summary, onRetry, adapter = followupApi
         <PracticeStatus style={styles.followupResponse}>{turn.answer}</PracticeStatus>
       </View>
     </View>)}
-    {current && current.turns.length >= 12 && <Text>Follow-up limit reached. Retry the original prompt for a new attempt.</Text>}
   </View> : null;
   return <View style={styles.resultsWithActions}>
     {renderPanel ? renderPanel(content) : content}
     <View style={styles.resultsActions}>
       {composing ? <>
         <Button title="Cancel" variant="secondary" disabled={current.busy} onPress={cancelComposition} />
-        <Button title={current.busy ? 'Sending…' : 'Send'} disabled={!question.trim() || current.busy || current.turns.length >= 12} onPress={ask} />
+        <Button title={current.busy ? 'Sending…' : 'Send'} disabled={!question.trim() || current.busy} onPress={ask} />
       </> : <>
         <Button title="Ask Question" variant="secondary" onPress={() => setComposing(true)} />
         <Button title="Retry" onPress={async () => { const context = current.retry(); setQuestion(''); setComposing(false); render(); if (context) await onRetry(context); }} />

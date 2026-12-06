@@ -247,13 +247,13 @@ test('ongoing exchanges retain every ordered pair through repeated later failure
   const history = () => h.nodes(h.nodes().find(node => node.type === 'Panel'))
     .filter(node => node.type === 'Text' && typeof node.props.children === 'string' && /^(Question|Answer) \d+$/.test(node.props.children))
     .map(node => node.props.children);
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= 16; i++) {
     assert.ok(h.nodes().some(node => node.props?.title === 'Ask Question'));
     await h.press('Ask Question');
     assert.equal(h.nodes().find(node => node.type === 'Input').props.value, '');
     h.question(`Question ${i}`);
     const previous = answered.flatMap(turn => [turn.question, turn.answer]);
-    if (i === 3 || i === 5) {
+    if (i === 3 || i === 15) {
       for (failure of ['network', 'blank']) {
         await h.press('Send');
         assert.deepEqual(history(), previous);
@@ -275,7 +275,8 @@ test('ongoing exchanges retain every ordered pair through repeated later failure
     assert.ok(h.nodes().some(node => node.props?.title === 'Ask Question'));
     assert.ok(h.nodes().some(node => node.props?.title === 'Retry'));
   }
-  assert.equal(requests.length, 10);
+  assert.equal(requests.length, 20);
+  assert.ok(!h.texts().some(text => typeof text === 'string' && /limit reached/i.test(text)));
   h.unmount();
 });
 

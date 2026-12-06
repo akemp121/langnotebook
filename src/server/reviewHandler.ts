@@ -23,7 +23,7 @@ export async function reviewHandler(request: Request, followup = false): Promise
     if (followup) {
       if (!parsed || Object.keys(parsed).some(k => !['attempt','summary','messages','question'].includes(k))) throw Error();
       const text = (v: unknown) => typeof v === 'string' && !!v.trim() && v.length <= 6000;
-      if (!text(parsed.summary) || !text(parsed.question) || parsed.question.length > 2000 || !Array.isArray(parsed.messages) || parsed.messages.length > 12) throw Error();
+      if (!text(parsed.summary) || !text(parsed.question) || parsed.question.length > 2000 || !Array.isArray(parsed.messages)) throw Error();
       for (const m of parsed.messages) {
         if (!m || Object.keys(m).some(k => !['question','answer'].includes(k)) || !text(m.question) || m.question.length > 2000 || !text(m.answer)) throw Error();
       }

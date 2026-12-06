@@ -16,7 +16,7 @@ export class FollowupSession {
   /** Clear all attempt data while retaining only a fresh copy of the original prompt. */
   retry(): PracticeContext | undefined { const context = this.attempt && structuredClone(this.attempt.context); this.reset(); return context; }
   async ask(question: string) {
-    if (!this.attempt || this.busy || !question.trim() || question.length > 2000 || this.turns.length >= 12) return;
+    if (!this.attempt || this.busy || !question.trim() || question.length > 2000) return;
     const generation = this.generation;
     this.busy = true; this.error = undefined;
     try {

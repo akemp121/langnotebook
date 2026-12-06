@@ -210,7 +210,8 @@ test('review forwards approved text only with bounded model settings and safe fa
   } finally { global.fetch=original; }
 });
 
-test('follow-up route limits conversation and forwards current attempt text only', async () => {
+test('follow-up route accepts long conversations and forwards current attempt text only', async () => {
+  const saved = saveEnv(envNames);
   resetModuleCache(); configuredEnv({ AZURE_SPEECH_SUPPORTED_LOCALES: 'it-IT' });
   const original=global.fetch; let calls=0;
   const body={ attempt:{nativeLanguage:'English',context:{targetLanguage:'Italian'},transcription:'Ciao',confirmedReference:'Ciao',azure:{provider:'azure-speech',locale:'it-IT',referenceText:'Ciao',scores:{},words:[]}},summary:'Good job!',messages:[{question:'Why?',answer:'It works.'}],question:'How?'};
@@ -219,11 +220,12 @@ test('follow-up route limits conversation and forwards current attempt text only
   try {
     const {POST}=loadTypeScript(path.join(root,'src/app/api/followup-speaking+api.ts'));
     assert.equal((await POST(req(body))).status,200);
-    assert.equal((await POST(req({...body,messages:Array(13).fill(body.messages[0])}))).status,400);
+    body.messages = Array(20).fill(body.messages[0]);
+    assert.equal((await POST(req(body))).status,200);
     assert.equal((await POST(req({...body,messages:[{...body.messages[0],audio:'private.wav'}]}))).status,400);
     assert.equal((await POST(req({...body,attempt:{...body.attempt,audio:'private.wav'}}))).status,400);
-    assert.equal(calls,1);
-  } finally {global.fetch=original;}
+    assert.equal(calls,2);
+  } finally {global.fetch=original;restoreEnv(saved);resetModuleCache();}
 });
 
 test('audio duration validation rejects clips beyond the short-audio cap before calling providers', async () => {
